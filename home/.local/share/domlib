@@ -812,7 +812,8 @@ __quote_params() (
   done
 )
 
-# Reads a normalized boolean from variable `$1`, using `$2` as the default
+# Prints a normalized boolean from environment variable `$1`, falling back to
+# `$2` when the variable is unset or empty
 __read_boolean_from_env() (
   if [ $# -ne 2 ]; then
     __print_error_and_exit '`__read_boolean_from_env` requires an environment variable name and boolean default'
@@ -949,7 +950,7 @@ __symlink() (
   __ ln -s "$1" "$2"
 )
 
-# Counts the leading lines of `$3` that fit in `$2` rows at width `$1`
+# Prints how many leading lines of `$3` fit in `$2` rows at width `$1`
 __terminal_count_fitting_lines() (
   if [ $# -ne 3 ]; then
     __print_error_and_exit '`__terminal_count_fitting_lines` requires columns, available rows, and text'

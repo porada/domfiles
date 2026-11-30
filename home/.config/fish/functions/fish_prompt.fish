@@ -1,5 +1,4 @@
-# Renders the prompt. Styles the command marker based on the previous command’s
-# exit status
+# Renders the prompt and highlights its marker if the previous command failed
 function fish_prompt
     set --local exit_status $status
 

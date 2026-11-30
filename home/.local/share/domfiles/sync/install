@@ -136,8 +136,8 @@ install_packages() (
   fi
 )
 
-# Installs the domfiles checkout’s pnpm dependencies from its lockfile. Skips
-# the install when the checkout contains uncommitted changes
+# Installs pnpm dependencies from the checkout’s lockfile only when tracked
+# files match the index and the index matches `HEAD`
 install_project_dependencies() (
   __print_heading_dimmed 'Installing `pnpm` dependencies'
 

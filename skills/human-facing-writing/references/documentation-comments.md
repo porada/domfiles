@@ -16,7 +16,7 @@ Use these defaults only when no project, language, or established local conventi
 
 Treat a comment or docstring as formal documentation when the language or its established tooling parses it as API documentation, such as JSDoc, TSDoc, PHPDoc, Javadoc, Python docstrings, or Rust doc comments. Write formal documentation comments, including tag descriptions, with terminal punctuation, even when the text is a single sentence, a verb-first summary, or a noun phrase.
 
-Omit the final period from ordinary source comments and runtime descriptions, such as Fish `--description` text and completion labels, even when they contain several sentences. This also applies to function comments in languages without a formal documentation comment format, such as POSIX shell and Fish, unless established tooling parses them as API documentation.
+Omit the final period from ordinary source comments and runtime descriptions, such as Fish `--description` text and completion labels. This also applies to function comments in languages without a formal documentation comment format, such as POSIX shell and Fish, unless established tooling parses them as API documentation. Keep periods between sentences, even when a line break separates them.
 
 When a host tool displays descriptions alongside its own, such as option help in a command-line interface, match the punctuation of the host’s descriptions.
 

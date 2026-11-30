@@ -116,7 +116,7 @@ async function findCommentColumns(text: string): Promise<Map<number, number>> {
 	}
 
 	// Fish counts some reserved code points as several characters. A mismatch
-	// leaves us unable to tell which comment offsets have shifted.
+	// leaves us unable to tell which comment offsets have shifted
 	if (offset !== tokensEnd) {
 		return new Map();
 	}
@@ -125,12 +125,9 @@ async function findCommentColumns(text: string): Promise<Map<number, number>> {
 }
 
 /**
- * Formats the lines of one comment block, given without their indentation.
- * Preserves the block if a line starts with `#!` or if `prettier-ignore` is the
- * only text after a line’s `#` characters, allowing spaces or tabs before and
- * after the marker. Also preserves the block if the rest of a line after its
- * `#` characters and one optional space starts with a code fence, a list
- * marker, or a space or tab followed by more text.
+ * Reflows paragraphs in a comment block supplied without its outer indentation.
+ * Preserves the whole block for `#!` lines, standalone `prettier-ignore`
+ * markers, indented text, or lines starting with a fence or list marker.
  */
 function formatCommentBlock(
 	lines: ReadonlyArray<string>,
@@ -171,8 +168,7 @@ function formatCommentBlock(
 		}
 	}
 
-	// Removing every line can leave a stray blank line that a later formatting
-	// pass collapses
+	// Keep one marker to avoid a blank line that a later pass could collapse
 	if (paragraphs.length === 0) {
 		return ['#'];
 	}
@@ -211,7 +207,7 @@ function fillWords(
 		const extendedLine = `${line} ${word}`;
 
 		// Check both sides of the break. Moving a closing backtick run to the
-		// next line can make the current line read as a fence opener.
+		// next line can make the current line read as a fence opener
 		if (
 			fits(extendedLine) ||
 			IGNORE_MARKER_PATTERN.test(line) ||
