@@ -20,15 +20,15 @@ Keep the selected commit list in history order. Do not rewrite history merely to
 
 Start a fresh reviewer through the selected execution interface, using the cold review profile and title from `super-review`’s reviewer defaults. Do not inherit the coordinator’s conversation or supply implementation history, earlier review results, or a context handoff.
 
-In every commit-review prompt, enclose each standalone SHA and each complete range in literal backticks. For one commit, send exactly:
+Use the exact request wording below for every commit-review prompt. Enclose each standalone SHA and each complete range in literal backticks. For one commit, use:
 
 ```text
-Review commit `<current-commit-sha>`
+Review commit `<current-commit-sha>`.
 ```
 
 For multiple commits, work through the selection in history order. Starting at the first unrepresented commit, take the longest run of two or more selected commits where each commit is a parent of the next and `git rev-list <first-sha>^..<last-sha>` returns exactly the commits in that run. Record the range as `<first-sha>^..<last-sha>`. If no such run starts there, record that commit’s SHA. Continue until every selected commit is represented.
 
-For one range, send exactly:
+For one range, use:
 
 ```text
 Review the commits in `<range>`. Consider each commit and how the changes work together.
@@ -40,7 +40,13 @@ For several entries, name each range as “the commits in `<range>`” and each 
 Review the commits in `8a31d7c2^..b74e290f` and the single commit `d0526ac1`. Consider each commit and how the changes work together.
 ```
 
-Keep all other coordination state outside these prompts.
+When the reviewer can message the coordinator, append this paragraph to the request, substituting the coordinator’s thread ID:
+
+```text
+When your report is ready, send “Report ready” to thread `<coordinator-thread-id>` without reading that thread. Leave the full report here.
+```
+
+If the reviewer and coordinator are in different T3 Code environments, add `` in environment `<coordinator-environment-id>` `` after the thread ID. On an interface without direct messaging, send the request alone and collect the report through the interface. Keep all other coordination state outside the prompt.
 
 Retain the initial response for [repeat accounting](#repeat-when-required). Use the shared review process for findings and disputes throughout the cycle.
 
