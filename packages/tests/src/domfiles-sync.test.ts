@@ -830,6 +830,7 @@ async function waitForGate(path: string, pid: number | undefined) {
 
 			expect(start).toBeGreaterThanOrEqual(0);
 			expect(gate).toBeDefined();
+
 			gatePid = Number(gate?.split(' ')[1]);
 		},
 		{ interval: 50, timeout: LOCK_TEST_TIMEOUT }
@@ -1738,6 +1739,7 @@ test.each([
 		);
 		expect(result.stages).toStrictEqual(['stage core']);
 		expect(pids).toHaveLength(2);
+
 		await vi.waitFor(
 			() => {
 				expect(pids.filter(isRunning)).toStrictEqual([]);
@@ -1846,6 +1848,7 @@ test(
 			`${origin}\n`
 		);
 		expect(pids).toHaveLength(2);
+
 		await vi.waitFor(
 			() => {
 				expect(pids.filter(isRunning)).toStrictEqual([]);
@@ -1900,6 +1903,7 @@ test(
 		expect(result.stdout).toContain('✓ Up to date');
 		expect(result.stages).toStrictEqual(['stage core']);
 		expect(pids).toHaveLength(1);
+
 		await vi.waitFor(
 			() => {
 				expect(pids.filter(isRunning)).toStrictEqual([]);
@@ -3087,12 +3091,14 @@ test(
 		expect(holderLive).toBe(true);
 		expect(ownerResult.status).toBe(0);
 		expect(waiterResult.status).toBe(0);
+
 		await vi.waitFor(
 			() => {
 				expect(listFixtureProcesses(directory.path)).toStrictEqual([]);
 			},
 			{ interval: 50, timeout: LOCK_TEST_TIMEOUT }
 		);
+
 		expect(stageEvents(await readLog(log))).toStrictEqual([
 			`start core ${owner.pid}`,
 			`end core ${owner.pid}`,
@@ -3329,6 +3335,7 @@ test(
 		expect(result.stages).toStrictEqual([]);
 		await expect(readlink(link)).resolves.toBe(target);
 		await expect(readdir(target)).resolves.toStrictEqual([]);
+
 		const stats = await lstat(target);
 
 		expect(stats.mode % 0o1000).toBe(0o755);
@@ -3844,6 +3851,7 @@ test(
 		);
 
 		await expect(lstat(lock)).resolves.toMatchObject({ size: 0 });
+
 		await rm(lock);
 
 		const restored = await runCommand(
