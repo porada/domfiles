@@ -59,6 +59,7 @@
 	},
 	"git_panel": {
 		"date_style": "absolute",
+		"default_width": 480,
 		"dock": "right",
 		"entry_primary_click_action": "file_diff",
 		"starts_open": true,
@@ -199,7 +200,7 @@
 			"effort": "xhigh",
 			"enable_thinking": true
 		},
-		"default_width": 600,
+		"default_width": 480,
 		"dock": "right",
 		"enable_feedback": false,
 		"expand_terminal_card": false,
