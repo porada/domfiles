@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Switch to the repository’s primary branch
+# Switch to the repository’s primary branch.
 branch=''
 
 for param in main trunk master; do

@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Create a fixup commit for the requested commit or `HEAD`
+# Create a fixup commit for the requested commit or `HEAD`.
 abbreviated_option=''
 amend=false
 explicit_fixup=false
@@ -30,7 +30,7 @@ for param in "$@"; do
 
   # Keep option operand forms aligned with `git commit --help`, recognizing
   # optional short-option values only when attached and treating bare required
-  # forms as consuming the next argument
+  # forms as consuming the next argument.
   case "$param" in
     --amend)
       amend=true
@@ -51,7 +51,7 @@ for param in "$@"; do
       continue
       ;;
     --*)
-      # Keep abbreviated operands intact while checking for explicit `--fixup`
+      # Keep abbreviated operands intact while checking for explicit `--fixup`.
       option_name="${param%%=*}"
 
       for full_option in --amend --author --cleanup --date --file --fixup \

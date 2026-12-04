@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# Outside CI, prunes Homebrew and pnpm caches and deletes unavailable simulator
-# devices. Removes stale files from the home directory
+# Removes stale files from the home directory. Outside CI, it also prunes
+# Homebrew and pnpm caches and deletes unavailable simulator devices.
 sync_clean() (
   __print_heading_dimmed 'Cleaning up'
 

@@ -1,8 +1,8 @@
-# Reset all abbreviations
+# Reset all abbreviations.
 set --local abbreviations (abbr --list)
 set --query abbreviations[1]; and abbr --erase $abbreviations
 
-# Shorten frequently used commands
+# Shorten frequently used commands.
 abbr --add g git
 abbr --add k killall
 abbr --add n npm
@@ -13,8 +13,8 @@ if __domfiles_is_macos
     abbr --add o open
 end
 
-# Show hidden files by default when using `ls`
+# Show hidden files by default when using `ls`.
 alias ls 'ls -A'
 
-# Ensure `npx` goes through `pnpm`
+# Ensure `npx` goes through `pnpm`.
 alias npx 'pnpm dlx'

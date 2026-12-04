@@ -34,7 +34,7 @@ For every non-Fish shell target and whenever the task touches `domlib`, a Fish `
 Use the applicable language skill for semantic requirements and composition with `human-facing-writing`. Apply these domfiles-specific constraints after that workflow:
 
 - Avoid first-person and subjective wording.
-- Omit final punctuation from script comments and user-facing strings passed to `__print*`.
+- Omit final punctuation from user-facing strings passed to `__print*`.
 - Treat standalone headings and status labels as labels rather than sentences. Allow sentence case or title case, and do not require imperative voice.
 - Use sentence case imperative voice for action and section comments.
 

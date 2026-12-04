@@ -1,5 +1,6 @@
 # Prints the remaining text with format `$argv[2]` and shortens `$HOME` to `~`.
-# Applies style `$argv[1]` on terminals. `--inline` ends the output with a space
+# Applies style `$argv[1]` on terminals. `--inline` strips any final `\n` from
+# the format and appends a space.
 function __domfiles_print_styled
     if not set --query argv[1]
         return
@@ -29,7 +30,7 @@ function __domfiles_print_styled
 
     set --local text "$argv"
 
-    # Shorten `$HOME` only as a whole path or leading directory
+    # Shorten `$HOME` only as a whole path or leading directory.
     if test -n "$HOME"
         set --local boundary '[\s`\'"():,;=]'
         set --local home (string escape --style regex -- "$HOME")
@@ -40,11 +41,11 @@ function __domfiles_print_styled
                 string collect --allow-empty --no-trim-newlines
         )
 
-        # Remove the output newline without trimming the input’s newlines
+        # Remove the output newline without trimming the input’s newlines.
         set text (string split --right --max 1 --fields 1 \n -- "$text")
     end
 
-    # Run `test` externally to follow function-local redirections
+    # Run `test` externally to follow function-local redirections.
     if not command test -t 1
         set style ''
     end

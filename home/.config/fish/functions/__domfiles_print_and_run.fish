@@ -1,4 +1,4 @@
-# Runs `$argv`, printing the command beforehand
+# Runs `$argv`, printing the command beforehand.
 function __domfiles_print_and_run
     if not set --query argv[1]
         __domfiles_print_error '`__domfiles_print_and_run` requires at least one argument'

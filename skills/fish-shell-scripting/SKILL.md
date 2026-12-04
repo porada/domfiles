@@ -75,7 +75,7 @@ For new or materially rewritten commands:
 
 ## Function Documentation
 
-A Fish function source docstring is a contiguous block of `#` comment lines immediately above an explicit `function` declaration, with no blank line between the docstring and declaration.
+Write a Fish function’s source docstring as a contiguous block of `#` comment lines immediately above its explicit `function` declaration.
 
 Treat a function as exposed when its name is a supported command interface for users or integrations. Fish’s lack of private function visibility doesn’t make an implementation detail or lifecycle callback exposed. Give every exposed function a concise `--description` that states its purpose or observable contract and remains suitable for completion display.
 

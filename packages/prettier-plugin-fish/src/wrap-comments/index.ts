@@ -8,7 +8,7 @@ type BlockOptions = WrapOptions & {
 
 type WrapOptions = Pick<ParserOptions, 'printWidth' | 'tabWidth'>;
 
-// An opening backtick fence can’t hold a backtick after its marker
+// An opening backtick fence can’t hold a backtick after its marker.
 const FENCE_PATTERN = /^(?:`{3,}(?!.*`)|~{3,})/;
 const IGNORE_MARKER_PATTERN = /^#+[ \t]*prettier-ignore[ \t]*$/;
 const LIST_MARKER_PATTERN = /^([*+-]|\d+[).])(?:[ \t]+|$)/;
@@ -84,7 +84,7 @@ async function findCommentColumns(text: string): Promise<Map<number, number>> {
 	const commentOffsets = new Set<number>();
 	let tokensEnd = 0;
 
-	// Fish reports each token as `start,end,role`
+	// Fish reports each token as `start,end,role`.
 	for (const token of stdout.split('\n')) {
 		const [start, end, role] = token.split(',');
 
@@ -116,7 +116,7 @@ async function findCommentColumns(text: string): Promise<Map<number, number>> {
 	}
 
 	// Fish counts some reserved code points as several characters. A mismatch
-	// leaves us unable to tell which comment offsets have shifted
+	// leaves us unable to tell which comment offsets have shifted.
 	if (offset !== tokensEnd) {
 		return new Map();
 	}
@@ -141,14 +141,14 @@ function formatCommentBlock(
 		const indentation = getIndentation(rest);
 		const text = rest.slice(indentation.length);
 
-		// An empty comment line ends the paragraph above it
+		// An empty comment line ends the paragraph above it.
 		if (text === '') {
 			paragraph = undefined;
 			continue;
 		}
 
 		// Preserve blocks with a `#!` line in case they hold license text. Also
-		// preserve blocks marked with `prettier-ignore` or containing markup
+		// preserve blocks marked with `prettier-ignore` or containing markup.
 		if (
 			line.startsWith('#!') ||
 			IGNORE_MARKER_PATTERN.test(line) ||
@@ -168,7 +168,7 @@ function formatCommentBlock(
 		}
 	}
 
-	// Keep one marker to avoid a blank line that a later pass could collapse
+	// Keep one marker to avoid a blank line that a later pass could collapse.
 	if (paragraphs.length === 0) {
 		return ['#'];
 	}
@@ -180,7 +180,7 @@ function formatCommentBlock(
 			formattedLines.push('#');
 		}
 
-		// Join lines first so a code span can extend across a line break
+		// Join lines first so a code span can extend across a line break.
 		for (const line of fillWords(splitWords(texts.join(' ')), options)) {
 			formattedLines.push(line);
 		}
@@ -207,7 +207,7 @@ function fillWords(
 		const extendedLine = `${line} ${word}`;
 
 		// Check both sides of the break. Moving a closing backtick run to the
-		// next line can make the current line read as a fence opener
+		// next line can make the current line read as a fence opener.
 		if (
 			fits(extendedLine) ||
 			IGNORE_MARKER_PATTERN.test(line) ||

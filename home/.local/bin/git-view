@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Show formatted `git show` output
+# Show formatted `git show` output.
 if [ $# -eq 0 ]; then
   set -- HEAD
 fi
@@ -11,7 +11,7 @@ fi
 if [ $# -eq 1 ] && __git_is_commit_reference "$1"; then
   __git_cd_root
 
-  # Use changed names because `--quiet` with `-m` can miss merge changes
+  # Use changed names because `--quiet` with `-m` can miss merge changes.
   changed_lockfiles="$(__git_diff_with_excluded_paths \
     git diff-tree --no-commit-id --name-only --root -m -r "$1")"
   has_lockfile_changes=false
@@ -19,7 +19,7 @@ if [ $# -eq 1 ] && __git_is_commit_reference "$1"; then
 
   if [ "$has_lockfile_changes" = true ]; then
     if __git_is_commit_reference "$1^2"; then
-      # Preserve Git’s separate section for each parent of a merge
+      # Preserve Git’s separate section for each parent of a merge.
       git show --show-signature -m "$1"
       exit
     fi

@@ -1,4 +1,4 @@
-# Prints the human-readable host name
+# Prints the human-readable host name.
 function __domfiles_pretty_hostname
     if set --query --global __domfiles_cache_pretty_hostname
         printf '%s' "$__domfiles_cache_pretty_hostname"

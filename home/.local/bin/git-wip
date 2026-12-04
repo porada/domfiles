@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Create a new branch based on the name of the current one
+# Create a new branch based on the name of the current one.
 if branch="$(git symbolic-ref --quiet --short HEAD)"; then
   __ git checkout -b "wip/$branch"
 else

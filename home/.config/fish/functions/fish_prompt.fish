@@ -1,4 +1,4 @@
-# Renders the prompt and highlights its marker if the previous command failed
+# Renders the prompt and highlights its marker if the previous command failed.
 function fish_prompt
     set --local exit_status $status
 
@@ -23,7 +23,7 @@ function fish_prompt
     set_color $fish_color_normal
 end
 
-# Prints the current host context
+# Prints the current host context.
 function __domfiles_fish_prompt_host
     set --local name
 
@@ -37,13 +37,13 @@ function __domfiles_fish_prompt_host
     printf '%s ' "$name"
 end
 
-# Prints the working directory with root-user styling
+# Prints the working directory with root-user styling.
 function __domfiles_fish_prompt_pwd
     fish_is_root_user; and set_color $fish_color_cwd_root
     printf '%s ' (prompt_pwd --dir-length 0)
 end
 
-# Prints repository state for the prompt
+# Prints repository state for the prompt.
 function __domfiles_fish_prompt_git
     __fish_git_prompt_char_dirtystate='·' \
         __fish_git_prompt_char_stagedstate='·' \
@@ -52,7 +52,7 @@ function __domfiles_fish_prompt_git
         fish_git_prompt '%s'
 end
 
-# Prints the command marker with failure styling
+# Prints the command marker with failure styling.
 function __domfiles_fish_prompt_caret
     test "$argv[1]" -ne 0; and set_color $fish_color_error
     printf '$ '

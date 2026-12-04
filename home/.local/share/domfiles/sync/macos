@@ -1,48 +1,48 @@
 #!/bin/sh
 
-# Applies macOS preferences and restarts affected apps only on macOS
+# Applies macOS preferences and restarts affected apps only on macOS.
 sync_macos() (
   __print_heading 'Configuring macOS'
   __continue_on_macos 'domfiles sync macos'
 
-  # Enable full keyboard access for all controls
+  # Enable full keyboard access for all controls.
   __ defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 
-  # Disable window animations and Get Info animations in Finder
+  # Disable window animations and Get Info animations in Finder.
   __ defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
   __ defaults write com.apple.finder DisableAllAnimations -bool true
 
-  # Show Library in Finder
+  # Show Library in Finder.
   __ chflags nohidden "$HOME/Library"
 
-  # Disable font smoothing
+  # Disable font smoothing.
   __ defaults -currentHost write -g AppleFontSmoothing -int 0
 
-  # Disable screenshot thumbnails
+  # Disable screenshot thumbnails.
   __ defaults write com.apple.screencapture show-thumbnail -bool false
 
-  # Disable prompt line marks
+  # Disable prompt line marks.
   __ defaults write com.apple.Terminal ShowLineMarks -int 0
 
-  # Set Dock icons to a specific size and make hidden applications translucent
+  # Set Dock icons to a specific size and make hidden applications translucent.
   __ defaults write com.apple.dock tilesize -int 48
   __ defaults write com.apple.dock showhidden -bool true
 
-  # Set a consistent clock style on the login screen
+  # Set a consistent clock style on the login screen.
   __ defaults write com.apple.loginwindow ClockFontIdentifier -string rounded
   __ defaults write com.apple.loginwindow ClockFontWeight -int 500
 
-  # Disable autoplay in the App Store
+  # Disable autoplay in the App Store.
   __ defaults write com.apple.AppStore AutoPlayVideoSetting -string off || true
   __ defaults write com.apple.AppStore UserSetAutoPlayVideoSetting -int 1 || true
 
-  # Don’t prompt for reviews
+  # Don’t prompt for reviews.
   __ defaults write com.apple.AppStore InAppReviewEnabled -bool false || true
 
-  # Quit the printer app when finished
+  # Quit the printer app when finished.
   __ defaults write com.apple.print.PrintingPrefs 'Quit When Finished' -bool true
 
-  # Enable Touch ID for `sudo`
+  # Enable Touch ID for `sudo`.
   if ! __is_ci; then
     sudo_local='/etc/pam.d/sudo_local'
     touch_id_rule='auth       sufficient     pam_tid.so'
@@ -73,7 +73,7 @@ sync_macos() (
     fi
   fi
 
-  # Prevent automatic sleep on power adapter
+  # Prevent automatic sleep while the Mac is on AC power.
   if ! __is_ci; then
     power_adapter_sleep="$(
       pmset -g custom \

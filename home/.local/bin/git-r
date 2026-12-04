@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Rebase the requested number of most recent commits
+# Rebase the requested number of most recent commits.
 available=0
 count_param=''
 manual=false
@@ -47,12 +47,12 @@ else
   [ -z "$count" ] && count="$(__git_default_commit_count --no-initial)"
 fi
 
-# Ensure the repository has a `HEAD` first
+# Ensure the repository has a `HEAD` first.
 if __git_is_commit_reference HEAD; then
   available="$(git rev-list --first-parent --count HEAD)"
 fi
 
-# Account for the initial commit
+# Account for the initial commit.
 if [ "$available" -gt 0 ]; then
   available="$((available - 1))"
 fi

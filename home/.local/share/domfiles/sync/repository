@@ -1,14 +1,14 @@
 #!/bin/sh
 
 # Returns success when Git reports that the domfiles checkout is on `master`.
-# Explains why the update was skipped unless Git is unavailable
+# Explains why the update was skipped unless Git is unavailable.
 can_update_repository() (
   if ! __is_callable git; then
     return 1
   fi
 
   # Compare the full ref because a tag named `master` can make Git report
-  # `heads/master` for the branch
+  # `heads/master` for the branch.
   if ref="$(git -C "$DOMFILES" symbolic-ref --quiet HEAD)"; then
     if [ "$ref" = refs/heads/master ]; then
       return
@@ -28,9 +28,9 @@ can_update_repository() (
   return 1
 )
 
-# Prints the PIDs of descendants of `$1`, one per line. An optional child PID
-# `$2` excludes that child and its descendants. If `$2` is no longer a direct
-# child of `$1`, prints nothing
+# Prints the process IDs of descendants of `$1`, one per line. An optional child
+# process ID `$2` excludes that child and its descendants. Prints nothing if
+# `$2` is no longer a direct child of `$1`.
 list_descendant_processes() (
   ps -A -o pid= -o ppid= | awk -v root="$1" -v skip="${2-}" '
     {
@@ -64,29 +64,29 @@ list_descendant_processes() (
 
 # Runs Git in the domfiles checkout with arguments `$@` and a one-minute limit,
 # printing the command first. Returns 124 only when the limit stopped Git.
-# Otherwise returns Git’s status, reporting Git’s own 124 as 1
+# Otherwise returns Git’s status, reporting Git’s own 124 as 1.
 run_git_with_limit() (
   helper_pid="$(exec sh -c 'printf "%s\n" "$PPID"')" || return
 
-  # Keep the watchdog off the output so it never holds a caller’s pipe open
+  # Keep the watchdog off the output so it never holds a caller’s pipe open.
   watch_git_with_limit "$helper_pid" 60 < /dev/null > /dev/null 2>&1 &
   watchdog_pid="$!"
   status=0
   __print_command git -C "$DOMFILES" "$@"
 
   # Give Git the original stderr in a separate process so dash cannot print its
-  # own termination notice there
+  # own termination notice there.
   exec 3>&2 2> /dev/null
   (exec git -C "$DOMFILES" "$@" 2>&3 3>&-) || status="$?"
 
-  # Stop the watchdog, or let it finish stopping Git
+  # Stop the watchdog, or let it finish stopping Git.
   kill -s TERM "$watchdog_pid" || :
 
   if wait "$watchdog_pid" && [ "$status" -ne 0 ]; then
     return 124
   fi
 
-  # Reserve 124 for the limit
+  # Reserve 124 for the limit.
   if [ "$status" -eq 124 ]; then
     return 1
   fi
@@ -97,7 +97,7 @@ run_git_with_limit() (
 # Scans the descendants of `$1`, excluding child `$2` and its subtree. Gives the
 # processes it finds one second to exit on `TERM` before sending `KILL`.
 # Processes that left the tree before the scan or start during termination may
-# survive. Returns failure if the scan finds no matching processes
+# survive. Returns failure if the scan finds no matching processes.
 stop_descendant_processes() (
   root="$1"
   skip="$2"
@@ -133,9 +133,9 @@ stop_descendant_processes() (
 
 # Verifies SSH access before changing `origin` and fetches the upstream before
 # updating the checkout. Runs in the sync process so its signal traps can
-# recover an interrupted switch
+# recover an interrupted switch.
 update_repository() {
-  # Ensure the remote uses SSH
+  # Ensure the remote uses SSH.
   if __is_ssh_configured; then
     update_current_url="$(git -C "$DOMFILES" remote get-url origin)" || return
     update_url="$(__string_replace "$update_current_url" 'https://github.com/' 'git@github.com:')" \
@@ -195,7 +195,7 @@ update_repository() {
 # Waits `$2` seconds before stopping the other descendants of `$1`. The watchdog
 # stays a direct child so it can verify its parent. `TERM` cancels the wait.
 # Once termination starts, the watchdog ignores `TERM` and returns success if it
-# found processes to stop
+# found processes to stop.
 watch_git_with_limit() {
   watchdog_pid="$(exec sh -c 'printf "%s\n" "$PPID"')" || return
 
@@ -204,7 +204,7 @@ watch_git_with_limit() {
   sleep "$2" &
   wait "$!" || return
 
-  # Finish stopping Git even if it exits in the meantime
+  # Finish stopping Git even if it exits in the meantime.
   trap '' TERM
   stop_descendant_processes "$1" "$watchdog_pid"
 }

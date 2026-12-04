@@ -1,4 +1,4 @@
-# Prints `$argv` as a shell-quoted command
+# Prints `$argv` as a shell-quoted command.
 function __domfiles_print_command
     set --local suppressed (__domfiles_read_boolean_from_env DOMFILES_SUPPRESSED false)
     or return

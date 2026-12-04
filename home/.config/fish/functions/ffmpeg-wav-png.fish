@@ -4,7 +4,7 @@ function ffmpeg-wav-png --description 'Convert paired WAV and PNG files in the c
         return 1
     end
 
-    # Ignore all arguments other than `--preset`
+    # Ignore all arguments other than `--preset`.
     argparse --strict-longopts --ignore-unknown 'preset=' -- $argv
     or return
 
@@ -33,7 +33,7 @@ function ffmpeg-wav-png --description 'Convert paired WAV and PNG files in the c
 
                 __domfiles_print_heading "Generating `$video` for Instagram"
 
-                # Limit Instagram clips to 60 seconds
+                # Limit Instagram clips to 60 seconds.
                 __domfiles_print_and_run ffmpeg \
                     -nostdin -y -framerate 1 -loop 1 -i "$image" \
                     -i "$audio" -r 1 \

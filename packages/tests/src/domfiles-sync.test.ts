@@ -23,8 +23,8 @@ import { expect, onTestFinished, test, vi } from 'vite-plus/test';
 
 const ANY_CAUSE =
 	/Creating a directory for|Replacing the directory|Sync cannot add|Sync cannot update paths|Sync prepared the update using|The checkout changed while sync prepared|The update would overwrite|`master` moved before sync could update it/;
-// Logs each `brew` command like the fixture’s stub and pauses the first one
-// until `BREW_RELEASE` exists when `BREW_GATE` names a log
+// Log every `brew` command as the fixture normally does. When `BREW_GATE` names
+// a log, pause the first call until `BREW_RELEASE` exists.
 const BREW_GATE_STUB = `#!/bin/sh
 printf 'brew %s\\n' "$*" >> "$COMMAND_LOG"
 
@@ -80,8 +80,8 @@ fi
 
 PATH="\${PATH#*:}" exec ps "$@"
 `;
-// Answers lookups of the checkout’s commit like `FIXTURE_GIT_STUB`, but fails
-// lookup number `FAILING_LOOKUP`, counting them in `LOOKUP_LOG`
+// Count the checkout’s commit lookups in `LOOKUP_LOG` and fail lookup number
+// `FAILING_LOOKUP`. Answer the other lookups as `FIXTURE_GIT_STUB` would.
 const FAILING_LOOKUP_GIT_STUB = `#!/bin/sh
 printf 'git %s\\n' "$*" >> "$COMMAND_LOG"
 
@@ -101,8 +101,7 @@ esac
 exit 1
 `;
 const FAILING_STUB = '#!/bin/sh\nexit 1\n';
-// Logs each Git command and fails it, except the lookup of the checkout’s
-// commit that every sync makes, which it answers as a checkout would
+// Log all Git commands. Only the commit lookup that every sync makes succeeds.
 const FIXTURE_GIT_STUB = `#!/bin/sh
 printf 'git %s\\n' "$*" >> "$COMMAND_LOG"
 
@@ -115,7 +114,8 @@ esac
 
 exit 1
 `;
-// Whether the fixture filesystem treats uppercase and lowercase names as equal
+// Check the fixture filesystem directly to see whether names that differ only
+// in case refer to the same file.
 const FOLDS_CASE = await (async () => {
 	await using directory = await mkdtempDisposable(
 		join(tmpdir(), 'domfiles-sync-')
@@ -131,8 +131,8 @@ const FOLDS_CASE = await (async () => {
 		return false;
 	}
 })();
-// Runs `grep`, but finds `garply` among the switch paths, so that recovery
-// accepts a symlink in place of that directory and leaves it to the rollback
+// Make `grep` report `garply` among the switch paths so recovery accepts the
+// symlink there and leaves it for rollback. Other lookups use the real `grep`.
 const FOREIGN_PARENT_GREP_STUB = `#!/bin/sh
 PATH="\${PATH#*:}"
 
@@ -184,10 +184,11 @@ const GIT_ENV = {
 	GIT_CONFIG_GLOBAL: '/dev/null',
 	GIT_CONFIG_NOSYSTEM: '1',
 };
-// Pauses the first Git command matching `GIT_GATE`. `GIT_FAILURES` lists
-// command patterns to fail in order with status 128. Both match commands
-// without global options, with a `temp-index` prefix for a temporary index.
-// Records commands and failures in separate logs
+// Pause the first command matching `GIT_GATE`. Fail commands matching
+// `GIT_FAILURES` in order with status 128. Both sets of patterns omit global
+// options and use the `temp-index` prefix for a temporary index. Record each
+// injected failure in `FAILURE_LOG` to advance to the next pattern. Log other
+// commands in `GIT_COMMAND_LOG` when it is set.
 const GIT_GATE_STUB = `#!/bin/sh
 PATH="\${PATH#*:}"
 
@@ -257,9 +258,10 @@ const INTERRUPTIONS = [
 	{ signal: 'SIGKILL', status: null, target: 'process' },
 	{ signal: 'SIGKILL', status: null, target: 'group' },
 ] as const;
-// Skip permission tests when running as root
+// Skip permission tests when running as root.
 const IS_ROOT = process.getuid?.() === 0;
-// Reaches the first one-minute limit once the transport starts and no later one
+// Let the first one-minute timer expire once the transport starts. Later
+// one-minute timers must keep waiting.
 const LIMIT_SLEEP_STUB = `#!/bin/sh
 if [ "$1" != 60 ]; then
   exit
@@ -287,11 +289,10 @@ const RECOVERY_WAITING_MESSAGE =
 	'Waiting for the previous repository update to release the checkout lock';
 const REPOSITORY = join(import.meta.dirname, '../../..');
 const REPOSITORY_TEST_TIMEOUT = 10_000;
-// The heading of a restart after recovery rolled back a switch
+// Sync prints this heading when it restarts after rolling back a switch.
 const RESTORED_CHECKOUT_RESTART =
 	'Restarting the sync with the restored checkout';
-// Stalls the first smudge that sync runs through a temporary index, while Git
-// holds that index’s lock
+// Pause the first smudge on a temporary index while Git holds its lock.
 const SMUDGE_GATE_STUB = `#!/bin/sh
 if [ -n "\${SMUDGE_LOG-}" ] && [ -n "\${GIT_INDEX_FILE-}" ] && [ ! -e "$SMUDGE_LOG.done" ]; then
   : > "$SMUDGE_LOG.done"
@@ -318,8 +319,8 @@ trap '' TERM
 printf '%s\\n' "$$" "$PPID" >> "$TRANSPORT_PIDS"
 exec tail -f /dev/null
 `;
-// Moves files like `mv`, then removes read permission from the first
-// `switch.untracked` it writes and logs the change to `FAILURE_LOG`
+// Let `mv` finish before removing read permission from the first
+// `switch.untracked` file it writes. Record the change in `FAILURE_LOG`.
 const UNREADABLE_LISTING_STUB = `#!/bin/sh
 PATH="\${PATH#*:}"
 mv "$@" || exit
@@ -366,8 +367,8 @@ const UPDATE_STEPS = [
 		step: 'moving `master`',
 	},
 ];
-// Pauses the first fetch from the upstream until `FETCH_RELEASE` exists and
-// logs `gate` to `FETCH_GATE` while it waits
+// On the first upstream fetch, write `gate` to `FETCH_GATE` and wait for
+// `FETCH_RELEASE` before serving the fetch.
 const UPLOAD_PACK_GATE_STUB = `#!/bin/sh
 if [ ! -e "$FETCH_GATE.done" ]; then
   : > "$FETCH_GATE.done"
@@ -491,7 +492,7 @@ function killProcessGroup(pid: number) {
 	} catch (error) {
 		const { code } = error as NodeJS.ErrnoException;
 
-		// macOS reports EPERM for a group whose members have all exited
+		// macOS reports `EPERM` for a group whose members have all exited.
 		if (code !== 'EPERM' && code !== 'ESRCH') {
 			throw error;
 		}
@@ -531,7 +532,7 @@ function startCommand(
 	);
 	const { pid } = child;
 
-	// Register cleanup before the first await so a timed-out test still runs it
+	// Register cleanup before the first `await` so it runs even on timeout.
 	onTestFinished(() => {
 		if (pid !== undefined) {
 			killProcessGroup(pid);
@@ -548,7 +549,7 @@ function startCommand(
 		stdout += chunk;
 	});
 
-	// Resolve only once the command has exited and closed its output
+	// Resolve only once the command has exited and closed its output.
 	const done = new Promise<number | null>((resolve, reject) => {
 		child.on('close', resolve);
 		child.on('error', reject);
@@ -566,7 +567,7 @@ function startCommand(
 		};
 	});
 
-	// Treat a rejection as handled until the test awaits it
+	// Treat a rejection as handled until the test awaits it.
 	done.catch(() => undefined);
 
 	return {
@@ -745,8 +746,8 @@ async function createLockFixture(directory: string) {
 	return { env: { STAGE_GATE: gate, STAGE_LOG: log }, gate, log };
 }
 
-// Makes the `install` stage depend on a new `domlib` helper so mixing revisions
-// fails. Pauses the first upstream fetch until `release` runs
+// Make the `install` stage depend on a new `domlib` helper so mixed revisions
+// fail. Pause the first upstream fetch until the test calls `release`.
 async function createChangedCodeFixture(directory: string) {
 	const { env, gate, log } = await createLockFixture(directory);
 	const { checkout, update } = await createUpstreamFixture(
@@ -924,8 +925,8 @@ function numberedLines(first: string, last: string) {
 	return `${[first, ...lines, last].join('\n')}\n`;
 }
 
-// Builds a checkout on `master` one commit ahead of its upstream and one behind
-// it, with staged, unstaged, and untracked changes and a stash entry
+// Recovery must preserve staged, unstaged, and untracked changes and a stash
+// entry. Start `master` one commit ahead of its upstream and one behind.
 async function createRecoveryFixture(directory: string) {
 	await createFixture(directory);
 
@@ -1042,7 +1043,7 @@ async function readUpdatePhase(directory: string, checkout: string) {
 	return marker.split('\n')[2];
 }
 
-// Use the Git trace to observe when sync reaches the index lock check
+// Use the Git trace to tell when sync reaches the index lock check.
 async function waitForIndexLockLookup(readCommands: () => Promise<string>) {
 	await vi.waitFor(
 		async () => {
@@ -1105,8 +1106,8 @@ async function startGatedSync(
 	};
 }
 
-// Stops a sync at Git command `gate` and sends `signal` to the sync process
-// alone or to its process group
+// Pause sync at Git command `gate`, then send `signal` to the sync process or
+// its whole process group, as the case requires.
 async function interruptSync(
 	directory: string,
 	params: string[],
@@ -1129,8 +1130,8 @@ async function interruptSync(
 	return gated;
 }
 
-// Runs a named sync stage after an interruption. If `KILL` stopped only the
-// sync process, starts the stage before releasing its surviving Git command
+// Run the `install` stage to trigger recovery. If `SIGKILL` stopped only the
+// sync process, start recovery before releasing its surviving Git command.
 async function recoverInterruptedSync(
 	directory: string,
 	gated: Awaited<ReturnType<typeof startGatedSync>>,
@@ -1175,8 +1176,8 @@ async function recoverInterruptedSync(
 	return { interrupted, recovered };
 }
 
-// Runs the stubbed command from the rest of `PATH`. Fails the first call with
-// an argument matching `pattern` with status 2 and logs it to `FAILURE_LOG`
+// Log the first call with an argument matching `pattern` to `FAILURE_LOG` and
+// exit with status 2. All other calls run the command from the rest of `PATH`.
 function createArgumentFailureStub(pattern: string) {
 	return `#!/bin/sh
 PATH="\${PATH#*:}"
@@ -1198,8 +1199,8 @@ exec "\${0##*/}" "$@"
 
 type Failure = { command: string; stub: string } | { git: string[] };
 
-// Installs a command stub or configures the Git failures for this case. Returns
-// the environment and readers for the command and failure logs
+// Each case can install a command stub or supply Git failure patterns. The test
+// uses the returned environment to run sync and the logs to check the failures.
 async function injectFailure(directory: string, failure?: Failure) {
 	const commandLog = join(directory, 'git.log');
 	const failureLog = join(directory, 'failures.log');
@@ -1228,8 +1229,8 @@ async function injectFailure(directory: string, failure?: Failure) {
 	};
 }
 
-// Sets the mode of each path in `modes` under `checkout` and returns a function
-// that restores the original modes
+// Save the original modes before changing paths under `checkout` so the test
+// can restore their permissions during cleanup.
 async function restrictModes(
 	checkout: string,
 	modes: Array<{ mode: number; path: string }> = []
@@ -1250,9 +1251,9 @@ async function restrictModes(
 	};
 }
 
-// Stops a core sync with `KILL` at Git command `gate`, by default once the
-// switch has written the working tree, and applies `local`. Returns the
-// checkout and its state at that point
+// Kill the core sync’s process group with `SIGKILL` at `gate`. By default the
+// working tree has just been written. Apply any `local` edit before capturing
+// the checkout state for the recovery assertions.
 async function interruptSwitch(
 	directory: string,
 	{
@@ -1283,9 +1284,8 @@ async function interruptSwitch(
 	return { checkout, interrupted: readCheckoutState(checkout) };
 }
 
-// Commits a `domlib` helper that the `install` stage calls, both upstream and
-// locally, then pushes an update that renames the helper. Each stage version
-// fails with the other version’s `domlib`
+// Both checkouts start with an `install` stage that calls a `domlib` helper.
+// Rename it upstream so either stage fails when paired with the other revision.
 async function createRenamedHelperFixture(directory: string) {
 	const checkout = await createRecoveryFixture(directory);
 	const domlib = 'home/.local/share/domlib';
@@ -1338,9 +1338,9 @@ async function createRenamedHelperFixture(directory: string) {
 	return checkout;
 }
 
-// Links `plugh` to `thud` and truncates `thud/xyzzy` locally. Upstream replaces
-// the symlink with a directory where `plugh/<added>` contains the original
-// bytes of `thud/xyzzy`
+// Locally, `plugh` points to `thud`, and `thud/xyzzy` is truncated. Upstream
+// replaces the symlink with a directory. The file at `plugh/<added>` has the
+// original contents of `thud/xyzzy`.
 async function createSymlinkedParentFixture(directory: string, added: string) {
 	const checkout = await createRecoveryFixture(directory);
 
@@ -1381,9 +1381,9 @@ type FailureCase = {
 	local?: (checkout: string) => Promise<void>;
 };
 
-// Runs a core sync with the failure of `row`, setting its modes once the
-// changes are saved, and checks that sync skipped the switch, named no cause,
-// and left the checkout unchanged
+// Apply the case’s file modes once core sync has saved the changes. With the
+// injected failure, sync should skip the switch, leave the checkout intact, and
+// report only the generic update error.
 async function skipsSwitchWithoutCause(row: FailureCase) {
 	await using directory = await mkdtempDisposable(
 		join(tmpdir(), 'domfiles-sync-')
@@ -1429,9 +1429,9 @@ async function skipsSwitchWithoutCause(row: FailureCase) {
 	).resolves.toStrictEqual({ files: [], refs: '', worktrees: 1 });
 }
 
-// Recovers an interrupted switch with the failure and modes of `row` and checks
-// that recovery stopped with `row.message`, named no cause, and left the
-// checkout and the saved state unchanged
+// Try recovery with the failure and file modes from `row`. Recovery must stop
+// with `row.message` without naming a cause. The checkout and saved state must
+// match their contents before the attempt.
 async function stopsRecoveryWithoutCause(
 	row: FailureCase & { message: string }
 ) {
@@ -3499,7 +3499,7 @@ test.each(
 		INTERRUPTIONS.map((interruption) => ({
 			...step,
 			...interruption,
-			// A sync that handles the signal rolls back its own switch
+			// A sync that handles the signal rolls back its own switch.
 			restarts:
 				phase === 'switching' && interruption.signal === 'SIGKILL'
 					? 1
@@ -3946,7 +3946,7 @@ test(
 			injected.env
 		);
 
-		// Hold the lock as Git does, with a new index that stages `fred`
+		// Hold the lock as Git does, with a new index that stages `fred`.
 		await copyFile(join(checkout, '.git/index'), lock);
 
 		const staged = spawnSync('git', ['add', 'fred'], {
@@ -5207,9 +5207,9 @@ test(
 	}
 );
 
-// Leaves the index spelling `Garply` while the disk keeps `garply`, as Git does
-// when it cannot rename a directory that holds an ignored file. The upstream
-// renamed the directory and adds `Garply/plugh` to it
+// Git can leave a directory’s old spelling on disk when it holds an ignored
+// file. Reproduce that state with `Garply` in the index and `garply` on disk.
+// Upstream has renamed the directory and added `Garply/plugh`.
 async function createRespelledFixture(directory: string) {
 	const checkout = await createRecoveryFixture(directory);
 
@@ -5224,8 +5224,8 @@ async function createRespelledFixture(directory: string) {
 	return checkout;
 }
 
-// Commits a rename of top-level entry `from` to `to` and renames its index
-// entries to match, while the disk keeps the spelling `from`
+// Rename the top-level entry from `from` to `to` in the commit and index. Keep
+// the old spelling on disk.
 function respellTrackedEntry(checkout: string, from: string, to: string) {
 	const listing = runGit(checkout, ['ls-tree', 'HEAD']);
 	const tree = runGit(
@@ -6245,7 +6245,7 @@ test(
 		await waitForOutput(waiter, LOCK_WAITING_MESSAGE);
 
 		// Let Git move `master` while the owner can’t write the `switched`
-		// marker, then end the owner
+		// marker, then end the owner.
 		process.kill(owner, 'SIGSTOP');
 		await gated.release();
 		await vi.waitFor(

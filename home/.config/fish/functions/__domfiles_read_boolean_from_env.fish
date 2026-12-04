@@ -1,5 +1,5 @@
-# Prints a normalized boolean from environment variable `$argv[1]`. Uses
-# `$argv[2]` when unset or empty
+# Prints a normalized boolean from environment variable `$argv[1]`, falling back
+# to `$argv[2]` when the variable is unset or empty.
 function __domfiles_read_boolean_from_env
     if test (count $argv) -ne 2
         __domfiles_print_error \
@@ -13,7 +13,7 @@ function __domfiles_read_boolean_from_env
         return 1
     end
 
-    # Read the exported value before introducing function-scoped state
+    # Read the exported value before introducing function-scoped state.
     if set --query --export -- "$argv[1]"
         set --function value "$$argv[1]"
     else

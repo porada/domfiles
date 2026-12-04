@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Format selected files with domfiles’ Prettier configuration
+# Formats selected files with domfiles’ Prettier configuration.
 format() {
   pnpm --config.verify-deps-before-run=error exec prettier \
     --config "$DOMFILES/prettier.config.ts" \
@@ -27,12 +27,12 @@ for param; do
     __print_error_and_exit "Expected \`$param\` to be a file path"
   fi
 
-  # Preserve trailing newlines in symlink destinations until validation
+  # Preserve trailing newlines in symlink destinations until validation.
   file="$(realpath -- "$param" && printf .)" || exit
   file="${file%?}"
   file="${file%?}"
 
-  # Keep each confirmation entry on one unambiguous line
+  # Keep each confirmation entry on one unambiguous line.
   case "$file" in
     *[[:cntrl:]]*)
       __print_error_and_exit 'File paths containing control characters are not supported'
@@ -46,7 +46,7 @@ for param; do
   set -- "$@" "$file"
 done
 
-# Collapse repeated paths and symlinks to the same destination
+# Collapse repeated paths and symlinks to the same destination.
 for file; do
   shift
 
@@ -80,10 +80,10 @@ fi
 
 echo
 
-# Resolve plugins and native formatter configuration from domfiles
+# Resolve plugins and native formatter configuration from domfiles.
 __domfiles_cd_root
 
-# Catch formatting errors across the complete selection before writing
+# Catch formatting errors across the complete selection before writing.
 status=0
 format --check --log-level=error -- "$@" > /dev/null || status=$?
 [ "$status" -le 1 ] || exit "$status"

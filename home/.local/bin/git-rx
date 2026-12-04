@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Abort when skipped files would be affected by the reset
+# Abort when skipped files would be affected by the reset.
 skipped="$(__git_skipped_files .)"
 
 if [ -n "$skipped" ]; then

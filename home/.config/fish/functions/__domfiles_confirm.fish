@@ -1,4 +1,4 @@
-# Requests confirmation with `$argv[1]`. Returns success when confirmed
+# Requests confirmation with `$argv[1]`. Returns success when confirmed.
 function __domfiles_confirm
     if test (count $argv) -ne 1
         __domfiles_print_error '`__domfiles_confirm` requires one argument'

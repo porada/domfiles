@@ -1,6 +1,6 @@
 # Documentation Comments
 
-Use the full workflow for documentation comments and docstrings. For prose in ordinary source comments, follow [Scope](#scope), [Punctuation Defaults](#punctuation-defaults), [Related Comments](#related-comments), [Placement](#placement), [Line Breaks](#line-breaks), and [Validation](#validation). Runtime descriptions use the punctuation defaults.
+Use the full workflow for documentation comments and docstrings. A declaration summary tells readers what a symbol represents or what to expect when using it. Treat it as documentation even when written as a `#` comment above a POSIX shell or Fish function. For other source comments, follow [Scope](#scope), [Punctuation Defaults](#punctuation-defaults), [Related Comments](#related-comments), [Placement](#placement), [Line Breaks](#line-breaks), and [Validation](#validation). Runtime descriptions use the punctuation defaults.
 
 ## Scope
 
@@ -14,9 +14,11 @@ For declaration-level documentation, follow the technical copy workflow’s [evi
 
 Use these defaults only when no project, language, or established local convention governs the choice.
 
-Treat a comment or docstring as formal documentation when the language or its established tooling parses it as API documentation, such as JSDoc, TSDoc, PHPDoc, Javadoc, Python docstrings, or Rust doc comments. Write formal documentation comments, including tag descriptions, with terminal punctuation, even when the text is a single sentence, a verb-first summary, or a noun phrase.
+Use terminal punctuation in documentation comments and docstrings, including tag descriptions. End a declaration summary with a period, even when it consists of a noun phrase.
 
-Omit the final period from ordinary source comments and runtime descriptions, such as Fish `--description` text and completion labels. This also applies to function comments in languages without a formal documentation comment format, such as POSIX shell and Fish, unless established tooling parses them as API documentation. Keep periods between sentences, even when a line break separates them.
+When a comment explains a step or decision in the surrounding code, state a fact or give an instruction in a complete sentence. A setup comment can describe the behavior a test needs from a stub, even directly above the stub’s declaration, as in “Pause the first fetch until the test releases it.” End each statement or instruction with a period, including an instruction that opens a section. A local exception for explanatory comments requires an explicit style decision or a tool rule. A short section label that simply names a topic may remain a phrase without a period. Preserve the syntax of tool directives.
+
+Omit the final period in runtime descriptions such as Fish `--description` text and completion labels. Keep periods between sentences, even when a line break separates them.
 
 When a host tool displays descriptions alongside its own, such as option help in a command-line interface, match the punctuation of the host’s descriptions.
 
@@ -26,7 +28,7 @@ Across languages, begin each documentation comment or docstring with a tooltip-f
 
 For promises and analogous asynchronous results, describe settlement or completion behavior when it states the purpose more directly. State distinct outcomes in separate sentences.
 
-When no project, language, or established local convention governs callable documentation, begin with a third-person present tense verb.
+When no project, language, or established local convention governs callable documentation, begin with a third-person present tense verb, as in “Returns success on CI.”
 
 Treat the surrounding symbol, type, and nearby API as context the reader already has, especially in an editor tooltip. Avoid repeating an obvious name, host tool, artifact, parameter explanation, or return type. A comment may share a verb with the function when it still adds purpose or significance beyond the identifier.
 
@@ -98,7 +100,7 @@ After editing, rerun the formatter if configured and read the complete comment a
 After formatting, read each new or revised comment on its own. For a new comment or an edit that could change a technical claim, verify what it says against the relevant code and its callers. When revising, compare what each version says happens by default, when an exception applies, and what each operation affects.
 
 ```sh
-# Creates `$1` and any missing parents, setting standard permissions on `$1`
+# Creates `$1` and any missing parents, setting standard permissions on `$1`.
 ```
 
 Shortening this to “Creates missing directories with standard permissions” would imply that the permission change also applies to the parents.

@@ -20,13 +20,13 @@ test('exposes correct public API', () => {
 
 const TEST_FISH = `#!/usr/bin/env fish
 
-# Reads the value of the \`--name\` option, which stays empty when the option is missing from the arguments
+# Read the value of the \`--name\` option, leaving it empty when the option is missing from the arguments.
 set name ""
 
 for param in $argv
-  # Strips the \`--name=\` prefix
+  # Strip the \`--name=\` prefix
   # to isolate the option value and
-  # leaves other arguments unchanged
+  # leave other arguments unchanged.
   set value (string replace --regex '^--name=' '' -- "$param")
 
   if test "$value" != "$param"

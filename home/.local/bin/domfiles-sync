@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Validate the requested stage or option before sync makes any changes
+# Validate the requested stage or option before sync makes any changes.
 core=false
 stage=''
 usage_error=false
@@ -32,7 +32,7 @@ case "$#:${1-}" in
 esac
 
 # Read `HEAD` before sourcing the modules. Another sync can replace them before
-# this process reaches the lock
+# this process reaches the lock.
 sync_bin_dir="$(dirname "$(realpath "$0")")"
 loaded_revision_status=0
 
@@ -65,25 +65,25 @@ if [ "$loaded_revision_status" -ne 0 ]; then
 fi
 
 # Run one state-changing sync at a time per user, holding the lock through the
-# repository update, any restart, and all stages
+# repository update, any restart, and all stages.
 acquire_sync_lock "$@"
 
 # This sync may have loaded the interrupted update’s code. If recovery rolls
-# back the switch, restart with the restored files
+# back the switch, restart with the restored files.
 recovery_status=0
 recover_repository_update || recovery_status="$?"
 
 if [ "$recovery_status" -eq 3 ]; then
   __print_heading_dimmed 'Restarting the sync with the restored checkout'
 
-  # Pass the holder PID so the restarted sync can reuse the lock
+  # Pass the lock holder’s process ID so the restarted sync can reuse the lock.
   export DOMFILES_SYNC_LOCK_HOLDER="$sync_lock_holder"
   __domfiles_exec --print sync "$@"
 elif [ "$recovery_status" -ne 0 ]; then
   exit "$recovery_status"
 fi
 
-# Another sync may have updated the checkout while this one waited for the lock
+# Another sync may have updated the checkout while this one waited for the lock.
 if ! current_revision="$(__domfiles_revision)"; then
   __print_error_and_exit 'Failed to read `HEAD` in the domfiles checkout'
 fi
@@ -91,23 +91,23 @@ fi
 if [ "$current_revision" != "$loaded_revision" ]; then
   __print_heading_dimmed 'Restarting the sync with the updated checkout'
 
-  # Pass the holder PID so the restarted sync can reuse the lock
+  # Pass the lock holder’s process ID so the restarted sync can reuse the lock.
   export DOMFILES_SYNC_LOCK_HOLDER="$sync_lock_holder"
   __domfiles_exec --print sync "$@"
 fi
 
-# Update first so upstream can repair a stage that fails to parse
+# Update first so upstream can repair a stage that fails to parse.
 if [ -z "$stage" ] && can_update_repository; then
   revision="$(__domfiles_revision)"
 
-  # Try to recover the update before exiting on HUP, INT, or TERM
+  # Try to recover the update before exiting on `HUP`, `INT`, or `TERM`.
   trap 'stop_repository_update 1' HUP
   trap 'stop_repository_update 2' INT
   trap 'stop_repository_update 15' TERM
   update_repository
   trap - HUP INT TERM
 
-  # Restart with the original arguments and lock holder to load the update
+  # Restart with the original arguments and lock holder to load the update.
   if [ "$(__domfiles_revision)" != "$revision" ]; then
     __print_heading_dimmed 'Restarting the sync after the update'
 
@@ -131,7 +131,7 @@ fi
 # shellcheck source=../share/domfiles/sync/update
 . "$DOMFILES_BIN_DIR/../share/domfiles/sync/update"
 
-# Run stages as plain commands to keep strict mode active within them
+# Run stages as plain commands to keep strict mode active within them.
 if [ "$core" = true ]; then
   sync_core
   sync_finished=true
@@ -152,7 +152,7 @@ sync_update
 sync_clean
 sync_finished=true
 
-# Finish with dependency status
+# Finish with dependency status.
 __print_heading 'Sync complete'
 __domfiles dependencies || true
 __is_shell fish || echo

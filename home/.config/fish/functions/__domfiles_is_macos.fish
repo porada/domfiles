@@ -1,4 +1,4 @@
-# Returns success on macOS, status 1 elsewhere, or status 2 if detection fails
+# Returns success on macOS, status 1 elsewhere, or status 2 if detection fails.
 function __domfiles_is_macos
     if set --query --global __domfiles_cache_is_macos
         return $__domfiles_cache_is_macos

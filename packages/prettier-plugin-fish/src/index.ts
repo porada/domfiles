@@ -38,7 +38,7 @@ export const parsers: Plugin['parsers'] = {
 				});
 
 				// Separate the shebang so a comment directly below the `#!`
-				// lines wraps on the first pass
+				// lines wraps on the first pass.
 				return {
 					formattedText: await wrapComments(
 						separateShebang(stdout),

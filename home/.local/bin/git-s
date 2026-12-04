@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Show short `git status` output including skipped files
+# Show short `git status` output including skipped files.
 [ "${1-}" = '--' ] && shift
 
 git -c status.relativePaths=false status --short -- "$@" || exit

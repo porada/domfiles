@@ -2,7 +2,7 @@
 
 # Refreshes managed links, installs missing Homebrew packages with their
 # applicable hooks, and installs the checkout’s pnpm dependencies. Skips the
-# remaining machine setup of a full sync
+# remaining machine setup of a full sync.
 sync_core() (
   retire_agent_skill_links
   link_domfiles

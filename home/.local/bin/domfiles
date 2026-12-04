@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Run the available `domfiles` command or list all available commands
+# Run the available `domfiles` command or list all available commands.
 if [ $# -gt 0 ]; then
   command="$1"
   shift
@@ -14,12 +14,12 @@ if [ $# -gt 0 ]; then
 
   __print_error "Unknown command: \`$command\`"
 
-  # Narrow down the list to `domfiles` commands
+  # Narrow down the list to `domfiles` commands.
   __print_heading 'Available Commands'
   __domfiles_ls_bin 'domfiles-*'
   exit 1
 fi
 
-# List all available commands that come with domfiles
+# List all available commands that come with domfiles.
 __print_heading 'Available Commands'
 __domfiles_ls_bin

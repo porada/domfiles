@@ -1,21 +1,21 @@
 #!/bin/sh
 
-# Enable strict mode
+# Enable strict mode.
 set -eu
 
-# Ensure the library is sourced only once
+# Ensure the library is sourced only once.
 if [ -n "${DOMFILES_BIN_DIR-}" ]; then
   printf '%s\n' '`domlib` is already defined' >&2
   exit 1
 fi
 
-# Require a home directory for domfiles’ paths
+# Require a home directory for domfiles’ paths.
 if [ -z "${HOME-}" ]; then
   printf '%s\n' '`domlib` requires a non-empty `HOME`' >&2
   exit 1
 fi
 
-# Resolve domfiles’ paths based on the caller’s location
+# Resolve domfiles’ paths based on the caller’s location.
 DOMFILES_BIN_DIR="$(dirname "$(realpath "$0")")"
 DOMFILES_HOME_DIR="$(dirname "$(dirname "$DOMFILES_BIN_DIR")")"
 DOMFILES="$(dirname "$DOMFILES_HOME_DIR")"
@@ -28,7 +28,7 @@ DOMFILES_DOMFLEET_DIR="$DOMFILES_PROJECTS_DIR/domfleet"
 # shellcheck disable=SC2034
 DOMFILES_STATE_DIR="$HOME/.local/state/domfiles"
 
-# Runs `$@`, printing the command beforehand
+# Runs `$@`, printing the command beforehand.
 __() {
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__` requires at least one argument'
@@ -44,7 +44,7 @@ __() {
   fi
 }
 
-# Applies standard permissions to directories and files
+# Applies standard permissions to directories and files.
 __chmod() {
   if [ -d "$1" ]; then
     __ chmod 700 "$1"
@@ -53,7 +53,7 @@ __chmod() {
   fi
 }
 
-# Requests confirmation with `$1`. Returns success when confirmed
+# Requests confirmation with `$1`. Returns success when confirmed.
 __confirm() {
   if [ $# -ne 1 ]; then
     __print_error_and_exit '`__confirm` requires one argument'
@@ -71,7 +71,7 @@ __confirm() {
       IFS= read -r response || read_status=$?
 
       # Accept an explicit unterminated answer, matching Fish. Status 1 cannot
-      # distinguish EOF from an input error
+      # distinguish EOF from an input error.
       if [ "$read_status" -gt 1 ] || { [ "$read_status" -eq 1 ] && [ -z "$response" ]; }; then
         return 1
       fi
@@ -91,7 +91,8 @@ __confirm() {
   )
 }
 
-# Outside macOS, prints a notice for command `$1` and exits successfully
+# Returns success on macOS. Otherwise prints a macOS-only notice for command
+# `$1` and exits successfully.
 __continue_on_macos() {
   if [ $# -ne 1 ] || [ -z "$1" ]; then
     __print_error_and_exit '`__continue_on_macos` requires one command name'
@@ -103,7 +104,7 @@ __continue_on_macos() {
   fi
 }
 
-# Runs `domfiles` command `$1`
+# Runs `domfiles` command `$1`.
 __domfiles() (
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__domfiles` requires at least one argument'
@@ -115,7 +116,7 @@ __domfiles() (
   "$DOMFILES_BIN_DIR/domfiles-$command" "$@"
 )
 
-# Runs command `$1` from the `bin` directory
+# Runs command `$1` from the `bin` directory.
 __domfiles_bin() (
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__domfiles_bin` requires at least one argument'
@@ -127,20 +128,20 @@ __domfiles_bin() (
   "$DOMFILES_BIN_DIR/$command" "$@"
 )
 
-# Changes the current directory to `bin`
+# Changes the current directory to `bin`.
 __domfiles_cd_bin() {
   cd "$DOMFILES_BIN_DIR" \
     || __print_error_and_exit "Failed to change directory to \`$DOMFILES_BIN_DIR\`"
 }
 
-# Changes the current directory to the repository root
+# Changes the current directory to the repository root.
 __domfiles_cd_root() {
   cd "$DOMFILES" \
     || __print_error_and_exit "Failed to change directory to \`$DOMFILES\`"
 }
 
 # Lints the given paths or those from `lint_default_files` under label `$1`.
-# Requires either `lint_file` for individual files or `lint_files` for batches
+# Requires either `lint_file` for individual files or `lint_files` for batches.
 __domfiles_dev_lint() (
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__domfiles_dev_lint` requires a label'
@@ -206,7 +207,7 @@ EOF
   fi
 )
 
-# Replaces the process with a domfiles command. `--print` shows the invocation
+# Replaces the process with a domfiles command. `--print` shows the invocation.
 __domfiles_exec() {
   __domfiles_exec_print_command=false
 
@@ -229,20 +230,20 @@ __domfiles_exec() {
   exec "$DOMFILES_BIN_DIR/domfiles-$__domfiles_exec_command" "$@"
 }
 
-# Returns success when `$1` is an available `domfiles` command
+# Returns success when `$1` is an available `domfiles` command.
 __domfiles_is_callable() {
   [ -x "$DOMFILES_BIN_DIR/domfiles-$1" ]
 }
 
 # Compares tracked files with the index, then the index with `HEAD` if the first
 # comparison is clean. Returns 0 if both match, 1 when Git reports a difference,
-# or Git’s status of 2 or higher if a comparison cannot finish
+# or Git’s status of 2 or higher if a comparison cannot finish.
 __domfiles_is_clean() {
   git -C "$DOMFILES" diff --quiet && git -C "$DOMFILES" diff --cached --quiet
 }
 
 # Prints executable files from the `bin` directory. Excludes symlinks and
-# optionally filters with pattern `$1`
+# optionally filters with pattern `$1`.
 __domfiles_ls_bin() (
   if [ $# -gt 0 ]; then
     pattern="$1"
@@ -265,7 +266,7 @@ __domfiles_ls_bin() (
   [ $# -eq 0 ] || ls -- "$@"
 )
 
-# Runs `$1` in the caller’s directory, resolving it from the domfiles workspace
+# Runs `$1` in the caller’s directory, resolving it from the domfiles workspace.
 __domfiles_pnpm_exec() (
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__domfiles_pnpm_exec` requires a command'
@@ -281,12 +282,12 @@ __domfiles_pnpm_exec() (
   ' sh "$PWD" "$DOMFILES/node_modules/.bin/$command" "$@"
 )
 
-# Prints the current domfiles revision
+# Prints the current domfiles revision.
 __domfiles_revision() {
   git -C "$DOMFILES" rev-parse HEAD
 }
 
-# Changes the current directory to the current repository root
+# Changes the current directory to the current repository root.
 __git_cd_root() {
   __domfiles_git_root="$(git rev-parse --show-toplevel)" || return
 
@@ -296,7 +297,7 @@ __git_cd_root() {
   unset __domfiles_git_root
 }
 
-# Prints the default commit count. `--no-initial` omits the first commit
+# Prints the default commit count. `--no-initial` omits the first commit.
 __git_default_commit_count() (
   default=10
   count=0
@@ -312,7 +313,7 @@ __git_default_commit_count() (
   printf '%s\n' "$((count < default ? count : default))"
 )
 
-# Pages two sections for a Git command. `--leading-newline` adds a blank line
+# Pages two sections for a Git command. `--leading-newline` adds a blank line.
 __git_diff_page() (
   leading_newline=false
 
@@ -346,7 +347,7 @@ __git_diff_page() (
 )
 
 # Runs the given command with pathspecs for excluded lockfiles. Includes related
-# manifests with `--related` or selects every other path with `--others`
+# manifests with `--related` or selects every other path with `--others`.
 __git_diff_with_excluded_paths() (
   mode=lockfiles
 
@@ -390,7 +391,7 @@ __git_diff_with_excluded_paths() (
   "$@"
 )
 
-# Returns success when `$1` resolves to a commit
+# Returns success when `$1` resolves to a commit.
 __git_is_commit_reference() {
   if git rev-parse --verify "$1^{commit}" > /dev/null 2>&1; then
     return
@@ -401,7 +402,7 @@ __git_is_commit_reference() {
 
 # Prints tagged `git ls-files -v` entries for skipped files in repository `$1`.
 # Applies any remaining arguments as filters relative to that location. Callers
-# own display path extraction
+# own display path extraction.
 __git_skipped_files() (
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__git_skipped_files` requires at least one argument'
@@ -418,7 +419,7 @@ __git_skipped_files() (
   printf '%s\n' "$files" | __grep '^[a-z]'
 )
 
-# Runs `grep` without failing on no matches
+# Runs `grep` without failing on no matches.
 __grep() (
   if grep "$@"; then
     return 0
@@ -430,12 +431,12 @@ __grep() (
   return "$status"
 )
 
-# Restores the original `IFS`
+# Restores the original `IFS`.
 __ifs_restore() {
   IFS="$DOMFILES_DEFAULT_IFS"
 }
 
-# Sets `IFS` to a newline
+# Sets `IFS` to a newline.
 __ifs_set() {
   if [ "$IFS" != "$DOMFILES_DEFAULT_IFS" ]; then
     __print_error_and_exit '`IFS` is already being overridden'
@@ -445,7 +446,7 @@ __ifs_set() {
 '
 }
 
-# Returns success when `$1` is exactly `true` or `false`
+# Returns success when `$1` is exactly `true` or `false`.
 __is_boolean() {
   if [ $# -ne 1 ]; then
     __print_error_and_exit '`__is_boolean` requires one value'
@@ -455,7 +456,7 @@ __is_boolean() {
 }
 
 # Returns success when Homebrew is installed. When `$1` is given, returns
-# success when the package is installed through Homebrew
+# success when the package is installed through Homebrew.
 __is_brew_installed() {
   if [ $# -eq 0 ]; then
     brew --version > /dev/null 2>&1
@@ -464,50 +465,50 @@ __is_brew_installed() {
   fi
 }
 
-# Returns success when `$1` is available as a command
+# Returns success when `$1` is available as a command.
 __is_callable() {
   sh -c 'command -v "$1"' sh "$1" > /dev/null 2>&1
 }
 
-# Returns success on CI
+# Returns success on CI.
 __is_ci() {
   [ -n "${CI-}" ] || [ -n "${GITHUB_ACTIONS-}" ]
 }
 
-# Returns success when Fisher is installed
+# Returns success when Fisher is installed.
 __is_fisher_installed() {
   fish --command 'fisher --version' > /dev/null 2>&1
 }
 
-# Returns success on macOS, status 1 elsewhere, or status 2 if detection fails
+# Returns success on macOS, status 1 elsewhere, or status 2 if detection fails.
 __is_macos() (
   platform="$(uname -s)" || return 2
   [ "$platform" = 'Darwin' ]
 )
 
-# Returns success when `$1` names the login shell recorded in `$SHELL`
+# Returns success when `$1` names the login shell recorded in `$SHELL`.
 __is_shell() (
   shell="${SHELL-}"
   [ -n "${1-}" ] && [ "${shell##*/}" = "$1" ]
 )
 
-# Returns success when the SSH key pair is configured
+# Returns success when the SSH key pair is configured.
 __is_ssh_configured() {
   [ -s "$DOMFILES_SSH_KEY" ] && [ -s "$DOMFILES_SSH_KEY.pub" ]
 }
 
-# Returns success when standard input is a terminal
+# Returns success when standard input is a terminal.
 __is_stdin_tty() {
   [ -t 0 ]
 }
 
-# Returns success when standard output is a terminal
+# Returns success when standard output is a terminal.
 __is_stdout_tty() {
   [ -t 1 ]
 }
 
 # Returns success when `$1` contains only decimal digits. Rejects values outside
-# of the shell’s integer range
+# of the shell’s integer range.
 __is_uint() {
   case "$1" in
     '' | *[!0123456789]*)
@@ -519,19 +520,19 @@ __is_uint() {
   esac
 }
 
-# Returns success when `vim-plug` is installed
+# Returns success when `vim-plug` is installed.
 __is_vim_plug_installed() {
   [ -s "$DOMFILES_VIM_PLUG" ] && grep -q '[^[:space:]]' "$DOMFILES_VIM_PLUG"
 }
 
-# Returns success when full Xcode is installed and active
+# Returns success when full Xcode is installed and active.
 __is_xcode_installed() {
   xcodebuild -version > /dev/null 2>&1 \
     && xcodebuild -checkFirstLaunchStatus > /dev/null 2>&1
 }
 
 # Prints the current user’s login shell from the account database. Unlike
-# `$SHELL`, reflects changes made after the session started
+# `$SHELL`, reflects changes made after the session started.
 __login_shell() (
   user="$(id -un)" || return
 
@@ -544,13 +545,13 @@ __login_shell() (
   printf '%s\n' "${entry##*:}"
 )
 
-# Creates `$1` and any missing parents, setting standard permissions on `$1`
+# Creates `$1` and any missing parents, setting standard permissions on `$1`.
 __mkdir() {
   __ mkdir -p "$1"
   __chmod "$1"
 }
 
-# Prints a normalized boolean. Returns failure when `$1` is unsupported
+# Prints a normalized boolean. Returns failure when `$1` is unsupported.
 __normalize_boolean() {
   if [ $# -ne 1 ]; then
     __print_error '`__normalize_boolean` requires one value'
@@ -571,7 +572,7 @@ __normalize_boolean() {
 }
 
 # Pages standard input for terminal output or passes it through unchanged. Uses
-# Git pager configuration for command `$1`
+# Git pager configuration for command `$1`.
 __page_input() (
   if [ $# -ne 1 ]; then
     __print_error_and_exit '`__page_input` requires one Git command'
@@ -584,7 +585,7 @@ __page_input() (
 
   pager="$(__resolve_pager "$@")" || return
 
-  # Apply Git’s pager environment defaults to unset variables
+  # Apply Git’s pager environment defaults to unset variables.
   if [ -z "${LESS+x}" ]; then
     export LESS=FRX
   fi
@@ -603,7 +604,7 @@ __page_input() (
   esac
 )
 
-# Prints the human-readable host name
+# Prints the human-readable host name.
 __pretty_hostname() (
   is_macos=0
   __is_macos || is_macos="$?"
@@ -632,7 +633,7 @@ __pretty_hostname() (
   fi
 )
 
-# Prints `$@` as a shell-quoted command
+# Prints `$@` as a shell-quoted command.
 __print_command() {
   if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
     return
@@ -641,45 +642,46 @@ __print_command() {
   __print_info "\$ $(__quote_params "$@")" >&2
 }
 
-# Prints the given text as a confirmation
+# Prints the given text as a confirmation.
 __print_confirmation() {
   __print_info "✓ $*"
 }
 
-# Prints the given text as an error
+# Prints the given text as an error.
 __print_error() {
   __print_styled '0;31' '× %s\n' -- "$*" >&2
 }
 
-# Prints the given text as an error and exits
+# Prints the given text as an error and exits.
 __print_error_and_exit() {
   __print_error "$*"
   exit 1
 }
 
-# Prints the given text as a heading
+# Prints the given text as a heading.
 __print_heading() {
   __print_styled '1;33' '\n· %s\n' -- "$*"
 }
 
-# Prints the given text as a heading, dimmed
+# Prints the given text as a heading, dimmed.
 __print_heading_dimmed() {
   __print_styled '1;2' '\n· %s\n' -- "$*"
 }
 
-# Prints the given text as informational output. Accepts `--inline`
+# Prints the given text as informational output. Accepts `--inline`.
 __print_info() {
   __print_styled 2 '%s\n' "$@"
 }
 
-# Prints the given text as informational output and exits
+# Prints the given text as informational output and exits.
 __print_info_and_exit() {
   __print_info -- "$*"
   exit
 }
 
 # Prints the remaining text with format `$2` and shortens `$HOME` to `~`.
-# Applies style `$1` on terminals. With `--inline`, ends the output with a space
+# Applies style `$1` on terminals. `--inline` strips any final `\n` from the
+# format and appends a space.
 __print_styled() (
   if [ $# -eq 0 ]; then
     return
@@ -711,7 +713,7 @@ __print_styled() (
   text=''
   home="$HOME"
 
-  # Normalize slashes in `HOME` as Fish does
+  # Normalize slashes in `HOME` as Fish does.
   case "$home" in
     *[!/]*)
       while __string_contains "$home" //; do
@@ -722,9 +724,9 @@ __print_styled() (
       ;;
   esac
 
-  # Shorten `$HOME` only as a whole path or leading directory
+  # Shorten `$HOME` only as a whole path or leading directory.
   if [ -n "$home" ]; then
-    # Match the ASCII whitespace of Fish’s `\s` regardless of locale
+    # Match the ASCII whitespace of Fish’s `\s` regardless of locale.
     boundaries="$(printf '\t\n\v\f\r') \`'\"():,;="
     preceding=''
 
@@ -746,7 +748,7 @@ __print_styled() (
         subject="${subject#"$home"}"
         preceding="${home#"${home%?}"}"
       else
-        # Retry from the next character, as a regular expression would
+        # Retry from the next character, as a regular expression would.
         preceding="${subject%"${subject#?}"}"
         text="$text$preceding"
         subject="${subject#?}"
@@ -772,22 +774,22 @@ __print_styled() (
   fi
 )
 
-# Prints the given text as a success. Accepts `--inline`
+# Prints the given text as a success. Accepts `--inline`.
 __print_success() {
   __print_styled '1;32' '✓ %s\n' "$@"
 }
 
-# Prints the given text as a URL
+# Prints the given text as a URL.
 __print_url() {
   __print_info "↓ $*"
 }
 
-# Prints the given text as a warning. Accepts `--inline`
+# Prints the given text as a warning. Accepts `--inline`.
 __print_warning() {
   __print_styled 1 '▴ %s\n' "$@"
 }
 
-# Prints parameters as shell-quoted values separated by spaces
+# Prints parameters as shell-quoted values separated by spaces.
 __quote_params() (
   separator=''
 
@@ -795,7 +797,7 @@ __quote_params() (
     printf '%s' "$separator" || return
     separator=' '
 
-    # Spell out ASCII letters as locale collation can widen ranges
+    # Spell out ASCII letters as locale collation can widen ranges.
     case "$param" in
       '')
         printf "''" || return
@@ -813,7 +815,7 @@ __quote_params() (
 )
 
 # Prints a normalized boolean from environment variable `$1`, falling back to
-# `$2` when the variable is unset or empty
+# `$2` when the variable is unset or empty.
 __read_boolean_from_env() (
   if [ $# -ne 2 ]; then
     __print_error_and_exit '`__read_boolean_from_env` requires an environment variable name and boolean default'
@@ -823,7 +825,7 @@ __read_boolean_from_env() (
     __print_error_and_exit '`__read_boolean_from_env` requires a `true` or `false` default'
   fi
 
-  # Protect trailing whitespace while stripping the newline added by `printenv`
+  # Protect trailing whitespace while stripping the newline added by `printenv`.
   value="$(
     printenv "$1" || true
     printf .
@@ -841,7 +843,7 @@ __read_boolean_from_env() (
   fi
 )
 
-# Prints the pager command Git would use for command `$1`
+# Prints the pager command Git would use for command `$1`.
 __resolve_pager() (
   if [ $# -ne 1 ]; then
     __print_error_and_exit '`__resolve_pager` requires one Git command'
@@ -869,7 +871,7 @@ __resolve_pager() (
   fi
 )
 
-# Returns success when `$2` is a literal substring of `$1`
+# Returns success when `$2` is a literal substring of `$1`.
 __string_contains() {
   case "$1" in
     *"$2"*)
@@ -881,7 +883,7 @@ __string_contains() {
   esac
 }
 
-# Prints `$1` without a final newline, replacing every literal `$2` with `$3`
+# Prints `$1` without a final newline, replacing every literal `$2` with `$3`.
 __string_replace() {
   if [ $# -ne 3 ]; then
     __print_error_and_exit '`__string_replace` requires three arguments'
@@ -903,7 +905,7 @@ __string_replace() {
   )
 }
 
-# Runs `$@`, suppressing `__print_command` output
+# Runs `$@`, suppressing `__print_command` output.
 __suppress() {
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__suppress` requires at least one argument'
@@ -920,7 +922,7 @@ __suppress() {
 }
 
 # Replaces `$2` with a symlink to `$1`, creating missing parent directories.
-# Keeps an existing symlink when its target is exactly `$1`
+# Keeps an existing symlink when its target is exactly `$1`.
 __symlink() (
   parent="$(dirname "$2")"
 
@@ -935,7 +937,7 @@ __symlink() (
     esac
 
     # Keep a link that already points at the source so it never goes missing.
-    # The sentinel preserves trailing newlines in the stored target
+    # The sentinel preserves trailing newlines in the stored target.
     if [ -L "$2" ] && target="$(readlink -n -- "$2" && printf x)"; then
       if [ "${target%x}" = "$1" ]; then
         return
@@ -950,7 +952,7 @@ __symlink() (
   __ ln -s "$1" "$2"
 )
 
-# Prints how many leading lines of `$3` fit in `$2` rows at width `$1`
+# Prints how many leading lines of `$3` fit in `$2` rows at width `$1`.
 __terminal_count_fitting_lines() (
   if [ $# -ne 3 ]; then
     __print_error_and_exit '`__terminal_count_fitting_lines` requires columns, available rows, and text'
@@ -987,7 +989,7 @@ __terminal_count_fitting_lines() (
     }
 )
 
-# Prints the rows needed to render `$2` as plain text within terminal width `$1`
+# Prints how many terminal rows plain text `$2` occupies at width `$1`.
 __terminal_count_text_rows() (
   if [ $# -ne 2 ]; then
     __print_error_and_exit '`__terminal_count_text_rows` requires columns and text'
@@ -1010,7 +1012,7 @@ __terminal_count_text_rows() (
 )
 
 # Prints available rows and columns for the terminal on standard input.
-# Optionally uses `$1` as the reserved row count
+# Optionally uses `$1` as the reserved row count.
 __terminal_get_available_size() (
   if [ $# -gt 1 ]; then
     __print_error_and_exit '`__terminal_get_available_size` accepts an optional reserved row count'
@@ -1022,7 +1024,7 @@ __terminal_get_available_size() (
     __print_error_and_exit '`__terminal_get_available_size` requires an unsigned reserved row count'
   fi
 
-  # Interpret leading-zero counts as decimal
+  # Interpret leading-zero counts as decimal.
   reserved_rows="${reserved_rows#"${reserved_rows%%[!0]*}"}"
   reserved_rows="${reserved_rows:-0}"
 
@@ -1042,7 +1044,8 @@ __terminal_get_available_size() (
   printf '%s %s\n' "$available_rows" "$columns"
 )
 
-# Creates missing parents and ensures file `$1` exists with standard permissions
+# Creates missing parents and ensures file `$1` exists. Sets standard
+# permissions on the file.
 __touch() (
   parent="$(dirname "$1")"
   [ -d "$parent" ] || __mkdir "$parent"
@@ -1052,7 +1055,7 @@ __touch() (
 )
 
 # Runs `brew` with domfiles’ defaults and disables automatic cleanup so service
-# setup can release old kegs owned by root before explicit cleanup
+# setup can release old kegs owned by root before explicit cleanup.
 brew() (
   command='brew'
 
@@ -1072,7 +1075,7 @@ brew() (
     command "$command" "$@"
 )
 
-# Initialize helper variables
+# Initialize helper variables.
 DOMFILES_DEFAULT_IFS="$IFS"
 DOMFILES_SSH_KEY="$HOME/.ssh/id_ed25519"
 DOMFILES_SUPPRESSED="$(__read_boolean_from_env DOMFILES_SUPPRESSED false)"

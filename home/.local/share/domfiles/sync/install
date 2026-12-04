@@ -2,24 +2,24 @@
 
 # Installs Homebrew package `$1` with any remaining arguments unless that
 # formula or cask is already installed. Marks formulas as installed on request
-# and links keg-only formulas
+# and links keg-only formulas.
 install_homebrew_package() (
   package_kind="$(package_type "$@")"
 
-  # Check the declared type so a same-named formula or cask can’t mask it
+  # Check the declared type so a same-named formula or cask can’t mask it.
   if ! brew list "$package_kind" --versions "$1" > /dev/null 2>&1; then
     __print_heading "Installing \`$1\`"
     __ brew install --quiet "$@"
   fi
 
-  # Cask-installed apps don’t need any additional treatment
+  # Cask-installed apps don’t need any additional treatment.
   if [ "$package_kind" = --cask ]; then
     return
   fi
 
   formula_info="$(brew info "$1" --json=v2)" || return
 
-  # Protect a formula from `brew autoremove` only if its receipt says `false`
+  # Protect a formula from `brew autoremove` only if its receipt says `false`.
   formula_is_requested="$(printf '%s\n' "$formula_info" \
     | jq 'all(.formulae[0].installed[]?; .installed_on_request != false)')" || return
 
@@ -28,7 +28,7 @@ install_homebrew_package() (
     __ brew tab --formula --installed-on-request "$1" > /dev/null
   fi
 
-  # Ensure keg-only formulas are linked
+  # Ensure keg-only formulas are linked.
   formula_is_keg_only="$(printf '%s\n' "$formula_info" \
     | jq '.formulae[0].keg_only == true')" || return
 
@@ -43,7 +43,7 @@ install_homebrew_package() (
 
 # Installs declared Homebrew packages and passes the sync mode to their hooks.
 # Full syncs run hooks even for installed packages. Core syncs skip installed
-# packages and update Homebrew once before installing the first missing package
+# packages and update Homebrew once before installing the first missing package.
 install_packages() (
   package_mode="$1"
   package_newline='
@@ -56,8 +56,8 @@ install_packages() (
     cask_inventory="$(brew list --cask)" || return
   fi
 
-  # Install declared package `$1` with its options, then run its hook. Scoped to
-  # this subshell so it doesn’t shadow `install(1)` elsewhere
+  # Installs package `$1` with its options, then runs its hook. The helper is
+  # local to this subshell so other code can call `install(1)`.
   install() {
     if [ "$package_mode" = core ]; then
       if [ "$(package_type "$@")" = --cask ]; then
@@ -83,27 +83,27 @@ install_packages() (
 
     # Define post-install hooks in alphabetical order as `provision_<package>`
     # functions. Keep letters, digits, and underscores from the full package
-    # name and replace other characters with `_`
+    # name and replace other characters with `_`.
     package_hook="provision_$(printf '%s' "$1" | tr -c '[:alnum:]_' '_')"
 
-    # Look up only shell functions so an executable can’t act as a hook
+    # Look up only shell functions so an executable can’t act as a hook.
     if PATH=/dev/null command -v "$package_hook" > /dev/null; then
       (
-        # Let hooks use the system install utility
+        # Let hooks use the system install utility.
         unset -f install
         "$package_hook" "$package_mode"
       )
     fi
   }
 
-  # Install primary dependencies
+  # Install primary dependencies.
   install fish
   install fisher
   install git
   install node
   install pnpm
 
-  # Install development dependencies
+  # Install development dependencies.
   if ! __is_ci; then
     install actionlint
     install claude-code@latest --cask
@@ -137,7 +137,7 @@ install_packages() (
 )
 
 # Installs pnpm dependencies from the checkout’s lockfile only when tracked
-# files match the index and the index matches `HEAD`
+# files match the index and the index matches `HEAD`.
 install_project_dependencies() (
   __print_heading_dimmed 'Installing `pnpm` dependencies'
 
@@ -148,8 +148,7 @@ install_project_dependencies() (
   fi
 )
 
-# Prints `--cask` when the install options after package `$1` include `--cask`,
-# and `--formula` otherwise
+# Prints `--cask` if it appears after package `$1`, or `--formula` otherwise.
 package_type() (
   shift
 
@@ -163,7 +162,7 @@ package_type() (
   printf '%s\n' --formula
 )
 
-# Links Git’s `diff-highlight` script into `~/.local/bin`
+# Links Git’s `diff-highlight` script into `~/.local/bin`.
 provision_git() (
   if __is_callable git; then
     __print_heading_dimmed 'Linking Homebrew-installed tools'
@@ -173,8 +172,8 @@ provision_git() (
   fi
 )
 
-# During a full sync, installs pnpm’s Fish completions and excludes pnpm
-# directories from Time Machine on macOS
+# Configures pnpm during a full sync. Installs Fish completions and, on macOS,
+# excludes pnpm directories from Time Machine backups.
 provision_pnpm() (
   if [ "$1" = core ]; then
     return
@@ -183,13 +182,13 @@ provision_pnpm() (
   if __is_callable node && __is_callable pnpm; then
     __print_heading_dimmed 'Configuring `pnpm`'
 
-    # Install `pnpm` completions
+    # Install `pnpm` completions.
     if __is_callable fish; then
       __mkdir "$DOMFILES_CONFIG_DIR/fish/completions"
       __ fish --command 'pnpm completion fish > "$argv"' -- "$DOMFILES_CONFIG_DIR/fish/completions/pnpm.fish"
     fi
 
-    # Exclude `pnpm` directories from Time Machine backups
+    # Exclude `pnpm` directories from Time Machine backups.
     if __is_macos; then
       __ pnpm config set --global macosBackup --json '{
   "excludeModulesDir": true,
@@ -200,7 +199,7 @@ provision_pnpm() (
 )
 
 # Sets up the Tailscale service on macOS outside CI. Reports a failed service
-# setup without failing the stage
+# setup without failing the stage.
 provision_tailscale() (
   if ! __is_macos || __is_ci; then
     return
@@ -210,7 +209,7 @@ provision_tailscale() (
   restart_tailscale_service || __print_error 'Failed to set up Tailscale'
 )
 
-# Installs `vim-plug` outside CI during a full sync when Vim lacks it
+# Installs `vim-plug` outside CI during a full sync when Vim lacks it.
 provision_vim() (
   if [ "$1" = core ]; then
     return
@@ -236,7 +235,7 @@ provision_vim() (
 # Restarts the Tailscale service with `sudo` after confirmation in a local
 # interactive session, then gives old root-owned kegs back to the current user.
 # Skips the restart when the service already runs the installed version and no
-# old keg contains root-owned files
+# old keg contains root-owned files.
 restart_tailscale_service() (
   cellar="$(brew --cellar tailscale)" || return
   cellar="$(realpath "$cellar")" || return
@@ -248,7 +247,7 @@ restart_tailscale_service() (
     return 1
   fi
 
-  # Repair only old kegs, preserving root ownership of the current service
+  # Repair only old kegs, preserving root ownership of the current service.
   set --
 
   for keg in "$cellar"/*; do
@@ -263,9 +262,9 @@ restart_tailscale_service() (
     fi
   done
 
-  # A version match cannot prove an old keg is unused after a Homebrew revision
+  # A version match cannot prove an old keg is unused after a Homebrew revision.
   if [ $# -eq 0 ]; then
-    # Recognize current and legacy Homebrew service registrations
+    # Recognize current and legacy Homebrew service registrations.
     for service_name in homebrew.mxcl.tailscale sh.brew.tailscale; do
       if [ -f "/Library/LaunchDaemons/$service_name.plist" ] \
         && launchctl print "system/$service_name" > /dev/null 2>&1; then
@@ -305,7 +304,7 @@ restart_tailscale_service() (
 
   service_info="$(sudo "$brew_prefix/bin/brew" services info tailscale --json)" || return
 
-  # Homebrew can report an unsuccessful stop through a warning alone
+  # Homebrew can report an unsuccessful stop through a warning alone.
   if ! printf '%s\n' "$service_info" | jq --exit-status '
     length == 1 and .[0].name == "tailscale" and .[0].loaded == false
       and .[0].running == false and .[0].pid == null
@@ -325,7 +324,7 @@ restart_tailscale_service() (
   fi
 )
 
-# Installs dependencies, runs package hooks, and sets `fish` as the login shell
+# Installs dependencies, runs package hooks, and sets `fish` as the login shell.
 sync_install() (
   __print_heading 'Installing dependencies'
   __ brew analytics off
@@ -340,12 +339,12 @@ sync_install() (
 
   install_packages full
 
-  # Install project dependencies
+  # Install project dependencies.
   if __is_callable node && __is_callable pnpm; then
     install_project_dependencies
   fi
 
-  # Install Xcode components
+  # Install Xcode components.
   if __is_macos && __is_xcode_installed && ! __is_ci; then
     __print_heading_dimmed 'Installing Xcode components'
 
@@ -362,7 +361,7 @@ sync_install() (
     fi
   fi
 
-  # Set `fish` as the default shell
+  # Set `fish` as the default shell.
   fish="$(brew --prefix)/bin/fish"
 
   if [ "$(__login_shell)" = "$fish" ] || __is_ci; then

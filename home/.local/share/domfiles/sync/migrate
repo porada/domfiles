@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Removes links to retired agent skills from each client’s skill directory
+# Removes links to retired agent skills from each client’s skill directory.
 retire_agent_skill_links() (
   outdated_agent_skills=false
 
@@ -44,11 +44,11 @@ retire_agent_skill_links() (
 )
 
 # Removes retired agent skill links and legacy Homebrew packages. Outside macOS,
-# also removes packages that Linux doesn’t use
+# also removes packages that Linux doesn’t use.
 sync_migrate() (
   retire_agent_skill_links
 
-  # Uninstall legacy commands
+  # Uninstall legacy commands.
   for formula in ast-grep claude-code node@24; do
     if __is_brew_installed "$formula"; then
       __print_heading_dimmed "Uninstalling \`$formula\`"
@@ -56,7 +56,7 @@ sync_migrate() (
     fi
   done
 
-  # Uninstall commands that aren’t used on Linux
+  # Uninstall commands that aren’t used on Linux.
   if ! __is_macos; then
     for formula in just rust; do
       if __is_brew_installed "$formula"; then

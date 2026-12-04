@@ -158,7 +158,7 @@ test('inspects the root `.gitignore` while ignoring is enabled', () => {
 test.each(['--ignore= false ', '--no-ignore', '--no-ignore= \ttrue\t '])(
 	'skips the root `.gitignore` without touching the filesystem',
 	(param) => {
-		// Any lookup of `.gitignore` below a regular file fails with `ENOTDIR`
+		// Any lookup of `.gitignore` below a regular file fails with `ENOTDIR`.
 		const cwd = createFixture({ 'foo.md': TEST_MARKDOWN });
 		const file = join(cwd, 'foo.md');
 

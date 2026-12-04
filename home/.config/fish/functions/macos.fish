@@ -21,7 +21,7 @@ function macos --description 'Configure macOS properties'
 
     switch "$argv[1]"
         case hidden
-            # Show or hide hidden files in Finder
+            # Show or hide hidden files in Finder.
             if not set --query value[1]
                 __domfiles_print_and_run \
                     defaults delete com.apple.finder AppleShowAllFiles
@@ -34,7 +34,7 @@ function macos --description 'Configure macOS properties'
             __domfiles_print_and_run killall Finder; or true
 
         case shadow
-            # Enable or disable window shadows when taking screenshots
+            # Enable or disable window shadows when taking screenshots.
             if not set --query value[1]
                 __domfiles_print_and_run \
                     defaults delete com.apple.screencapture disable-shadow

@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Check domfiles’ dependencies
+# Checks domfiles’ dependencies.
 check() {
   dependency_path '$PATH' "$HOME/.local/bin"
 

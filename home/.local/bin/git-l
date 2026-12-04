@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Print recent commits, or filter all commits by a search term
+# Print recent commits, or filter all commits by a search term.
 color_mode=never
 
 __is_stdout_tty && color_mode=always
@@ -30,7 +30,7 @@ else
       available_rows="${terminal_size%% *}"
       terminal_columns="${terminal_size##* }"
 
-      # Measure entries without counting color escapes
+      # Measure entries without counting color escapes.
       entries="$(print_log --color=never -n "$default_count")"
       commit_count="$(__terminal_count_fitting_lines "$terminal_columns" "$available_rows" "$entries")"
 

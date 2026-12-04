@@ -3,7 +3,7 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Lint selected POSIX shell scripts or all project shell scripts by default
+# Lint the selected POSIX shell scripts, or use the default paths.
 __domfiles_cd_root
 
 lint_default_files() {

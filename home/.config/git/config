@@ -26,7 +26,7 @@
 	unskip = update-index --no-assume-unchanged
 	unstage = restore --staged --
 
-	# Quick commits
+	# Commit without typing a message.
 	ai = commit --all --message 'Update agent instructions'
 	boom = commit --all --allow-empty --message '💥' --no-verify
 	deps = commit --all --message 'Update dependencies'
@@ -99,7 +99,7 @@
 	sort = version:refname
 
 [user]
-	# Please change these if you’re not me
+	# Set your Git name, email, and signing key.
 	name = Dom Porada
 	email = dom@dom.engineering
 	signingKey = ~/.ssh/id_ed25519.pub
