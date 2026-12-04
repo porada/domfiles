@@ -1,0 +1,13 @@
+{
+	"$schema": "https://t3.codes/schema/t3.json",
+	"defaultThreadEnvMode": "worktree",
+	"scripts": [
+		{
+			"async": false,
+			"command": "domfiles sync --core",
+			"icon": "build",
+			"name": "Sync",
+			"runOnWorktreeCreate": true
+		}
+	]
+}
