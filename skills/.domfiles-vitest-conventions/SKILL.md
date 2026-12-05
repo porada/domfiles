@@ -37,8 +37,9 @@ For JSX fixtures or React component tests, follow [Component Tests](references/c
 - **File-wide setup:** Declare file-wide constants and helpers at the top of the file, after imports and before tests. A self-contained public API test may come first.
 - **Documentation comments:** Don’t add descriptive documentation comments (`/** … */`) to test files by default, including on helpers, fixtures, and tests. Let test titles and the code itself describe behavior.
 - **Local helpers:** Keep helpers and fake factories in their consuming test file, even when another file duplicates them. Reserve shared mocks directories or packages for independently reusable mocks, such as modules that install a `vi.mock` on import. Create fresh functions or objects when fixtures need distinct identities, even if their behavior is identical.
-- **Grouping:** Default to flat tests. When several tests run against each of a few interchangeable implementations, such as a plugin’s parsers or components that share a contract, group them per implementation with `describe.each`. Implementation-specific tests may be registered conditionally inside the group to keep a consistent test order. When a matrix needs `test.each` under [Parameterized Cases](#parameterized-cases), flatten it into rows instead of nested `describe.each` groups.
+- **Grouping:** Default to flat tests. When several tests run against each of a few interchangeable implementations, such as a plugin’s parsers or components that share a contract, group them by implementation with `describe.each`. Start each tuple row with a readable implementation name, such as `Button` or `JSONC`, and use a bare `%s` for the group title. If the title adds text around the placeholder, follow the backtick rules in [Test Titles](#test-titles). Within the group, omit the implementation name from test titles and conditionally register tests that apply to a subset. Keep tests comparing the implementations with each other outside the groups. Flatten any matrix that needs `test.each` under [Parameterized Cases](#parameterized-cases) into rows. The table can sit inside an implementation group without nesting `describe.each` groups.
 - **Phases:** Separate meaningful setup, action, and assertion phases with blank lines without mechanical phase comments or forcing tiny tests into three sections. State transition tests may alternate actions and assertions.
+- **Commented statements:** Between statements, leave a blank line above a standalone explanatory comment. At module scope, also leave a blank line after the statement it documents if another statement follows. Inside functions, including test callbacks, the comment can introduce several statements. Put the comment above the pair when two statements must stay adjacent. Exclude trailing comments, tool directives, and comments on object properties, type members, or array entries.
 
 ## Parameterized Cases
 
@@ -48,11 +49,17 @@ Keep a single case as an explicit test. Use `test.each` for two or more cases th
 
 Otherwise, keep straightforward cases as explicit calls and assertions regardless of their number, including when each case makes several one-line assertions with their own calls. Don’t rewrite listed test cases as loops or introduce abstractions merely to reduce repetition. This rule doesn’t govern loops over runtime collections.
 
-Phrase titles so inserted values read naturally instead of appending a generic “with X %s”. Rows may share a title when they don’t fit a natural distinguishing one. When explicit cases share a test, use separate bindings rather than repeatedly assigning to one `let`. Reassignment remains appropriate for genuine state transitions.
+Group environment-dependent rows by condition in separate `test.skipIf(condition).each` or `test.runIf(condition).each` tables. Leave unconditional rows in an ordinary table. When a behavior spans tables, share a named callback and give rows with external snapshots distinct titles across the tables so skipping a row preserves the other rows’ snapshot keys. Omitting rows from a table hides them from the report and can cause a snapshot update to delete their saved snapshots.
+
+When explicit cases share a test, use separate bindings rather than repeatedly assigning to one `let`. Reassignment remains appropriate for genuine state transitions.
 
 Preserve order where it carries meaning, including CLI parameter sequences, plugin precedence, and ignore negations.
 
 ## Test Titles
+
+Cover one behavior per test and name its observable outcome, as in “extracts malformed closing tags with attributes”. Limit the title string as written in the test call to 80 characters, excluding group titles. Omit “handles”, “works”, “correctly”, “properly”, and “successfully”.
+
+Fit row labels naturally into parameterized titles. Use `%s` for scalar and tuple rows. For object rows, use `$` followed by the property name, such as `$parserName`. When text precedes or follows a placeholder for a code value, such as a parser, option, or tag name, wrap the placeholder in backticks, as in ``preserves the `%s` tag``. Leave placeholders for prose labels unwrapped, as in `preserves spacing $place` for “after a list item”. If a prose label contains code, put the backticks in the row value, as in ``a copied `parse` hook`` for `runs %s after plugin list replacement`. Keep raw inputs and option objects out of titles, including `$input`, `($options)`, `%j`, and `%o`. Rows may share a title when no natural label distinguishes them.
 
 Title public API tests “exposes correct public API” and type surface tests “exposes valid types”.
 
@@ -62,7 +69,7 @@ For every semantically shared test, keep titles and inputs identical across rela
 
 ## Fixtures and Names
 
-Keep fixtures close to their tests. Prefer small fixtures, but keep a regression input large enough to expose the original bug across supported runtimes. Name shared sample documents by format, such as `TEST_JSON` or `TEST_MARKDOWN`. Extract a shared constant when tests reuse an input, not merely because a literal can be extracted.
+Keep fixtures close to their tests. Give each variant of a behavior its own input in a named binding such as `inputAfterEmptyLine` or in a case row. Only shared sample documents may combine variants in one input. Name those documents by format, such as `TEST_JSON` or `TEST_MARKDOWN`. Keep fixtures small and regression inputs large enough to expose the bug across supported runtimes. Extract a shared constant only when tests reuse an input.
 
 - **Incidental values:** Use `foo`, `bar`, `baz`, `qux`, `quux`, `corge`, `grault`, `garply`, `waldo`, `fred`, `plugh`, `xyzzy`, and `thud`, in that order. This includes incidental filenames such as `foo.md` and `foo bar.md`.
 - **Enumeration scope:** Restart the applicable incidental sequence in each test or parameterized table. Advance past the first value only when the test needs several distinct incidental values. Shared fixtures have their own sequence, and tests referencing them preserve their identifiers. Choose unused sequence values when local values must differ from shared fixture values.
@@ -75,7 +82,11 @@ Keep fixtures close to their tests. Prefer small fixtures, but keep a regression
 
 ## Test Timeouts
 
+When many independent slow tests account for a file’s run time, split it by area so Vitest can run the files in parallel. When splitting an `index.test.ts`, keep the files beside the module and name each for its area, such as `formatting.test.ts`. Preserve the applicable test order within each file.
+
 When Vitest reports a test timeout, check for an unexpected slowdown before adopting a longer limit. Use earlier timings from the same CI job when available. If the test has never completed under comparable conditions, a diagnostic run with a longer timeout on that test can show how much time it needs.
+
+If a test spends most of its time in a fixed wait in the code under test, such as a polling or retry delay, shorten the wait through an existing interface. For example, stub a delay command on `PATH` or advance fake timers. If the wait has no such control, ask before adding one unless the user has already authorized that source change.
 
 If a test’s intended workload approaches or exceeds its time limit, extend only that test’s timeout. Allow room for coverage overhead and slower CI runners. When project rules leave the call form open, put `timeout` in the options object before the test body.
 
@@ -83,9 +94,9 @@ If a test’s intended workload approaches or exceeds its time limit, extend onl
 
 Keep short pure calls inline in `expect()` when one assertion makes their purpose clear. Name substantial operations, reused results, or values needed for several assertions. Move lengthy fixture construction out of `expect()` rather than introducing a wrapper solely to shorten the line.
 
-- **Observation scope:** Assert complete structures when the complete result is the contract. Use partial assertions only for deliberately partial observations, such as a path whose machine-dependent prefix isn’t part of the contract.
+- **Observation scope:** Assert complete structures when the complete result is the contract. Use partial assertions only for deliberately partial observations, such as a path whose machine-dependent prefix isn’t part of the contract. For CLI output, replace volatile values such as process IDs, temporary paths, and elapsed times with placeholders. Filter out incidental diagnostics whose wording varies across tool versions or platforms, such as Git advice hints and shell notices about signaled processes. Match the tool’s diagnostic narrowly enough to preserve the program’s own output. Assert the complete normalized output. Reserve partial CLI output assertions such as `toContain` for text where concurrent writes interleave.
 - **Identity:** Use `toBe` when reference identity matters, including for a value inside an otherwise partial observation.
-- **Separate observations:** Capture distinct observed values and assert them separately. Keep cases with different observations explicit. This includes differences in matcher or negation, or in whether and how cases use snapshot assertions or reference runs. They may share one test when they share setup. Selecting a row’s assertion subject or expected value is fine when every row uses the same matcher, negation, and `.resolves` or `.rejects` modifier. Changing only row data for the same external snapshot assertion or reference comparison doesn’t change the observations. Don’t reduce observations to a row-dependent boolean.
+- **Separate observations:** Capture distinct observed values and assert them separately. Keep cases with different observations explicit, including when they make different assertions or differ in whether or how they use snapshots or reference runs. Cases of the same behavior may share a test when they share setup. A row may select the assertion subject or expected value when every row uses the same matcher, negation, and `.resolves` or `.rejects` modifier. Changing only row data for the same external snapshot assertion or reference comparison doesn’t change the observations. Don’t reduce observations to a row-dependent boolean.
 - **Invocation behavior:** Use `vi.fn` when asserting call counts or arguments. Use a plain counter only when it drives the fake’s behavior, such as a recursion guard, and name it `…CallCount`. Clear setup calls before measuring later invocations.
 - **Callback assertions:** Assertions inside a callback can observe temporary state. Make the callback a `vi.fn` and assert its call count so a callback that never runs can’t produce a false pass.
 - **Async stubs:** Keep idiomatic forms such as `vi.fn().mockResolvedValue(undefined)`. When an async function or stub has nothing else to await, use `await Promise.resolve();` before its result rather than suppressing `typescript/require-await`.
@@ -118,7 +129,7 @@ Choose snapshot storage by what the snapshot represents, not its length:
 
 Keep a parameterized test’s snapshot external when its rows produce different outputs at the same snapshot call, because they share one inline snapshot location.
 
-Don’t pass snapshot names or hints to `toMatchSnapshot()`. Each snapshot takes its key from its test or `test.each` row title.
+Don’t pass snapshot names or hints to `toMatchSnapshot()`. Snapshot keys include the enclosing group titles and the test or row title. When renaming, regrouping, or moving tests between files, carry existing external snapshot values unchanged to their new keys or files and remove obsolete entries.
 
 A snapshot can be sufficient for its contract. Don’t require additional effect assertions beside it. When snapshotting one input’s outputs under several option values, use a single object named `outputs`, keyed by those values.
 
@@ -151,4 +162,4 @@ Pair `vi.doMock` with `vi.doUnmock` unless every test in the file explicitly est
 
 ## Prettier Plugins
 
-For Prettier plugin tests, also follow [Prettier Plugins](references/prettier-plugins.md) for the ecosystem-specific API checks, parser matrices, and application of the general transformation checks.
+For Prettier plugin tests, also follow [Prettier Plugins](references/prettier-plugins.md) for test order, API checks, parser matrices, and how to apply the general transformation checks.
