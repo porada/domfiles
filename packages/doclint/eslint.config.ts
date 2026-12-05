@@ -8,13 +8,14 @@ export default defineConfig([
 	includeRootIgnores(process.cwd()),
 	{
 		ignores: [
-			// Functional ignores
+			// Skip JavaScript files that ESLint would lint by default.
 			'**/*.{js,cjs,mjs}',
 		],
 	},
 	{
 		ignores: [
-			// Common ignore patterns
+			// Skip agent task directories, pnpm skills, and everything under
+			// `.claude`, including symlinked skills.
 			'.agent-*/**',
 			'.agents/skills/pnpm-*/**',
 			'.claude/**',

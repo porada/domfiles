@@ -97,7 +97,7 @@ async function recoverInterruptedSync(
 // handles `SIGTERM` rolls back its own switch. Only a switch interrupted by
 // `SIGKILL` needs the next sync to roll back and restart.
 test.each([
-	// Before the switch
+	// Interrupt the sync while it prepares the update.
 	{
 		gate: 'temp-index stash create',
 		restarts: 0,
@@ -130,7 +130,8 @@ test.each([
 		step: 'reapplying the changes',
 		target: 'process',
 	},
-	// During the switch
+
+	// Interrupt the sync while it switches the checkout.
 	{
 		gate: 'temp-index read-tree -m -u *',
 		restarts: 0,

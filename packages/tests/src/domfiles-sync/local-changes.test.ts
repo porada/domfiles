@@ -1157,6 +1157,7 @@ test.skipIf(IS_ROOT).each<FailureCase>([
 		},
 		failure: {
 			command: 'mv',
+
 			// Make the first `switch.untracked` file unreadable after `mv`
 			// succeeds. Log that move in `FAILURE_LOG`.
 			stub: `#!/bin/sh
