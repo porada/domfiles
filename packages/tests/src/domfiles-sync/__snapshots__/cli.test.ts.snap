@@ -1,0 +1,31 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`stops \`domfiles sync --core\` at its first failing command 1`] = `
+"
+· Syncing domfiles on <host>
+Skipping repository update because \`HEAD\` does not reference a branch
+stage core
+"
+`;
+
+exports[`stops \`domfiles sync --core\` at its first failing command 2`] = `
+"git -C <directory>/domfiles/home/.local/bin/../../.. rev-parse HEAD
+brew --version
+git -C <directory>/domfiles rev-parse HEAD
+git -C <directory>/domfiles symbolic-ref --quiet HEAD
+"
+`;
+
+exports[`stops \`domfiles sync install\` at its first failing command 1`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`stops \`domfiles sync install\` at its first failing command 2`] = `
+"git -C <directory>/domfiles/home/.local/bin/../../.. rev-parse HEAD
+brew --version
+git -C <directory>/domfiles rev-parse HEAD
+"
+`;

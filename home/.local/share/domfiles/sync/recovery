@@ -569,7 +569,7 @@ clear_repository_update_ref_lock() (
     fi
 
     attempts="$((attempts + 1))"
-    command -p sleep 1
+    sleep 1
   done
 )
 
@@ -1472,7 +1472,7 @@ wait_for_git_lock_file() {
     fi
 
     repository_update_lock_attempts="$((repository_update_lock_attempts + 1))"
-    command -p sleep 1
+    sleep 1
   done
 }
 

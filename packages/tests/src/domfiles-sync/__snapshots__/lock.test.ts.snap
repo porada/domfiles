@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`runs \`domfiles sync install\` with the updated code after waiting for the lock 3`] = `
+"
+· Syncing domfiles on <host>
+▴ Waiting for another sync to finish
+
+· Restarting the sync with the updated checkout
+
+· Syncing domfiles on <host>
+helper
+stage install
+"
+`;
+
+exports[`runs \`domfiles sync install\` with the updated code after waiting for the lock 4`] = `
+"$ domfiles sync install
+"
+`;
+
+exports[`runs \`domfiles sync\` with the updated code after waiting for the lock 3`] = `
+"
+· Syncing domfiles on <host>
+▴ Waiting for another sync to finish
+
+· Restarting the sync with the updated checkout
+
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+✓ Up to date
+stage migrate
+stage setup
+helper
+stage install
+stage macos
+stage update
+stage clean
+
+· Sync complete
+dependencies
+
+"
+`;
+
+exports[`runs \`domfiles sync\` with the updated code after waiting for the lock 4`] = `
+"$ domfiles sync
+$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+"
+`;

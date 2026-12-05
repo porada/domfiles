@@ -1,0 +1,281 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`skips the switch without reporting a checkout change when Git cannot refresh the comparison index 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when Git cannot refresh the comparison index 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when Git cannot write a tree from the index … 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when Git cannot write a tree from the index … 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when a changed file lacks read permission 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when a changed file lacks read permission 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when a changed file’s parent lacks search pe… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+garply/waldo: Permission denied
+garply/waldo: Permission denied
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when a changed file’s parent lacks search pe… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when an added path’s parent is searchable bu… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when an added path’s parent is searchable bu… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when an added path’s parent lacks search per… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+plugh/xyzzy: Permission denied
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when an added path’s parent lacks search per… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when an unreadable directory contains a file… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when an unreadable directory contains a file… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot look up a directory entry i… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot look up a directory entry i… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot look up a parent in the lis… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot look up a parent in the lis… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot look up a path in the recor… 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot look up a path in the recor… 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot read its list of untracked … 1`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× Failed to update the repository
+"
+`;
+
+exports[`skips the switch without reporting a checkout change when sync cannot read its list of untracked … 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Local changes kept
+stage core
+"
+`;

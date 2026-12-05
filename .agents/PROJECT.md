@@ -160,6 +160,10 @@ If sync cannot finish checking whether it is safe to switch, it reports “Faile
 
 Before rollback, recovery identifies any check it cannot finish and stops with the checkout and saved state intact. Recovery checks each parent directory before inspecting or restoring a path. A symlink at a parent is a separate checkout entry. Reading or removing a child through it could affect a file outside the switch.
 
+### Synchronization Tests
+
+The `domfiles sync` integration tests in `packages/tests/src/domfiles-sync/` are split by area so Vitest can run the files in parallel. Each area exercises the same sync workflow. Copying its Git checkout setup and subprocess controls into the area files would leave several versions of that environment to keep in sync. The sibling [`fixtures.ts`](../packages/tests/src/domfiles-sync/fixtures.ts) holds the shared fixture builders, command runners, command stubs, and output normalization. File-specific helpers stay with their tests. This exception to the **Local helpers** convention in [`vitest-conventions`](../skills/.domfiles-vitest-conventions/SKILL.md#test-structure) applies only to these integration tests.
+
 ### Synchronization Workflow
 
 `domfiles sync` is the repository’s canonical update path. It intentionally establishes the repository-managed state, including replacing the initial contents of managed paths. That replacement is expected synchronization behavior rather than accidental data loss.

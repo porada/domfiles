@@ -1,0 +1,70 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`restarts \`domfiles sync --core\` after an update repairs a broken stage 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+✓ Repository updated
+
+· Restarting the sync after the update
+
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+✓ Up to date
+stage core
+"
+`;
+
+exports[`restarts \`domfiles sync --core\` after an update repairs a broken stage 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Successfully rebased and updated detached HEAD.
+$ domfiles sync --core
+$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+"
+`;
+
+exports[`restarts \`domfiles sync\` after an update repairs a broken stage 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+✓ Repository updated
+
+· Restarting the sync after the update
+
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+✓ Up to date
+stage migrate
+stage setup
+stage install
+stage macos
+stage update
+stage clean
+
+· Sync complete
+dependencies
+
+"
+`;
+
+exports[`restarts \`domfiles sync\` after an update repairs a broken stage 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Successfully rebased and updated detached HEAD.
+$ domfiles sync
+$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+"
+`;

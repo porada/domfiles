@@ -1,0 +1,424 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keeps a finished update after \`SIGKILL\` to the sync group while it cleans up 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`keeps a finished update after \`SIGKILL\` to the sync group while it cleans up 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+"
+`;
+
+exports[`keeps a finished update after \`SIGKILL\` to the sync group while it cleans up 3`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+✓ Completed update kept
+stage install
+"
+`;
+
+exports[`keeps a finished update after \`SIGKILL\` to the sync process while it cleans up 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`keeps a finished update after \`SIGKILL\` to the sync process while it cleans up 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+"
+`;
+
+exports[`keeps a finished update after \`SIGKILL\` to the sync process while it cleans up 3`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+Waiting for the previous repository update to release the checkout lock
+stage install
+"
+`;
+
+exports[`keeps a finished update after \`SIGTERM\` to the sync group while it cleans up 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Completed update kept
+"
+`;
+
+exports[`keeps a finished update after \`SIGTERM\` to the sync group while it cleans up 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× A signal interrupted the repository update
+"
+`;
+
+exports[`keeps a finished update after \`SIGTERM\` to the sync group while it cleans up 3`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`keeps a finished update after \`SIGTERM\` to the sync process while it cleans up 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`keeps a finished update after \`SIGTERM\` to the sync process while it cleans up 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× A signal interrupted the repository update
+"
+`;
+
+exports[`keeps a finished update after \`SIGTERM\` to the sync process while it cleans up 3`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group interrupts the restoration 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group interrupts the restoration 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+✓ Checkout restored to its state before the update
+
+· Restarting the sync with the restored checkout
+
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group interrupts the restoration 3`] = `
+"$ domfiles sync install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group while rebasing 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group while rebasing 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group while rebasing 3`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+✓ Update stopped before the checkout switch
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group while writing the working tree 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group while writing the working tree 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync group while writing the working tree 3`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+✓ Checkout restored to its state before the update
+
+· Restarting the sync with the restored checkout
+
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process interrupts the restoration 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+✓ Checkout restored to its state before the update
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process interrupts the restoration 2`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+Waiting for the previous repository update to release the checkout lock
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process interrupts the restoration 3`] = `""`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process while adding its worktree 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process while adding its worktree 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process while adding its worktree 3`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+Waiting for the previous repository update to release the checkout lock
+✓ Update stopped before the checkout switch
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process while moving \`master\` 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process while moving \`master\` 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+"
+`;
+
+exports[`restores the checkout after \`SIGKILL\` to the sync process while moving \`master\` 3`] = `
+"
+· Syncing domfiles on <host>
+
+· Recovering from an interrupted repository update
+Waiting for the previous repository update to release the checkout lock
+✓ Checkout restored to its state before the update
+
+· Restarting the sync with the restored checkout
+
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync group while saving the uncommitted changes 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync group while saving the uncommitted changes 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+× A signal interrupted the repository update
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync group while saving the uncommitted changes 3`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync group while writing the index 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Checkout restored to its state before the update
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync group while writing the index 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× A signal interrupted the repository update
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync group while writing the index 3`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync process while reapplying the changes 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Update stopped before the checkout switch
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync process while reapplying the changes 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× A signal interrupted the repository update
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync process while reapplying the changes 3`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync process while writing the working tree 1`] = `
+"
+· Syncing domfiles on <host>
+
+· Fetching the latest changes
+
+· Updating the repository
+▴ The repository contains uncommitted changes
+✓ Checkout restored to its state before the update
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync process while writing the working tree 2`] = `
+"$ git -C <directory>/domfiles fetch --quiet
+$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+$ git -C <directory>/domfiles stash create
+$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+Rebasing (1/1)
+Successfully rebased and updated detached HEAD.
+$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+× A signal interrupted the repository update
+"
+`;
+
+exports[`restores the checkout after \`SIGTERM\` to the sync process while writing the working tree 3`] = `
+"
+· Syncing domfiles on <host>
+stage install
+"
+`;
