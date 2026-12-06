@@ -2,7 +2,7 @@
 
 ## Profiles
 
-The default reviewer models are Claude Opus and Codex GPT Sol. On every review interface, use the model’s default effort from global **Thread effort** for each reviewer profile. Apply the user’s runtime overrides to every role they cover. When the user selects only Claude or Codex, use that provider’s default reviewer profile.
+The default reviewer models are Claude Opus and Codex GPT Sol. On every review interface, use `high` effort for peer reviewers and the model-specific default from global **Thread effort** for cold reviewers. Apply the user’s runtime overrides to every role they cover. When the user selects only Claude or Codex, use that provider’s default reviewer profile.
 
 By default, use the Claude profile for every peer review group. Add the Codex profile when the change takes effect through how agents or people read its wording. Executable work can be checked by running it. Instructions depend on interpretation, and agents from both providers read them. A group whose wording only accompanies an executable change uses Claude alone.
 
