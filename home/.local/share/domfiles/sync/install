@@ -232,10 +232,10 @@ provision_vim() (
   fi
 )
 
-# Restarts the Tailscale service with `sudo` after confirmation in a local
-# interactive session, then gives old root-owned kegs back to the current user.
-# Skips the restart when the service already runs the installed version and no
-# old keg contains root-owned files.
+# Restarts Tailscale with `sudo` after interactive confirmation, then returns
+# old kegs containing root-owned files to the current user. Skips setup if SSH
+# may use Tailscale or if the service already runs the installed version and no
+# old keg needs repair.
 restart_tailscale_service() (
   cellar="$(brew --cellar tailscale)" || return
   cellar="$(realpath "$cellar")" || return
@@ -281,8 +281,9 @@ restart_tailscale_service() (
     done
   fi
 
-  if [ -n "${SSH_CONNECTION-}" ]; then
-    __print_warning 'Tailscale setup requires a local session to avoid disconnecting SSH'
+  # Skip the restart if stopping Tailscale could disconnect this SSH session.
+  if [ -n "${SSH_CONNECTION-}" ] && ssh_may_use_tailscale; then
+    __print_warning 'Tailscale setup requires a local session or SSH outside Tailscale'
     return 0
   fi
 
@@ -322,6 +323,36 @@ restart_tailscale_service() (
     owner="$(id -u)" || return
     __ sudo chown -hR "$owner" "$@" || return
   fi
+)
+
+# Returns success if `SSH_CONNECTION` has fewer than four fields or either
+# address is in a Tailscale range. Also treats IPv4 loopback or matching
+# addresses as signs of a possible relay through `ssh -R` or `tailscale serve`.
+ssh_may_use_tailscale() (
+  case "$SSH_CONNECTION" in
+    *' '*' '*' '*) ;;
+    *) return 0 ;;
+  esac
+
+  # Read the client and server addresses from fields one and three.
+  client="${SSH_CONNECTION%% *}"
+  server="${SSH_CONNECTION#* * }"
+  server="${server%% *}"
+
+  if [ "$client" = "$server" ]; then
+    return 0
+  fi
+
+  for address in "$client" "$server"; do
+    case "$address" in
+      100.6[4-9].* | 100.[7-9][0-9].* | 100.1[01][0-9].* | 100.12[0-7].* | \
+        [Ff][Dd]7[Aa]:115[Cc]:[Aa]1[Ee]0:* | 127.*)
+        return 0
+        ;;
+    esac
+  done
+
+  return 1
 )
 
 # Installs dependencies, runs package hooks, and sets `fish` as the login shell.
