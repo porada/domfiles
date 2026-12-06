@@ -6,7 +6,13 @@ The director keeps the invoking thread’s model and effort. By default, use Cod
 
 Resolve models against the current catalog in the invoking thread’s T3 environment. Honor the user’s model and effort overrides. For an unpinned model, select the newest version in its family, searching the catalog if the listing is partial. If a selected model or effort is unavailable, the director brings that choice to the user.
 
-Assign the coordinator only that role. Use the director as editor when its model matches the selected editor model and it can edit in the flow worktree. The director keeps its existing effort, which must match any effort the user specifies for the editor. Otherwise use a separate editor. Honor an explicit choice of editor thread and bring any incompatibility to the user.
+Give the director, coordinator, and editor distinct threads. Honor the user’s choice of a separate editor thread and resolve any incompatibility before assigning work.
+
+## Earlier Team Arrangements
+
+Use the flow record and original assignments to resume a team as it started. If the invoking thread coordinated the flow, it continues to handle decisions, user messages, and delivery itself, including follow-ups. A coordinator originally assigned as editor keeps that work in its own thread.
+
+If a separate director was assigned as editor, address its editorial assignments and findings to it as editor under [Team Member Instructions](team-member-instructions.md). Label those messages `Editorial assignment` and omit `freshContext` so edits and consolidated messages stay in that conversation. Before continuing an assignment after a model, effort, or checkout access change, the director notifies the coordinator to recheck its eligibility. Account for pending work and obtain any permission needed before transferring it.
 
 ## Names and Titles
 
