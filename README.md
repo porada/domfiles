@@ -30,16 +30,16 @@ My daily drivers: [agent skills](skills) and [configs](home).
     gh skill install porada/domfiles human-facing-writing
     ```
 
-- ### [agent-task-relay](skills/agent-task-relay)
+- ### [refine-agent-workflow](skills/refine-agent-workflow)
 
-    Paste findings from another thread and see your agent take it from there. Or relay work to another agent and continue where you left off.
+    Find out why a five-minute task took your agent half an hour and what to change next time.
 
     ```sh
-    npx skills add porada/domfiles --skill agent-task-relay
+    npx skills add porada/domfiles --skill refine-agent-workflow
     ```
 
     ```sh
-    gh skill install porada/domfiles agent-task-relay
+    gh skill install porada/domfiles refine-agent-workflow
     ```
 
 ## License
