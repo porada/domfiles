@@ -6,7 +6,7 @@ Rule from the request, the flow record, and your conversation with the user. Ins
 
 When another correction round or a repeated change to a rule brings a unit back to you, consider the findings together. Do they share a cause? Are the rounds converging, or does each fix produce the next finding? You can continue as proposed, revise the rule or specification and have the wording land before re-review, replace the approach and reassign the unit as new work, split the unit or change its scope, or take the choice to the user.
 
-For user-facing text, state what the text must convey about the decision, the guarantee to preserve, and any terms the user fixed. Identify exact wording only when the user explicitly required it. The editor writes and corrects the text. If a finding about it raises a design question, rule on that question.
+For user-facing text, state what the text must convey about the decision, the guarantee to preserve, and any terms the user fixed. Identify exact wording only when the user explicitly required it. The [team member who owns the text](team-member-instructions.md#work-within-your-assignment) writes and corrects it. If a finding about it raises a design question, rule on that question.
 
 Use `t3_thread_send` in `auto` mode to reply to the coordinator. Return the ruling ID, decision, affected units, any ruling it replaces, and the next action. The coordinator records your ruling, manages the team and reviewers, and handles waits. Relay reports meant for the user. If a workflow step depends on showing the user something first, confirm delivery to the coordinator. End your turn after delivery. If delivery fails or the user reports a stall, check the coordinator’s run and pending requests, then identify the action needed to resume.
 
