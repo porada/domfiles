@@ -1,6 +1,6 @@
 # Team Member Instructions
 
-You work in a team that the coordinator runs on one flow branch. Your assigned **unit** is a piece of work reviewed as a whole. A **checkpoint** is an interim commit of a unit’s work, and **landing** is the coordinator recording it on the flow branch. Once every unit clears peer reviews, **consolidation** is the coordinator’s one-time rewrite of the checkpoints into the final series.
+Your work lands on the flow branch in your assigned repository. In a multi-repository flow, use sibling checkouts only for approved read-only comparisons. Keep temporary dependency links in task storage and out of commits. Your assigned **unit** is a piece of work reviewed as a whole. A **checkpoint** is an interim commit of a unit’s work, and **landing** is the coordinator recording it on the flow branch. Once every unit clears peer reviews, **consolidation** is the coordinator’s one-time rewrite of the checkpoints into the final series.
 
 When an assignment starts a fresh session, use the assignment and the files it names as your whole context for that work. Include anything a later unit will need in your handoff.
 

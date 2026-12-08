@@ -6,7 +6,7 @@ The director keeps the invoking thread’s model and effort. By default, use Cod
 
 Resolve models against the current catalog in the invoking thread’s T3 environment. Honor the user’s model and effort overrides. For an unpinned model, select the newest version in its family, searching the catalog if the listing is partial. If a selected model or effort is unavailable, the director brings that choice to the user.
 
-Give the director, coordinator, and editor distinct threads. Honor the user’s choice of a separate editor thread and resolve any incompatibility before assigning work.
+Give the director, coordinator, and each repository’s editor distinct threads. Honor the user’s choice of a separate editor thread and resolve any incompatibility before assigning work.
 
 ## Earlier Team Arrangements
 
