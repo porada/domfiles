@@ -68,6 +68,7 @@ sync_setup() (
 
   __mkdir "$DOMFILES_PROJECTS_DIR"
   __mkdir "$DOMFILES_PROJECTS_DIR/.worktrees"
+  __mkdir "$HOME/.agents/tasks"
 
   __touch "$DOMFILES_CONFIG_DIR/fish/local.fish"
   __touch "$DOMFILES_CONFIG_DIR/git/allowed_signers"

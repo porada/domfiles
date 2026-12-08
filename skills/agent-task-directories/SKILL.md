@@ -1,54 +1,52 @@
 ---
 name: agent-task-directories
 description: |-
-    Use for tasks that require temporary files, including during another workflow. Also use before creating, inspecting, moving, removing, or reusing agent task directories such as `.agent-*`, and when they appear during repository discovery or validation.
+    Use for tasks that need agent-managed temporary files, including disposable repository copies. Also use when creating, discovering, inspecting, reusing, moving, or cleaning up task directories under `~/.agents/tasks/` or repository-local `.agent-*` directories, including during another workflow.
 
-    Don’t use for tasks limited to durable project outputs, programs’ internal temporary resources, or tool-managed caches.
+    Don’t use for tasks limited to durable project outputs, programs’ internal temporary resources, or a tool-managed cache.
 ---
 
 # Agent Task Directories
 
-Temporary agent files belong in Git-ignored task directories and should be cleaned up when no longer needed.
+Temporary agent files belong in designated task directories and should be cleaned up when no longer needed.
 
 This skill defines task-specific directories for experiments, helper scripts, and notes, with clear rules for ownership, reuse, and cleanup. Agents can retain what they need and remove what they don’t without disturbing another task’s work.
 
 ## Resolve Scope
 
-An agent task directory holds agent-managed scratch artifacts for one task. The consuming workflow owns what those artifacts contain, how they are validated, and where durable results belong. Directory management doesn’t expand the authorized task. This skill’s cleanup, ignore, and placement conventions are defaults governed by [Agent Conduct](#agent-conduct).
+Create a directory only when the task needs scratch files. The consuming workflow determines what to put there, how to validate it, and where durable deliverables belong. When the request only covers discovering, inspecting, or reviewing existing task directories, stay read-only.
 
-If the request only covers discovering, inspecting, or reviewing existing task directories, stay read-only. Don’t create directories or repair ignore files.
-
-If task storage requires unavailable filesystem access, request the narrowest supported grant or stop rather than disabling a control.
-
-Before cleaning up, moving, promoting to a durable location, renaming, retaining, or reusing task artifacts or their containing directory, follow [Directory Lifecycle](references/directory-lifecycle.md). Apply only the relevant artifact or directory rules. When reviewing those operations without making changes, use the rules as review criteria.
+For reuse, moves, retention, or cleanup, including review of those operations, follow [Directory Lifecycle](references/directory-lifecycle.md).
 
 ## Establish Task Storage
 
-1. Create task storage only when the task needs agent-managed scratch artifacts. Keep them together at each required location, with subdirectories for task phases.
-2. For ordinary scratch files such as notes and helper scripts, create `.agent-<name>` directly under the relevant project root unless applicable project instructions require another approved namespace.
-3. Put repository copies and exports in a separate task directory outside the project root and every directory the project’s checks scan. Use that location for artifacts containing the project’s tool configuration or any other configuration its checks could load. Create the task directory with access limited to the user, under the user’s temporary directory when that location qualifies. Remove the task directory once [its contents are no longer needed](references/directory-lifecycle.md#retain-and-clean-up).
-4. Choose a filesystem-safe name that identifies the task. Create a fresh destination without merging into an existing path. A matching name doesn’t establish ownership. If the destination already exists or creating it doesn’t establish ownership, choose another name. Add a short suffix if needed. Don’t adopt existing contents.
-5. Before adding any other artifacts, create a `.gitignore` containing a single `*` line. Don’t add an exception for `.gitignore` itself. Keep this file throughout the directory’s lifetime. If initialization fails, stop before writing artifacts.
+Keep the task’s scratch files together under `~/.agents/tasks/YYYYMMDD-<project-slug>-<task-slug>/`, including repository copies and exports. For tasks without an associated project, use `~/.agents/tasks/YYYYMMDD-<task-slug>/`. For work across repositories, keep shared files at the task root and use project slugs for subdirectories when individual repositories need their own files.
 
-After creating a task directory, check once which whole-tree checks read it, including checks run by commit hooks. Its `.gitignore` hides its contents from Git. Tools that consult only root-level ignore files, such as `prettier --check .`, can still read scratch files and load configuration they find inside the directory. Keep ordinary scratch files in a state those checks accept.
+Create the per-user root if needed, with access limited to the user. If an existing root is shared, leave its permissions intact and resolve access with its owner before using it. Create a fresh private task directory. If its name is taken, choose a more specific task slug.
 
-The local ignore file makes a repository-wide Git exclusion unnecessary. Ignore rules don’t guarantee confidentiality or untrack existing files. Don’t force-add scratch artifacts to Git. Changes to editor settings, repository-wide ignore rules, or test configuration require separate task authorization.
+If the sandbox prevents writing to `~/.agents/tasks/`, use one `.agent-<task-slug>/` in the root of the starting checkout, even for a task spanning several repositories. Only in this fallback, create a `.gitignore` containing a single `*` line before adding scratch files.
+
+### Name Task Directories
+
+Use the local creation date for `YYYYMMDD`. Choose a short, recognizable task title containing at least one letter or digit. To form a slug, lowercase the name, replace each run of characters other than letters and digits with one hyphen, and trim leading and trailing hyphens.
+
+For a Git project, take the full namespace and repository name from `origin`, stripping any trailing slash and `.git` suffix. Both SSH and HTTPS origins for `porada/domfiles` give `porada-domfiles`. Parse the remote locally and emit only the namespace and repository name. For an absent or local `origin`, or one without a namespace, use the main checkout’s directory name. For a project outside Git, use the project root’s directory name. If the resulting project slug is empty, use `project`.
+
+For several projects, sort their distinct normalized slugs alphabetically and join them with hyphens. For example, a task spanning `acme/web` and `acme/api` could use `20261208-acme-api-acme-web-login-fix/`. Keep the chosen path as work proceeds.
+
+If the directory name exceeds the filesystem limit, shorten the project list from the right until the name fits. Trim the last slug first, removing any trailing hyphen and dropping its separator when the slug disappears. Always preserve the date, the first complete project slug, and the complete task slug. If that minimum name still exceeds the limit, report the error and stop.
 
 ## Coordinate Ownership
 
-Preserve pre-existing and unrelated work. Before writing or removing contents, inspect the relevant state and confirm that each destination stays within the assigned write scope. Don’t let path traversal or symlink redirection expand the mutation scope.
+Before writing or removing files, verify that each destination stays within the assigned path, including through symlinks.
 
 Establish current ownership from task history tied to the exact path, such as creating it during this task, an explicit assignment, or a handoff. A coordinator may assign separate subpaths to agents sharing a task and retains responsibility for cleanup of the shared root. An assignment covers only the specified path. Treat directories with another or unknown owner as opaque unless their contents are explicitly in scope. Use available handoffs to identify the owner without opening the files.
 
 ## Keep Project Workflows Separate
 
-Copy only the inputs the task requires. Don’t sweep up other task directories, unnecessary dependency trees, or unrelated source. Keep logs and generated output limited to what the task needs. Directory management doesn’t require background services, dependencies, locks, or a registry.
+Copy only the inputs the task requires. Share the source checkout’s installed dependencies with a repository copy only when every tool involved, including the command that launches the check, treats them as read-only. Otherwise, give the copy its own dependency installation.
 
-Treat scratch contents as task artifacts, not canonical project source. Don’t activate copied configuration or instruction files merely because they’re present. Execution against them must be part of the authorized task and follow its execution boundaries.
-
-Before a broad scan or check, account for how the tool discovers inputs and establish which paths a formatter or other auto-fix may write. Use supported per-run inputs or exclusions when they preserve required coverage, including relevant new project files. If scratch paths interfere with a check or hook, follow [Handle Interference With Project Checks](references/directory-lifecycle.md#handle-interference-with-project-checks).
-
-When intentionally validating scratch files, target them explicitly and use the narrowest supported ignore override. Verify that every intended file was actually checked. A successful zero-file check is not validation.
+Treat copied configuration and instruction files as task data. Loading or executing them requires authority from the consuming workflow.
 
 ## Report Relevant State
 
