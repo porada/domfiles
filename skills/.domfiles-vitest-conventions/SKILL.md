@@ -3,7 +3,7 @@ name: vitest-conventions
 description: |-
     Use when writing, refactoring, reviewing, or auditing JavaScript or TypeScript tests that use Vitest, including through Vite+ and `vite-plus/test`. This includes fixtures, assertions, snapshots, mocks, and cleanup.
 
-    Also use when diagnosing Vitest test timeouts or considering a `testTimeout` change for a slow test. For other Vitest configuration work, use it for setup files, `setupFiles`, their TypeScript type inclusion, automatic state resets, snapshot serializers, or lint overrides for test subjects and fixtures.
+    Also use when diagnosing Vitest test timeouts or considering a `testTimeout` change for a slow test. For other Vitest configuration work, use it for setup files, `setupFiles`, their TypeScript type inclusion, automatic state resets, row label truncation, snapshot serializers, or lint overrides for test subjects and fixtures.
 
     Don’t use merely to run existing tests or for configuration outside those conventions.
 
@@ -27,7 +27,7 @@ Test package-owned behavior and integration choices rather than unchanged upstre
 
 ## Configuration Conventions
 
-For setup files, `setupFiles` entries, and their TypeScript type inclusion, follow [Setup Files](references/configuration-conventions.md#setup-files). For mock, environment, or global state reset calls in hooks, follow [State Resets](references/configuration-conventions.md#state-resets). Before changing `testTimeout` for a slow test, see [Test Timeouts](#test-timeouts). React serializer registration follows [Registration](references/component-tests.md#registration). The lint-override conventions remain in [Convention Scope](#convention-scope).
+For setup files, `setupFiles` entries, and their TypeScript type inclusion, follow [Setup Files](references/configuration-conventions.md#setup-files). For mock, environment, or global state reset calls in hooks, follow [State Resets](references/configuration-conventions.md#state-resets). Before changing `testTimeout` for a slow test, see [Test Run Time](#test-run-time). For truncated row labels, follow [Test Titles](#test-titles). React serializer registration follows [Registration](references/component-tests.md#registration). The lint-override conventions remain in [Convention Scope](#convention-scope).
 
 ## Test Structure
 
@@ -37,7 +37,7 @@ For JSX fixtures or React component tests, follow [Component Tests](references/c
 - **File-wide setup:** Declare file-wide constants and helpers at the top of the file, after imports and before tests. A self-contained public API test may come first.
 - **Documentation comments:** Don’t add descriptive documentation comments (`/** … */`) to test files by default, including on helpers, fixtures, and tests. Let test titles and the code itself describe behavior.
 - **Local helpers:** Keep helpers and fake factories in their consuming test file, even when another file duplicates them. Reserve shared mocks directories or packages for independently reusable mocks, such as modules that install a `vi.mock` on import. Create fresh functions or objects when fixtures need distinct identities, even if their behavior is identical.
-- **Grouping:** Default to flat tests. When several tests run against each of a few interchangeable implementations, such as a plugin’s parsers or components that share a contract, group them by implementation with `describe.each`. Start each tuple row with a readable implementation name, such as `Button` or `JSONC`, and use a bare `%s` for the group title. If the title adds text around the placeholder, follow the backtick rules in [Test Titles](#test-titles). Within the group, omit the implementation name from test titles and conditionally register tests that apply to a subset. Keep tests comparing the implementations with each other outside the groups. Flatten any matrix that needs `test.each` under [Parameterized Cases](#parameterized-cases) into rows. The table can sit inside an implementation group without nesting `describe.each` groups.
+- **Grouping:** Default to flat tests. When several tests run against each of a few distinct implementations of a shared contract, such as parsers or components, group them by implementation with `describe.each`. If several names select the same implementation, run the shared cases under one name. Add one parity test per alias and cover any behavior that branches on the name. Start each tuple row with a readable implementation name, such as `Button` or `JSONC`, and use a bare `%s` for the group title. If the title adds text around the placeholder, follow the backtick rules in [Test Titles](#test-titles). Within the group, omit the implementation name from test titles and conditionally register tests that apply to a subset. Keep tests comparing the implementations with each other outside the groups. Flatten any matrix that needs `test.each` under [Parameterized Cases](#parameterized-cases) into rows. The table can sit inside an implementation group without nesting `describe.each` groups.
 - **Phases:** Separate meaningful setup, action, and assertion phases with blank lines without mechanical phase comments or forcing tiny tests into three sections. State transition tests may alternate actions and assertions.
 - **Comment spacing:** Leave a blank line above a standalone explanatory comment unless it comes first in a module, block (including a `switch` case), object, array, class, interface, type, or enum. This includes comments on later object properties, type members, and array entries. If formatting removes the required blank line, move the comment to the nearest place that preserves the spacing and keeps its subject clear, such as above the property whose value it explains. When a comment introduces a module-level statement, also leave a blank line after that statement if another follows. Inside functions, including test callbacks, a comment can introduce several statements. Put the comment above the pair when two statements must stay adjacent. Exclude trailing comments and tool directives.
 - **Import comments:** The only comments allowed before or within the static import block are file-level directives at the top, such as `@vitest-environment`, and required next-line directives directly above the import they govern. If an import needs an explanation, replace its static declaration with `await import()` after the import block and put the comment above that statement. When an import must stay static for type checking or evaluation order, put the explanation above the first statement after the import block that relies on its type, value, or side effect.
@@ -56,11 +56,15 @@ When explicit cases share a test, use separate bindings rather than repeatedly a
 
 Preserve order where it carries meaning, including CLI parameter sequences, plugin precedence, and ignore negations.
 
+Before removing a test, row, or table as a duplicate, identify where the remaining tests make the same observations for each input.
+
 ## Test Titles
 
 Cover one behavior per test and name its observable outcome, as in “extracts malformed closing tags with attributes”. Limit the title string as written in the test call to 80 characters, excluding group titles and scoped package names such as `@standard-config/oxlint`. Count any package subpath and any surrounding backticks. Omit “handles”, “works”, “correctly”, “properly”, and “successfully”.
 
 Fit row labels naturally into parameterized titles. Use `%s` for scalar and tuple rows. For object rows, use `$` followed by the property name, such as `$parserName`. When text precedes or follows a placeholder for a code value, such as a parser, option, or tag name, wrap the placeholder in backticks, as in ``preserves the `%s` tag``. Leave placeholders for prose labels unwrapped, as in `preserves spacing $place` for “after a list item”. If a prose label contains code, put the backticks in the row value, as in ``a copied `parse` hook`` for `runs %s after plugin list replacement`. Keep raw inputs and option objects out of titles, including `$input`, `($options)`, `%j`, and `%o`. Rows may share a title when no natural label distinguishes them.
+
+Vitest preserves string labels passed through `%s`. For string labels interpolated with a property placeholder such as `$label`, the default limit is 40 characters. When Vitest truncates a row label, set `taskTitleValueFormatTruncate: 0` in the test configuration to keep the full label in test titles and external snapshot keys.
 
 Title public API tests “exposes correct public API” and type surface tests “exposes valid types”.
 
@@ -70,20 +74,25 @@ For every semantically shared test, keep titles and inputs identical across rela
 
 ## Fixtures and Names
 
-Keep fixtures close to their tests. Give each variant of a behavior its own input in a named binding such as `inputAfterEmptyLine` or in a case row. Only shared sample documents may combine variants in one input. Name those documents by format, such as `TEST_JSON` or `TEST_MARKDOWN`. Keep fixtures small and regression inputs large enough to expose the bug across supported runtimes. Extract a shared constant only when tests reuse an input.
+Keep fixtures close to their tests. Give each variant of a behavior its own input in a named binding such as `inputAfterEmptyLine` or in a case row. Only shared sample documents may combine variants in one input. Name those documents by format, such as `TEST_JSON` or `TEST_MARKDOWN`. Extract a shared constant only when tests reuse an input.
+
+Keep fixtures small and regression inputs large enough to expose the bug across supported runtimes. When size matters only to trigger an implementation limit, such as the maximum argument count or recursion depth, build the input in a test of the module that hits the limit. Keep full-size integration cases for documented limits.
 
 - **Incidental values:** Use `foo`, `bar`, `baz`, `qux`, `quux`, `corge`, `grault`, `garply`, `waldo`, `fred`, `plugh`, `xyzzy`, and `thud`, in that order. This includes incidental filenames such as `foo.md` and `foo bar.md`.
 - **Enumeration scope:** Restart the applicable incidental sequence in each test or parameterized table. Advance past the first value only when the test needs several distinct incidental values. Shared fixtures have their own sequence, and tests referencing them preserve their identifiers. Choose unused sequence values when local values must differ from shared fixture values.
 - **Sorting:** Use Greek names only when sort order is under test. Use `foo-2` and `foo-10` when numeric and lexical ordering differ.
 - **Meaningful values:** Keep realistic type-constrained values, subjects of tests, values in configuration fields (including plugin aliases), domain data, and descriptive keys that distinguish behavior. Don’t replace meaningful globs, markup, numbers, or component fixtures merely to use incidental vocabulary.
+- **Character escapes:** When writing fixture inputs or expected values in literals that interpret escapes, make invisible or easily confused characters visible in diffs. Use `\u2028` for a line separator, `\u2029` for a paragraph separator, `\u00A0` for a nonbreaking space, and `\t` for an embedded tab. Keep the actual characters in fixtures read verbatim, including raw files and `String.raw` templates.
 - **Markers:** Reserve `Before` and `After` for positions the test checks. Prefer `|` for cursor positions. For comment placement, use `Comment` for a single comment and `Comment 1`, `Comment 2`, and so on for two or more.
 - **Variables:** Prefer clear single word names such as `input`, `options`, `output`, `promise`, and `result`. Keep descriptive pairs when needed, such as `errorWithSource` and `errorWithoutSource`. Use `result` and `expectedResult` for structured observations. When a single word name already holds an object, name its identifier with a suffix, such as `parserName` beside `parser`.
 - **Transformation rows:** Name row keys `input` and `output`. Destructure `{ input, output: expectedOutput }` when the test also binds the actual result to `output`.
 - **CLI values:** Use `param` and `params`. Preserve `process.argv` and a captured `argv` when referring to Node’s process state.
 
-## Test Timeouts
+## Test Run Time
 
-When many independent slow tests account for a file’s run time, split it by area so Vitest can run the files in parallel. When splitting an `index.test.ts`, keep the files beside the module and name each for its area, such as `formatting.test.ts`. Preserve the applicable test order within each file.
+When refactoring or auditing a suite, inspect per-file and per-test durations. In files that account for much of the run time, look for inputs larger than the behavior needs and matrix rows that repeat the same cases through the same code.
+
+To reduce run time, try splitting a file by area only when its independent tests keep the suite running after other workers fall idle. Compare the full suite’s elapsed time before and after the split with the same worker count and comparable load. Keep the split only if the improvement exceeds normal run-to-run variation. When splitting an `index.test.ts`, keep the files beside the module and name each for its area, such as `formatting.test.ts`. Preserve the applicable test order within each file.
 
 When Vitest reports a test timeout, check for an unexpected slowdown before adopting a longer limit. Use earlier timings from the same CI job when available. If the test has never completed under comparable conditions, a diagnostic run with a longer timeout on that test can show how much time it needs.
 
@@ -95,6 +104,7 @@ If a test’s intended workload approaches or exceeds its time limit, extend onl
 
 Keep short pure calls inline in `expect()` when one assertion makes their purpose clear. Name substantial operations, reused results, or values needed for several assertions. Move lengthy fixture construction out of `expect()` rather than introducing a wrapper solely to shorten the line.
 
+- **Input preconditions:** If a change to data the test doesn’t control could let an assertion pass without exercising the behavior, first assert the specific condition the test needs from that data. For example, before disabling rules, check that each one appears in the shipped overrides from which the test expects it to be removed.
 - **Observation scope:** Assert complete structures when the complete result is the contract. Use partial assertions only for deliberately partial observations, such as a path whose machine-dependent prefix isn’t part of the contract. For CLI output, replace volatile values such as process IDs, temporary paths, and elapsed times with placeholders. Filter out incidental diagnostics whose wording varies across tool versions or platforms, such as Git advice hints and shell notices about signaled processes. Match the tool’s diagnostic narrowly enough to preserve the program’s own output. Assert the complete normalized output. Reserve partial CLI output assertions such as `toContain` for text where concurrent writes interleave.
 - **Identity:** Use `toBe` when reference identity matters, including for a value inside an otherwise partial observation.
 - **Separate observations:** Capture distinct observed values and assert them separately. Keep cases with different observations explicit, including when they make different assertions or differ in whether or how they use snapshots or reference runs. Cases of the same behavior may share a test when they share setup. A row may select the assertion subject or expected value when every row uses the same matcher, negation, and `.resolves` or `.rejects` modifier. Changing only row data for the same external snapshot assertion or reference comparison doesn’t change the observations. Don’t reduce observations to a row-dependent boolean.
@@ -116,9 +126,9 @@ For manual captures, name the `catch` binding `error`, using `caughtError` only 
 
 Apply these checks where the package owns a transformation, such as a formatter, compiler, or code transform, or an integration contract with another implementation:
 
-- **Reference output:** When matching another implementation or a default mode is the contract, produce the expected result by running the same input through that reference with comparable settings, varying only the behavior under test. Keep any dependency the input requires in the reference run.
+- **Reference output:** When matching another implementation or a default mode is the contract, produce the expected result by running the same input through that reference with comparable settings, varying only the behavior under test. Keep any dependency the input requires in the reference run. When the package deliberately differs from the reference in a few places, build the expected output by applying those specific differences to the reference result.
 - **Idempotence:** Require a second pass in integration tests of a transformation that promises idempotence. Direct module tests may include deliberately chosen idempotence checks. In either case, transform changed output again with the same options and expect it unchanged. Put that assertion directly after the main assertion, without a blank line.
-- **Idempotence exemptions:** Skip the second pass when the output equals the input, and in tests of the public API, errors, cursor positions, input-relative range offsets, other source positions, or parity between builds or runtimes. Omit idempotence checks from lifecycle tests, which verify hook invocation, delegation, composition, or state restoration rather than transformation stability. A second invocation intended to verify reuse or state restoration remains a separate behavioral check.
+- **Idempotence exemptions:** Skip the second pass when the output equals the input, and in tests of the public API, errors, cursor positions, input-relative range offsets, other source positions, or parity between names for the same implementation, between builds, or between runtimes. Omit idempotence checks from lifecycle tests, which verify hook invocation, delegation, composition, or state restoration rather than transformation stability. A second invocation intended to verify reuse or state restoration remains a separate behavioral check.
 - **Runtime and build parity:** Compare output from an alternate build or runtime, such as a standalone bundle, with the primary implementation’s output by equality rather than keeping a second snapshot.
 
 ## Snapshots and Public API
@@ -152,12 +162,22 @@ In tests and `beforeEach`, register restoration immediately after each mutation 
 
 Pair mutations in `beforeAll` with restoration in `afterAll`. `onTestFinished` isn’t available for suite-level setup. For any reset call in a hook, follow [State Resets](references/configuration-conventions.md#state-resets).
 
-Prefer `using` or `await using` for self-disposing resources, such as spies and disposable temporary directories, where the project’s runtime and types support disposal. Don’t use `using` inside hooks. Configure a disposable spy on the next line so the binding is used:
+Prefer `using` or `await using` for self-disposing resources such as spies and disposable temporary directories only when the project’s types and test setup support both the declaration and the resource API. Check every test runtime, including CI matrix versions outside the declared `engines` range. The syntax and imports must work wherever the file loads, even for skipped tests, and the resource API must be available wherever it is called. Otherwise, use a compatible API with explicit cleanup, for example through `onTestFinished`.
+
+Don’t use `using` inside hooks. Configure a disposable spy on the next line so the binding is used:
 
 ```ts
 using spy = vi.spyOn(object, 'method');
 spy.mockReturnValue(value);
 ```
+
+When a test body finishes within its timeout, `using` and `await using` dispose each scope’s resources in reverse declaration order before Vitest runs `onTestFinished`. Before removing a disposable directory, stop the processes and descendants that can write there and wait for them to exit.
+
+If a process handle owns shutdown, declare the directory first, then the handle with `await using`. The directory’s disposer still runs if the process disposer rejects. When one helper starts the processes, it can instead register each one with its directory. Have the directory’s disposer attempt every registered shutdown even if one fails, wait for all outcomes, and report any failures. In either case, keep the directory if a writer may still be alive.
+
+If members of a test-owned process group can fork during shutdown, repeat the termination signal at short intervals until the group is gone. Set a deadline within the available test or hook time and fail cleanup if the group still exists at that point.
+
+If a process or writing descendant could still be running when the test times out, also register shutdown with `onTestFinished` as soon as the process starts. Have the hook and the disposer share one shutdown operation. Overlapping calls must await the same result. For processes already confirmed to have exited, reuse that result without signaling again.
 
 Pair `vi.doMock` with `vi.doUnmock` unless every test in the file explicitly establishes that module’s mock state. `vi.resetModules()` doesn’t clear the mock registry. Reset the module cache only where import state matters, then dynamically import to obtain independent module state.
 

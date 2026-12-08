@@ -18,4 +18,6 @@ Apply the general [transformation and parity checks](../SKILL.md#transformation-
 
 Follow **Grouping** under [Test Structure](../SKILL.md#test-structure) for parser matrices. Start each row with the display name followed by the parser name used by the tests, as in `['JSONC', 'jsonc']`.
 
+When a plugin supports both Prettier’s `markdown` parser and its `remark` alias, run their shared formatting cases under `markdown`. Compare the output under both names for one representative Markdown input.
+
 For parser lifecycle fixtures, narrow parser entries to direct parser objects when that’s the form the test needs. Use `as unknown as ParserOptions` for intentionally partial parser options.
