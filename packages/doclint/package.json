@@ -12,7 +12,7 @@
 	"dependencies": {
 		"@eslint/markdown": "^8.0.3",
 		"eslint": "^10.16.0",
-		"eslint-plugin-markdown-links": "^0.9.1",
+		"eslint-plugin-markdown-links": "^0.11.0",
 		"eslint-plugin-markdown-preferences": "^0.43.0"
 	},
 	"devDependencies": {
