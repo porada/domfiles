@@ -18,5 +18,5 @@ Deliver the recommendation after the changelog Markdown or in the response accom
 
 ## Presentation Conventions
 
-- In release note prose outside headings, apply the [package link map](package-links.md) to package names.
+- Follow the [package link rules](package-links.md) for package names in release note prose.
 - Use `*` for every unordered release note bullet. If a generic Markdown formatter’s only disagreement is normalizing this marker to `-`, preserve `*` and don’t treat the marker-only result as a release note failure.

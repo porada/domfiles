@@ -1,27 +1,12 @@
 # Package Links
 
-Use this table as the complete allowlist and destination map for package hyperlinks.
+Before looking up a package link in release note prose outside headings, apply these exclusions.
 
-| Package | Destination |
-| --- | --- |
-| `@standard-config/oxlint` | `https://github.com/standard-config/oxlint` |
-| `@standard-config/oxlint-react` | `https://github.com/standard-config/oxlint/tree/main/packages/oxlint-react` |
-| `@standard-config/oxlint-stylistic` | `https://github.com/standard-config/oxlint/tree/main/packages/oxlint-stylistic` |
-| `@standard-config/prettier` | `https://github.com/standard-config/prettier` |
-| `@standard-config/template` | `https://github.com/standard-config/template` |
-| `@standard-config/tsconfig` | `https://github.com/standard-config/tsconfig` |
-| `prettier-plugin-expand-json` | `https://github.com/porada/prettier-plugin-expand-json` |
-| `prettier-plugin-markdown-html` | `https://github.com/porada/prettier-plugin-markdown-html` |
-| `prettier-plugin-yaml` | `https://github.com/porada/prettier-plugin-yaml` |
-| `vitest-react-serializer` | `https://github.com/porada/vitest-react-serializer` |
+- Leave the package being documented and every package in its synchronized package set unlinked.
+- If the release scope includes any `@standard-config/*` package, leave every `@standard-config/*` package name unlinked.
 
-Apply these release scope exclusions before using a mapping:
+For each remaining package mentioned in the notes, identify its source repository from package metadata. Verify that the repository qualifies under **My open source projects**, then confirm the exact package name in its own manifest on the repository’s default branch.
 
-- Keep the package currently being documented and every package in the current synchronized package set backticked and unlinked.
-- When the resolved release scope contains an `@standard-config/*` package, keep every `@standard-config/*` package name backticked and unlinked.
+Use the repository root when the package lives there or the root README presents it as the primary package. For other packages, link to the directory containing the verified manifest on the default branch. Wrap the complete backticked name in the link. If you can’t verify eligibility or the destination, leave the name unlinked.
 
-For every other listed package, wrap its complete code-formatted reference in a link to the exact mapped destination.
-
-Keep every unlisted package name backticked and unlinked. Don’t infer or search for an unlisted mapping during the release note task.
-
-This map governs package name links only. Continue to link advisories, migrations, specifications, pull requests, and other non-package evidence when the link helps consumers understand the change.
+These rules apply only to package names. Link advisories, migration guides, specifications, pull requests, and other evidence when they help readers understand the change.
