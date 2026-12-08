@@ -1,10 +1,10 @@
 import type { GatedSync, Interruption } from './fixtures.ts';
-import { mkdtempDisposable, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vite-plus/test';
 import {
 	createRecoveryFixture,
+	createTestDirectory,
 	GIT_ENV,
 	interruptSync,
 	numberedLines,
@@ -168,9 +168,7 @@ test.each([
 	'restores the checkout after `$signal` to the sync $target while $step',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ gate, restarts, status, ...interruption }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -205,9 +203,7 @@ test.each(INTERRUPTIONS)(
 	'keeps a finished update after `$signal` to the sync $target while it cleans up',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ status, ...interruption }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -254,9 +250,7 @@ test(
 	'waits for a Git command left by a killed sync before restoring the checkout',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -318,9 +312,7 @@ test.each(['group', 'process'] as const)(
 	'restores the checkout after `SIGKILL` to the sync %s interrupts the restoration',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (target) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const interruption = { signal: 'SIGKILL', target } as const;
@@ -364,9 +356,7 @@ test(
 	'finishes the cleanup after a restoration without checking later edits',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		const update = await interruptSync(
@@ -419,9 +409,7 @@ test(
 	'restores files that the interrupted switch left cut short',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -466,9 +454,7 @@ test(
 	'stops every sync without changes after an edit made during an interruption',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const id = await readUpdateId(checkout);
 

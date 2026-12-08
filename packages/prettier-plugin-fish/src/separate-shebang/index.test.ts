@@ -19,6 +19,12 @@ test('leaves a file that only holds a shebang unchanged', () => {
 	expect(separateShebang(input)).toBe(input);
 });
 
+test('leaves a shebang without a trailing line break unchanged', () => {
+	const input = '#!/usr/bin/env fish';
+
+	expect(separateShebang(input)).toBe(input);
+});
+
 test('keeps `#!` lines below a shebang together', () => {
 	expect(
 		separateShebang(

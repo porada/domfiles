@@ -3,7 +3,6 @@ import {
 	appendFile,
 	lstat,
 	mkdir,
-	mkdtempDisposable,
 	readdir,
 	readFile,
 	rename,
@@ -11,12 +10,12 @@ import {
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vite-plus/test';
 import {
 	createArgumentFailureStub,
 	createRecoveryFixture,
+	createTestDirectory,
 	GIT_ENV,
 	injectFailure,
 	interruptSync,
@@ -205,9 +204,7 @@ async function createSymlinkedParentFixture(directory: string, added: string) {
 // with `row.message` without naming a cause. The checkout and saved state must
 // match their contents before the attempt.
 async function stopsRecoveryWithoutCause(row: IncompleteCheckCase) {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	const { checkout, interrupted } = await interruptSwitch(
 		directory.path,
 		row
@@ -261,9 +258,7 @@ test.each([
 	'saves local changes without a warning when Git cannot compare $label',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (row) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		row.prepare?.(checkout);
@@ -334,9 +329,7 @@ test(
 	'rolls back without claiming that `master` moved when Git cannot verify its tip',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const injected = await injectFailure(directory.path, {
@@ -593,9 +586,7 @@ test.each([
 	'stops before rollback and reports why when $label',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (row) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { checkout, interrupted } = await interruptSwitch(
 			directory.path,
 			row
@@ -621,9 +612,7 @@ test.each(['xyzzy', 'waldo'])(
 	'keeps a symlink target’s unstaged edit while rolling back an added `plugh/%s`',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (added) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createSymlinkedParentFixture(
 			directory.path,
 			added
@@ -675,9 +664,7 @@ test(
 	'restores the original directory and its file after the switch replaced them',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await pushUpstreamChange(directory.path, async (update) => {
@@ -730,9 +717,7 @@ test(
 	'rolls back a switch that stopped before creating an added file’s parent',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await pushUpstreamChange(directory.path, async (update) => {
@@ -780,9 +765,7 @@ test(
 	'stops an active rollback before restoring a file through a parent symlink',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const moved = join(directory.path, 'garply');
 		const { checkout } = await interruptSwitch(directory.path, {
 			change: async (update) => {
@@ -848,9 +831,7 @@ test(
 	'restarts after recovery moves `master` back to the commit the waiter sampled',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const original = runGit(checkout, ['rev-parse', 'refs/heads/master']);
@@ -910,9 +891,7 @@ test(
 	'reloads the restored code after recovering a switch whose files it loaded',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRenamedHelperFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const gated = await startGatedSync(
@@ -978,9 +957,7 @@ test(
 	'skips the restart when an earlier recovery already rolled back the switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const update = await interruptSync(
@@ -1033,9 +1010,7 @@ test(
 	'keeps the lock across the restart after recovery rolls back a switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 
 		await createRecoveryFixture(directory.path);
 

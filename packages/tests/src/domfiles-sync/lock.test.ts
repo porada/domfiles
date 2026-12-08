@@ -5,7 +5,6 @@ import {
 	cp,
 	lstat,
 	mkdir,
-	mkdtempDisposable,
 	readdir,
 	readFile,
 	readlink,
@@ -13,11 +12,11 @@ import {
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { expect, test, vi } from 'vite-plus/test';
 import {
 	createFixture,
+	createTestDirectory,
 	createUpstreamFixture,
 	GIT_ENV,
 	listChildProcesses,
@@ -247,9 +246,7 @@ test.each([
 	'passes the owner’s $label to an identical waiter without running it',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async ({ failStage, status, stderr, stdout }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const owner = startCommand(
 			directory.path,
@@ -314,9 +311,7 @@ test.each([
 	'queues $label and runs it after the owner finishes',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async ({ checkout, params, stage, stdout }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 
 		await cp(
@@ -373,9 +368,7 @@ test.each(['SIGKILL', 'SIGTERM'] as const)(
 	'lets a waiter take over from an owner killed with `%s`',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async (signal) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const owner = startCommand(
 			directory.path,
@@ -442,9 +435,7 @@ test(
 	'runs queued requests one at a time after the owner dies',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const owner = startCommand(
 			directory.path,
@@ -517,9 +508,7 @@ test(
 	'keeps the lock across the restart after a repository update',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const { update } = await createUpstreamFixture(
 			directory.path,
@@ -613,9 +602,7 @@ test.each([
 	'runs `domfiles $command` with the updated code after waiting for the lock',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async ({ params }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, fetchGate, release } = await createChangedCodeFixture(
 			directory.path
 		);
@@ -676,9 +663,7 @@ test(
 	'keeps the lock across the restart after the checkout changed during the wait',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, fetchGate, gate, log, release } =
 			await createChangedCodeFixture(directory.path);
 		const gatedEnv = { ...env, STAGE_GATE: gate };
@@ -795,9 +780,7 @@ test(
 	'restarts when an update finishes between loading the modules and the lock wait',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, fetchGate, gate, log, release } =
 			await createChangedCodeFixture(directory.path);
 		const brewGate = join(directory.path, 'brew.log');
@@ -894,9 +877,7 @@ test.each([
 	'stops when it cannot read the checkout’s commit $label',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async ({ lookup }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const log = join(directory.path, 'lookups.log');
@@ -932,9 +913,7 @@ test(
 	'answers `--help` and usage errors without waiting for the lock',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const owner = startCommand(
 			directory.path,
@@ -999,9 +978,7 @@ test.each(['SIGHUP', 'SIGINT', 'SIGQUIT', 'SIGTERM'] as const)(
 	'keeps the lock until a sync that survives `%s` to its group exits',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async (signal) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const sync = join(
 			directory.path,
@@ -1085,9 +1062,7 @@ test(
 	'runs an identical waiter whose owner died instead of reusing an older result',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 
 		await writeFile(gate, '');
@@ -1160,9 +1135,7 @@ test(
 	'stops a sync started inside another sync without waiting for the lock',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { log } = await createLockFixture(directory.path);
 		const nestedOutput = join(directory.path, 'nested.log');
 		const run = startCommand(
@@ -1209,9 +1182,7 @@ test(
 	'keeps the lock while `ps` fails during a run',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const psFailure = join(directory.path, 'ps-failure');
 		const psLog = join(directory.path, 'ps.log');
@@ -1300,9 +1271,7 @@ test(
 	'stops a sync that would wait while `ps` fails',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const psFailure = join(directory.path, 'ps-failure');
 		const psEnv = {
@@ -1363,9 +1332,7 @@ test(
 	'runs the restarted sync while `ps` fails',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const { update } = await createUpstreamFixture(
 			directory.path,
@@ -1428,9 +1395,7 @@ test(
 	'runs a waiter without reporting a missing result after the owner finished',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { log } = await createLockFixture(directory.path);
 		const linger = join(directory.path, 'linger');
 		const psFailure = join(directory.path, 'ps-failure');
@@ -1490,9 +1455,7 @@ test(
 	'restricts the sync state directory to the user and keeps the mode of its parent',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const parent = join(directory.path, 'home/.local/state');
@@ -1535,9 +1498,7 @@ test.each([
 	'stops without changing a file at `$path`',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async ({ path, stderr: expectedStderr }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const file = join(directory.path, path);
@@ -1575,9 +1536,7 @@ test(
 	'stops without following a symlink at the sync state directory',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const link = join(directory.path, 'home/.local/state/domfiles');
@@ -1615,9 +1574,7 @@ test(
 	'stops before any stage without `lockf` or `flock`',
 	{ timeout: LOCK_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const systemPath = await createSystemPath(directory.path, [

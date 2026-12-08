@@ -5,13 +5,16 @@ import {
 	copyFile,
 	lstat,
 	mkdir,
+	mkdtempDisposable,
 	readdir,
 	readFile,
 	realpath,
 	rm,
 	writeFile,
 } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { expect, onTestFinished, vi } from 'vite-plus/test';
 
@@ -173,6 +176,10 @@ fi
 exec git "$@"
 `;
 
+// Keep cleanup shorter than Vitest’s default test and hook timeouts so it can
+// report which process groups are still running.
+const GROUP_STOP_TIMEOUT = 2000;
+
 // Skip permission tests when running as root.
 export const IS_ROOT = process.getuid?.() === 0;
 
@@ -191,9 +198,13 @@ export const LOCK_TEST_TIMEOUT = 20_000;
 
 export const LOCK_WAITING_MESSAGE = '▴ Waiting for another sync to finish';
 
+const processGroups = new Map<string, Set<number>>();
+
 export const RECOVERY_TEST_TIMEOUT = 40_000;
 
 export const REPOSITORY = join(import.meta.dirname, '../../../..');
+
+const shutdowns = new Map<string, Promise<void>>();
 
 const STAGE_GATE_STUB = `#!/bin/sh
 trap 'printf "signaled %s\\n" "$$" >> "$STAGE_LOG"' HUP INT QUIT TERM
@@ -343,7 +354,71 @@ function killProcessGroup(pid: number) {
 		if (code !== 'EPERM' && code !== 'ESRCH') {
 			throw error;
 		}
+
+		return false;
 	}
+
+	return true;
+}
+
+// Repeat the signal to catch processes forked during the previous attempt.
+async function stopProcessGroup(pid: number, deadline: number) {
+	while (killProcessGroup(pid)) {
+		if (performance.now() > deadline) {
+			throw new Error(`Process group ${pid} is still running`);
+		}
+
+		await setTimeout(10);
+	}
+}
+
+// A lock owner watcher can outlive its command and keep writing to the test
+// directory. Stop the remaining groups before removing it.
+async function stopProcessGroups(directory: string) {
+	let shutdown = shutdowns.get(directory);
+
+	if (!shutdown) {
+		const pids = processGroups.get(directory) ?? new Set<number>();
+		const deadline = performance.now() + GROUP_STOP_TIMEOUT;
+
+		shutdown = (async () => {
+			const results = await Promise.allSettled(
+				[...pids].map(async (pid) => {
+					await stopProcessGroup(pid, deadline);
+
+					// Forget exited groups so later cleanups skip them.
+					pids.delete(pid);
+				})
+			);
+			const errors = results
+				.filter((result) => result.status === 'rejected')
+				.map((result) => result.reason as unknown);
+
+			if (errors.length > 0) {
+				throw new AggregateError(
+					errors,
+					'Failed to stop the test processes'
+				);
+			}
+		})();
+		shutdowns.set(directory, shutdown);
+	}
+
+	await shutdown;
+}
+
+export async function createTestDirectory(): Promise<
+	AsyncDisposable & { path: string }
+> {
+	const directory = await mkdtempDisposable(join(tmpdir(), 'domfiles-sync-'));
+
+	return {
+		path: directory.path,
+		async [Symbol.asyncDispose]() {
+			await stopProcessGroups(directory.path);
+			await directory.remove();
+		},
+	};
 }
 
 export async function runCommand(
@@ -381,12 +456,24 @@ export function startCommand(
 	);
 	const { pid } = child;
 
-	// Register cleanup before the first `await` so it runs even on timeout.
-	onTestFinished(() => {
-		if (pid !== undefined) {
-			killProcessGroup(pid);
+	if (pid !== undefined) {
+		const pids = processGroups.get(directory);
+
+		// The next shutdown must include the new process group.
+		shutdowns.delete(directory);
+
+		if (pids) {
+			pids.add(pid);
+		} else {
+			processGroups.set(directory, new Set([pid]));
+
+			// Register the directory’s shared cleanup hook before the first
+			// `await` so it runs even if the test times out.
+			onTestFinished(async () => {
+				await stopProcessGroups(directory);
+			});
 		}
-	});
+	}
 
 	let stderr = '';
 	let stdout = '';

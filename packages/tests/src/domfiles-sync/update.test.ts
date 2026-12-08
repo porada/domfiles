@@ -4,18 +4,17 @@ import {
 	copyFile,
 	lstat,
 	mkdir,
-	mkdtempDisposable,
 	readFile,
 	rename,
 	rm,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vite-plus/test';
 import {
 	createFixture,
 	createRecoveryFixture,
+	createTestDirectory,
 	createUpstreamFixture,
 	GIT_ENV,
 	injectFailure,
@@ -104,9 +103,7 @@ test.each([
 	'restarts `$command` after an update repairs a broken stage',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async ({ params }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const checkout = join(directory.path, 'domfiles');
@@ -146,9 +143,7 @@ test(
 	'updates the repository on `master` when a tag shares its name',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const { checkout, update } = await createUpstreamFixture(
@@ -218,9 +213,7 @@ test.each([
 	'skips the repository update $label',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async ({ branch, detach, message }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const { checkout, update } = await createUpstreamFixture(
@@ -263,9 +256,7 @@ test.each([
 	'stops a fetch at its time limit when the transport $label',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async ({ script }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const { checkout } = await createUpstreamFixture(
@@ -323,9 +314,7 @@ test(
 	'reports a fetch that Git ends with status 124 as an ordinary failure',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 		await createUpstreamFixture(directory.path, 'master');
 		await writeExecutable(
@@ -365,9 +354,7 @@ test(
 	'stops the SSH access check at its time limit',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const { checkout } = await createUpstreamFixture(
@@ -440,9 +427,7 @@ test(
 	'stops the fetch time limit once the fetch finishes',
 	{ timeout: REPOSITORY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const { checkout, upstream } = await createUpstreamFixture(
@@ -507,9 +492,7 @@ test(
 	'restores uncommitted changes after an update without using the stash list',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		runGit(checkout, ['update-ref', 'ORIG_HEAD', 'HEAD^']);
@@ -584,9 +567,7 @@ test(
 	'leaves the checkout unchanged when local commits conflict with the update',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		runGit(checkout, ['stash', 'push', '--quiet', '--message=bar']);
@@ -645,9 +626,7 @@ test(
 	'leaves the checkout unchanged when uncommitted changes conflict with the update',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await writeFile(join(checkout, 'foo'), numberedLines('one', 'plugh'));
@@ -698,9 +677,7 @@ test(
 	'stops recovery without removing a Git lock file that outlasts the wait',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const lock = join(checkout, '.git/index.lock');
@@ -783,9 +760,7 @@ test(
 	'switches the working tree after the existing index lock is released',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const foo = await readFile(join(checkout, 'foo'), 'utf8');
 		const lock = join(checkout, '.git/index.lock');
@@ -866,9 +841,7 @@ test(
 	'skips the switch when the lock holder changes the index',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const commits = runGit(checkout, ['log', '--format=%H %s']);
 		const lock = join(checkout, '.git/index.lock');
@@ -944,9 +917,7 @@ test(
 	'keeps the checkout and the Git lock when the wait times out before the switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 		const lock = join(checkout, '.git/index.lock');
@@ -1012,9 +983,7 @@ test(
 	'waits for a new lock before writing the index during the switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const lock = join(checkout, '.git/index.lock');
 		const injected = await injectFailure(directory.path);
@@ -1088,9 +1057,7 @@ test(
 	'keeps a commit made on `master` during the rebase',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const stashes = runGit(checkout, ['stash', 'list', '--format=%H']);
 
@@ -1189,9 +1156,7 @@ test(
 	'discards the update when a file it changes is edited during the rebase',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		const gated = await startGatedSync(
@@ -1244,9 +1209,7 @@ test(
 	'keeps an edit made during the rebase to a file the update leaves alone',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const stashes = runGit(checkout, ['stash', 'list', '--format=%H']);
 
@@ -1317,9 +1280,7 @@ test(
 	'updates the repository after the marker of an interrupted update was removed',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const stashes = runGit(checkout, ['stash', 'list', '--format=%H']);
 
@@ -1396,9 +1357,7 @@ test.each(['.gitignore', '.git/info/exclude'])(
 	'keeps a file ignored through `%s` at a path the update adds',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (ignoreFile) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await appendFile(join(checkout, ignoreFile), 'qux\n');
@@ -1451,9 +1410,7 @@ test(
 	'leaves the checkout unchanged when the update adds a Git-quoted path',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const update = join(directory.path, 'update');
 

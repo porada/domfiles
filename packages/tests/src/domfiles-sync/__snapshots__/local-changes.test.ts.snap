@@ -26,7 +26,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when Git cannot write a tree from the index … 1`] = `
+exports[`skips the switch without reporting a checkout change when Git cannot write a tree from the index copy 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -38,7 +38,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when Git cannot write a tree from the index … 2`] = `
+exports[`skips the switch without reporting a checkout change when Git cannot write a tree from the index copy 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -77,7 +77,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when a changed file’s parent lacks search pe… 1`] = `
+exports[`skips the switch without reporting a checkout change when a changed file’s parent lacks search permission 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -91,7 +91,7 @@ garply/waldo: Permission denied
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when a changed file’s parent lacks search pe… 2`] = `
+exports[`skips the switch without reporting a checkout change when a changed file’s parent lacks search permission 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -104,7 +104,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when an added path’s parent is searchable bu… 1`] = `
+exports[`skips the switch without reporting a checkout change when an added path’s parent is searchable but unreadable 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -116,7 +116,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when an added path’s parent is searchable bu… 2`] = `
+exports[`skips the switch without reporting a checkout change when an added path’s parent is searchable but unreadable 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -129,7 +129,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when an added path’s parent lacks search per… 1`] = `
+exports[`skips the switch without reporting a checkout change when an added path’s parent lacks search permission 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -142,7 +142,7 @@ plugh/xyzzy: Permission denied
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when an added path’s parent lacks search per… 2`] = `
+exports[`skips the switch without reporting a checkout change when an added path’s parent lacks search permission 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -155,7 +155,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when an unreadable directory contains a file… 1`] = `
+exports[`skips the switch without reporting a checkout change when an unreadable directory contains a file literally named \`*\` 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -167,7 +167,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when an unreadable directory contains a file… 2`] = `
+exports[`skips the switch without reporting a checkout change when an unreadable directory contains a file literally named \`*\` 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -180,7 +180,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot look up a directory entry i… 1`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot look up a directory entry in the switch list 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -192,7 +192,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot look up a directory entry i… 2`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot look up a directory entry in the switch list 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -205,7 +205,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot look up a parent in the lis… 1`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot look up a parent in the list of removals 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -217,7 +217,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot look up a parent in the lis… 2`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot look up a parent in the list of removals 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -230,7 +230,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot look up a path in the recor… 1`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot look up a path in the recorded differences 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -242,7 +242,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot look up a path in the recor… 2`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot look up a path in the recorded differences 2`] = `
 "
 · Syncing domfiles on <host>
 
@@ -255,7 +255,7 @@ stage core
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot read its list of untracked … 1`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot read its list of untracked paths 1`] = `
 "$ git -C <directory>/domfiles fetch --quiet
 $ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 $ git -C <directory>/domfiles stash create
@@ -267,7 +267,7 @@ $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quie
 "
 `;
 
-exports[`skips the switch without reporting a checkout change when sync cannot read its list of untracked … 2`] = `
+exports[`skips the switch without reporting a checkout change when sync cannot read its list of untracked paths 2`] = `
 "
 · Syncing domfiles on <host>
 

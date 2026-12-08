@@ -77,14 +77,16 @@ test('infers Fish from the shebang', async () => {
 test.each([
 	{
 		input: '#!/usr/bin/env fish\necho    foo\n',
+		label: 'a command',
 		output: '#!/usr/bin/env fish\n\necho foo\n',
 	},
 	{
 		input: '#!/usr/bin/env fish\n# Comment\necho foo\n',
+		label: 'a comment',
 		output: '#!/usr/bin/env fish\n\n# Comment\necho foo\n',
 	},
 ])(
-	'adds an empty line after a shebang',
+	'adds an empty line between a shebang and $label',
 	async ({ input, output: expectedOutput }) => {
 		const options = {
 			parser: 'fish' as const,
@@ -133,55 +135,6 @@ test('preserves escaped trailing whitespace from `fish_indent`', async () => {
 	expect(output).toBe(input);
 });
 
-test('keeps native indentation regardless of `tabWidth` and `useTabs`', async () => {
-	const options = {
-		parser: 'fish' as const,
-		plugins: [pluginFish],
-		tabWidth: 8,
-		useTabs: true,
-	};
-
-	const expectedOutput = await format(TEST_FISH, {
-		parser: 'fish',
-		plugins: [pluginFish],
-	});
-	const output = await format(TEST_FISH, options);
-
-	expect(output).toBe(expectedOutput);
-	await expect(format(output, options)).resolves.toBe(output);
-});
-
-test('leaves input unchanged for partial ranges', async () => {
-	const input = 'echo    foo\necho    bar\necho    baz\n';
-	const options = {
-		parser: 'fish' as const,
-		plugins: [pluginFish],
-	};
-
-	await expect(format(input, { ...options, rangeEnd: 12 })).resolves.toBe(
-		input
-	);
-	await expect(
-		format(input, { ...options, rangeEnd: 24, rangeStart: 12 })
-	).resolves.toBe(input);
-	await expect(format(input, { ...options, rangeStart: 12 })).resolves.toBe(
-		input
-	);
-});
-
-test('formats without a pragma when `requirePragma` is enabled', async () => {
-	const options = {
-		parser: 'fish' as const,
-		plugins: [pluginFish],
-		requirePragma: true,
-	};
-
-	const output = await format('echo    foo\n', options);
-
-	expect(output).toBe('echo foo\n');
-	await expect(format(output, options)).resolves.toBe(output);
-});
-
 test.each(['@noformat', '@noprettier'])(
 	'formats despite `%s` when `checkIgnorePragma` is enabled',
 	async (pragma) => {
@@ -197,19 +150,6 @@ test.each(['@noformat', '@noprettier'])(
 		await expect(format(output, options)).resolves.toBe(output);
 	}
 );
-
-test('formats without adding a pragma when `insertPragma` is enabled', async () => {
-	const options = {
-		insertPragma: true,
-		parser: 'fish' as const,
-		plugins: [pluginFish],
-	};
-
-	const output = await format('echo    foo\n', options);
-
-	expect(output).toBe('echo foo\n');
-	await expect(format(output, options)).resolves.toBe(output);
-});
 
 test('respects `cursorOffset` at the end of the input', async () => {
 	const input = 'echo    foo\n';
@@ -277,6 +217,19 @@ test('respects `filepath`', async () => {
 	await expect(format(output, options)).resolves.toBe(output);
 });
 
+test('formats without adding a pragma when `insertPragma` is enabled', async () => {
+	const options = {
+		insertPragma: true,
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+	};
+
+	const output = await format('echo    foo\n', options);
+
+	expect(output).toBe('echo foo\n');
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
 test('respects `printWidth`', async () => {
 	const options = {
 		parser: 'fish' as const,
@@ -287,6 +240,55 @@ test('respects `printWidth`', async () => {
 	const output = await format('# foo bar baz qux\n', options);
 
 	expect(output).toBe('# foo bar\n# baz qux\n');
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
+test('leaves input unchanged for partial ranges', async () => {
+	const input = 'echo    foo\necho    bar\necho    baz\n';
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+	};
+
+	await expect(format(input, { ...options, rangeEnd: 12 })).resolves.toBe(
+		input
+	);
+	await expect(
+		format(input, { ...options, rangeEnd: 24, rangeStart: 12 })
+	).resolves.toBe(input);
+	await expect(format(input, { ...options, rangeStart: 12 })).resolves.toBe(
+		input
+	);
+});
+
+test('formats without a pragma when `requirePragma` is enabled', async () => {
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+		requirePragma: true,
+	};
+
+	const output = await format('echo    foo\n', options);
+
+	expect(output).toBe('echo foo\n');
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
+test('keeps native indentation regardless of `tabWidth` and `useTabs`', async () => {
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+		tabWidth: 8,
+		useTabs: true,
+	};
+
+	const expectedOutput = await format(TEST_FISH, {
+		parser: 'fish',
+		plugins: [pluginFish],
+	});
+	const output = await format(TEST_FISH, options);
+
+	expect(output).toBe(expectedOutput);
 	await expect(format(output, options)).resolves.toBe(output);
 });
 

@@ -3,7 +3,6 @@ import {
 	appendFile,
 	lstat,
 	mkdir,
-	mkdtempDisposable,
 	readdir,
 	readFile,
 	readlink,
@@ -11,12 +10,12 @@ import {
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
 	createArgumentFailureStub,
 	createRecoveryFixture,
+	createTestDirectory,
 	GIT_ENV,
 	injectFailure,
 	interruptSync,
@@ -42,9 +41,7 @@ const CASE_RENAMES = [
 // Check the fixture filesystem directly to see whether names that differ only
 // in case refer to the same file.
 const FOLDS_CASE = await (async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 
 	await writeFile(join(directory.path, 'foo'), '');
 
@@ -139,9 +136,7 @@ async function skipsSwitchWithoutCheckoutChange({
 	local,
 	modes,
 }: FailureCase) {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	const checkout = await createRecoveryFixture(directory.path);
 
 	if (change) {
@@ -229,9 +224,7 @@ test.each([
 	'preserves local changes when the update $label',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ change, local, path }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const stashes = runGit(checkout, ['stash', 'list', '--format=%H']);
 
@@ -406,9 +399,7 @@ test.each([
 	'reports $label and skips the switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ change, entry, local, message }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const outside = join(directory.path, 'outside');
 
@@ -467,9 +458,7 @@ test.runIf(FOLDS_CASE).each(CASE_RENAMES)(
 	'refuses to rename `$from` to `$to` on a case-insensitive filesystem',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ added, from, to }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await pushUpstreamChange(directory.path, async (update) => {
@@ -520,9 +509,7 @@ test.skipIf(FOLDS_CASE).each(CASE_RENAMES)(
 	'renames `$from` to `$to` on a case-sensitive filesystem',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ added, from, to }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await pushUpstreamChange(directory.path, async (update) => {
@@ -588,9 +575,7 @@ test(
 	'keeps the completed update if `SIGKILL` interrupts the write to `ORIG_HEAD`',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		runGit(checkout, ['update-ref', 'ORIG_HEAD', 'HEAD^']);
@@ -646,9 +631,7 @@ test.runIf(FOLDS_CASE)(
 	'keeps the parent directory’s spelling on disk when adding a file',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRespelledFixture(directory.path);
 		const stashes = runGit(checkout, ['stash', 'list', '--format=%H']);
 
@@ -723,9 +706,7 @@ test.runIf(FOLDS_CASE)(
 	'keeps the parent directory’s spelling on disk when rolling back an added file',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRespelledFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -825,9 +806,7 @@ test.runIf(FOLDS_CASE).each([
 	'reports a possible spelling difference for a tracked file $label',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ added, prepare, tracked }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await prepare(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -873,9 +852,7 @@ test(
 	'omits the cause when Git cannot list untracked paths',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await writeFile(join(checkout, 'qux'), 'plugh\n');
@@ -940,9 +917,7 @@ test.runIf(FOLDS_CASE)(
 	'omits the cause when a line of an untracked filename matches a tracked path',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await pushUpstreamChange(directory.path, async (update) => {
@@ -999,9 +974,7 @@ test(
 	'omits the cause when Git lists an untracked filename containing a newline',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 
 		await writeFile(join(checkout, 'qux'), 'plugh\n');
@@ -1050,9 +1023,7 @@ test(
 	'omits the cause when a nested repository contains a filename with a newline',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const nested = join(checkout, 'garply/plugh');
 

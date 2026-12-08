@@ -1,9 +1,9 @@
-import { lstat, mkdir, mkdtempDisposable, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vite-plus/test';
 import {
 	createRecoveryFixture,
+	createTestDirectory,
 	GIT_ENV,
 	injectFailure,
 	interruptSync,
@@ -45,9 +45,7 @@ test(
 	'restores the checkout when `SIGKILL` leaves a temporary index locked',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const log = join(directory.path, 'smudge.log');
 		const smudge = join(directory.path, 'smudge');
@@ -122,9 +120,7 @@ test.each(['index.check', 'index.w0', 'index.w1'])(
 	'restores the checkout past a stale `%s.lock` left by an interrupted switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (index) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -177,9 +173,7 @@ test.each(['original', 'saved', 'updated'])(
 	'updates the repository past a stale lock of the private `%s` ref',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (name) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const refs = join(
 			checkout,
@@ -250,9 +244,7 @@ test.each(['original', 'saved', 'updated'])(
 	'removes the private `%s` ref past a stale lock while recovery cleans up',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async (name) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -312,9 +304,7 @@ test.each([
 	'restores the checkout after `$signal` to the sync group during the switch',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ signal, status }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const before = readCheckoutState(checkout);
 
@@ -373,9 +363,7 @@ test.each([
 	'keeps $label that moves `master` while the switch writes the index',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ readTree, status }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const tree = readTree(checkout).trim();
 		const stashes = runGit(checkout, ['stash', 'list', '--format=%H']);
@@ -479,9 +467,7 @@ test(
 	'stops recovery when it cannot read the tree of a moved `master`',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const injected = await injectFailure(directory.path, {
 			git: ['rev-parse --quiet --verify refs/heads/master^{tree}'],
@@ -580,9 +566,7 @@ test.each([
 	'stops recovery when `master` moves to $label while the switch writes the index',
 	{ timeout: RECOVERY_TEST_TIMEOUT },
 	async ({ listTree }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const checkout = await createRecoveryFixture(directory.path);
 		const id = await readUpdateId(checkout);
 		const tree = runGit(checkout, ['mktree'], listTree(checkout)).trim();

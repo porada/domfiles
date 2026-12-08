@@ -3,18 +3,17 @@ import {
 	copyFile,
 	lstat,
 	mkdir,
-	mkdtempDisposable,
 	readlink,
 	realpath,
 	rm,
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
 	createFixture,
+	createTestDirectory,
 	GIT_ENV,
 	REPOSITORY,
 	runCommand,
@@ -198,9 +197,7 @@ test(
 	'refreshes links without `brew update` in a core sync with no missing packages',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { checkout, env } = await createPackageFixture(directory.path);
 		const skills = join(directory.path, 'home/.agents/skills');
 
@@ -279,9 +276,7 @@ test(
 	'keeps links that already point at their source and replaces other links',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { checkout, env } = await createPackageFixture(directory.path);
 		const current = join(directory.path, 'home/.config');
 		const newline = join(directory.path, 'home/.curlrc');
@@ -322,9 +317,7 @@ test(
 	'installs missing packages and runs only their core hooks',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env } = await createPackageFixture(directory.path);
 		const missing = new Set([
 			'fd',
@@ -459,9 +452,7 @@ test(
 	'runs hooks for installed packages before system setup in the install stage',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env } = await createPackageFixture(directory.path);
 
 		const result = await runCommand(
@@ -590,9 +581,7 @@ test(
 	'skips the frozen `pnpm` install for a dirty checkout during a core sync',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { checkout, env } = await createPackageFixture(directory.path);
 
 		await appendFile(
@@ -664,9 +653,7 @@ test(
 	'stops a core sync before hooks when a package fails to install',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async () => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env } = await createPackageFixture(directory.path);
 
 		const result = await runCommand(
@@ -753,9 +740,7 @@ test.each([
 	'skips Tailscale setup over SSH %s',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async (_, connection) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env } = await createPackageFixture(directory.path);
 
 		await createTailscaleKeg(directory.path);
@@ -890,9 +875,7 @@ test.each([
 	'continues Tailscale setup over SSH %s',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
 	async (_, connection) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		const { env } = await createPackageFixture(directory.path);
 
 		await createTailscaleKeg(directory.path);

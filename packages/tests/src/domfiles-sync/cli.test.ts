@@ -1,10 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdtempDisposable } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
 	createFixture,
+	createTestDirectory,
 	REPOSITORY,
 	runCommand,
 	STAGES,
@@ -32,9 +32,7 @@ test('defines a function for every accepted stage', () => {
 });
 
 test('rejects a command that fails to launch', async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 	await writeExecutable(
 		join(directory.path, 'domfiles/home/.local/bin/foo'),
@@ -60,9 +58,7 @@ test.each([
 	['domfiles', ['sync']],
 	['domfiles-sync', []],
 ])('runs every stage in order through `%s`', async (command, params) => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 
 	const result = await runCommand(directory.path, command, params);
@@ -95,9 +91,7 @@ test.each([
 });
 
 test('runs only core setup through `domfiles sync --core`', async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 
 	const result = await runCommand(directory.path, 'domfiles', [
@@ -126,9 +120,7 @@ test('runs only core setup through `domfiles sync --core`', async () => {
 test.each(STAGES)(
 	'runs only the `%s` stage without checking for repository updates',
 	async (stage) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const result = await runCommand(directory.path, 'domfiles', [
@@ -151,9 +143,7 @@ test.each(STAGES)(
 );
 
 test('runs only the `setup` stage through `domfiles-sync`', async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 
 	const result = await runCommand(directory.path, 'domfiles-sync', ['setup']);
@@ -180,9 +170,7 @@ test.each([
 ])(
 	'prints help through `%s` without running any command',
 	async (command, params) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const result = await runCommand(directory.path, command, params);
@@ -218,9 +206,7 @@ test.each([
 	{ label: '`--core` after a stage', params: ['install', '--core'] },
 	{ label: '`--help` after `--core`', params: ['--core', '--help'] },
 ])('rejects $label before running any command', async ({ params }) => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 
 	const result = await runCommand(directory.path, 'domfiles', [
@@ -238,9 +224,7 @@ test.each([
 });
 
 test('skips the `macos` stage outside macOS', async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 	await copyFile(
 		join(REPOSITORY, 'home/.local/share/domfiles/sync/macos'),
@@ -288,9 +272,7 @@ test.each([
 ])(
 	'stops `domfiles sync $param` at its first failing command',
 	async ({ param, stage }) => {
-		await using directory = await mkdtempDisposable(
-			join(tmpdir(), 'domfiles-sync-')
-		);
+		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
 
 		const result = await runCommand(
@@ -308,9 +290,7 @@ test.each([
 );
 
 test('stops a full sync at its first failing stage', async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'domfiles-sync-')
-	);
+	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 
 	const result = await runCommand(directory.path, 'domfiles', ['sync'], {
