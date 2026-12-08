@@ -16,7 +16,7 @@
 	"dependencies": {
 		"doclint": "workspace:*",
 		"skills": "^1.10.0",
-		"vercel": "^65.17.0"
+		"vercel": "^68.6.0"
 	},
 	"devDependencies": {
 		"@standard-config/oxlint": "^2.14.0",
