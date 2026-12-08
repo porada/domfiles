@@ -22,7 +22,7 @@ Don’t list speculative causes, repeat the headline, or invent an explanation f
 
 ## Actionable Detail
 
-Include the consumer-facing source file path when it identifies the failing input, especially in multi-file operations. Keep the path in the headline, preserve it exactly, and do not substitute a synthetic internal path.
+When a source path identifies the failing input, use the exact consumer-facing path in the headline, especially in multi-file operations. Omit it when the host already displays that path alongside the message.
 
 Include the exact case, expected or received values, or a reason only when the detail helps the intended reader act and is appropriate to expose on that surface. When the audience or exposure boundary is unclear, omit exact values rather than assuming they are safe to reveal.
 

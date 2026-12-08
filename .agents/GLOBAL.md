@@ -183,7 +183,7 @@ An **effect** is an action’s consequence, such as editing files, creating a co
 
 ### Documentation
 
-- **Artifact prose:** Apply `human-facing-writing` and its editorial conventions to prose in artifacts, whether written to a file or delivered in a response. Ordinary agent communication is exempt.
+- **Artifact prose:** Apply `human-facing-writing` and its editorial conventions to prose in artifacts, whether written to a file or delivered in a response. Ordinary agent communication is exempt. Before handing off a code change, review every comment, docstring, test title, and runtime message it adds or edits. Run any applicable formatter before this pass.
 - **Consumer documentation:** Document the project’s supported workflow without imposing agent execution or repository maintenance conventions on its readers. Apply a convention to commands, presentation, structure, or terminology only when it explicitly governs consumer documentation.
 - **Skill maintenance:** After using a skill, suggest a concrete edit only when execution reveals missing guidance, ambiguity, an outdated assumption, or avoidable friction. Use `references/maintained-skills.md` in the installed `skill-development` directory to identify domfiles-maintained skills.
 - **Markdown integrity:** For audits, changes, and reviews of mutable project-authored Markdown, follow `agent-documentation`’s Check Markdown guidance.

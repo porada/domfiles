@@ -38,7 +38,7 @@ When behavior changes, revise the complete affected passage or workflow into a c
 
 ### Validation
 
-Validate the final copy against the evidence, nearby family, complete rendered output, and project formatting constraints. Search the authorized writing unit for stale wording variants, and review every project-authored human-facing string in that unit, including failure-only test diagnostics.
+After any applicable formatting, validate the final copy against the evidence, related wording, complete rendered output, and project formatting constraints. Search the authorized writing unit for stale variants and review every project-authored human-facing string in scope, including failure-only test diagnostics. For a code change, include every comment, docstring, test title, and runtime message it adds or edits.
 
 Apply the [editorial conventions](../SKILL.md#editorial-conventions). Distinguish prose from machine syntax, fixture payloads, and preserved upstream text so exact data remains unchanged.
 

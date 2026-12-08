@@ -16,7 +16,7 @@ Use these defaults only when no project, language, or established local conventi
 
 Use terminal punctuation in documentation comments and docstrings, including tag descriptions. End a declaration summary with a period, even when it consists of a noun phrase.
 
-When a comment explains a step or decision in the surrounding code, state a fact or give an instruction in a complete sentence. A setup comment can describe the behavior a test needs from a stub, even directly above the stub’s declaration, as in “Pause the first fetch until the test releases it.” End each statement or instruction with a period, including an instruction that opens a section. A local exception for explanatory comments requires an explicit style decision or a tool rule. A short section label that simply names a topic may remain a phrase without a period. Preserve the syntax of tool directives.
+When a comment explains a step or decision in the surrounding code, state a fact or give an instruction in a complete sentence. A setup comment can describe the behavior a test needs from a stub, even directly above the stub’s declaration, as in “Pause the first fetch until the test releases it.” End each statement or instruction with a period, including an instruction that opens a section. A local exception for explanatory comments requires an explicit style decision or a tool rule. A short section label that simply names a topic may remain a phrase without a period. Preserve the syntax of tool directives and the exact text a lint rule matches, including its punctuation.
 
 Omit the final period in runtime descriptions such as Fish `--description` text and completion labels. Keep periods between sentences, even when a line break separates them.
 
@@ -104,5 +104,7 @@ After formatting, read each new or revised comment on its own. For a new comment
 ```
 
 Shortening this to “Creates missing directories with standard permissions” would imply that the permission change also applies to the parents.
+
+Restore a lost condition where the reader needs it. Keep a caller-visible qualification in the declaration summary when omitting it would make the summary misleading. Put a condition that governs an implementation step beside that step. Revise again if a longer comment adds no clarity or necessary information.
 
 After propagating wording, check the [line breaks](#line-breaks) at each destination. Where a local wording change is needed, make the smallest edit that reads naturally and preserves the shared meaning and terminology. Review the complete family together after formatting.
