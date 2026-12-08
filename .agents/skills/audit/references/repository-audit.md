@@ -22,7 +22,7 @@ For every path in the reportable scope:
 - Ensure there is no dead or unused code.
 - Report code that reimplements behavior already available in the language, standard library, or existing shared utilities in this repository. When the audit has a comparison baseline, apply this check specifically to new code.
 - Include comments and documentation in the analysis. Report factual claims in comments or documentation that no longer match current repository behavior, the supported environment, or applicable project rationale, or that no longer make sense in their current context.
-- Report documentation that duplicates durable details or violates the [documented authority and ownership boundaries](../../../../AGENTS.md#agent-documentation).
+- Report documentation that duplicates durable details or violates the [documented authority and ownership boundaries](../../../../AGENTS.md).
 - Apply every relevant repository instruction and loaded domain skill policy. Use domain skills to supplement the audit with domain-specific checks and verification, rather than as separate audit workflows.
 
 ## Keep Audits Read-Only

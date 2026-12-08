@@ -1,8 +1,30 @@
 # Agent Instructions
 
-## Overview
+| Source | Authority and Ownership |
+| --- | --- |
+| [`.agents/GLOBAL.md`](.agents/GLOBAL.md) | Defines global user defaults. Follow [Maintain Global Instructions](skills/.domfiles-agent-documentation/references/maintain-global-instructions.md) when editing, reviewing, or auditing this file and before publishing a change to it. |
+| [`.agents/ANTIGRAVITY.md`](.agents/ANTIGRAVITY.md) | Directs Antigravity to load `.agents/GLOBAL.md` as user instructions. |
+| `AGENTS.md` | Defines project instructions, scope, and documentation authority. Applicable project instructions override global defaults. |
+| Project-authored skill directories under [`.agents/skills/`](.agents/skills/) and [`skills/`](skills/) | Own delegated domain policy, workflows, validation, and reporting exceptions without contradicting applicable `AGENTS.md` instructions. |
+| [`.agents/PROJECT.md`](.agents/PROJECT.md) | Consult the relevant sections for project constraints, durable facts, maintenance decisions, and rationale. Follow the links to `.agents/project/` when a topic has its own reference document. This file doesn’t override agent instructions. |
+| [`.agents/project/`](.agents/project/) | Each reference document has the authority of the section it replaces in `.agents/PROJECT.md`. The [composition rules](skills/.domfiles-agent-documentation/references/compose-documentation.md) apply as if its contents still appeared under the original heading. |
 
-- **Repository:** Contains all actively used dotfiles and is also called domfiles.
+Unqualified phrases such as “global agent instructions,” “global `AGENTS.md`,” and “global `AGENTS` document,” along with equivalent wording, refer to `.agents/GLOBAL.md`.
+
+## General
+
+- **Disclosure:** The repository is public and open source.
+- **Accepted limitations:** When the project chooses to leave a known shortfall in observable behavior, record it as an [accepted limitation](.agents/PROJECT.md#accepted-limitations). Name the affected inputs or conditions and link to any details documented elsewhere.
+- **User direction:** The global **Explicit user direction** policy applies to this repository’s workflow requirements, conventions, and non-secret content exclusions, including those in project-authored skills. The [public repository boundary](#public-repository-boundary) remains applicable.
+- **Environment:** Follow the [supported environment](.agents/PROJECT.md#supported-environment), including its default-shell requirement.
+- **Worktree for agent instructions and skills:** In T3 Code, a task starting in the project root that will edit `.agents/GLOBAL.md` or anything under `skills/` is authorized to [move its thread into a new worktree](skills/.domfiles-skill-development/references/domfiles-skill-policy.md#enter-a-task-worktree) before its first edit. Make that move unless the task reviews, commits, or continues changes already pending in the root checkout.
+- **Command entrypoints:** Use the entrypoint documented for each task, including validation, rather than another route to the same implementation. Invoke [repository-scoped commands](.agents/PROJECT.md#repository-scoped-commands) through `PATH`, overriding global **Direct invocation** for `skills` and `vercel` in this repository. For domfiles source validation, follow [Checkout Command Selection](#checkout-command-selection) so the command exercises the task checkout.
+- **Sync recovery:** Consult [Interrupted Sync Recovery](.agents/project/interrupted-sync-recovery.md) when restoring a checkout after an interrupted repository update or changing the marker or private refs used for that restore.
+- **Separate reference documents:** Keep project knowledge in `.agents/PROJECT.md` by default. Record knowledge within a moved section’s scope in its reference document. When a section moves, keep its original heading with a link that says what the document holds, which tasks need it, and why it is separate. Point references in instructions and skills directly to the document. Move a whole section to `.agents/project/` only when all three conditions hold.
+    - The section serves one identifiable kind of task.
+    - An instruction in `AGENTS.md` or a project skill tells readers when to consult it.
+    - Given the section’s length and how often tasks would use it or skip it, the context saved on unrelated tasks outweighs the extra lookup for its readers.
+- **Zed settings:** Keep `.zed/settings.json` and `home/.config/zed/settings.json` free of redundant entries. An entry is redundant only when omitting it preserves the supported workflow, including tool-managed state and later invocations. Matching a default or inherited value alone doesn’t make an entry redundant. See the [CLI persistence rationale](.agents/PROJECT.md#zed-cli-open-behavior).
 
 ## Public Repository Boundary
 
@@ -16,33 +38,11 @@
     - **Ignored-file boundary:** A Git-ignored file qualifies as an established machine-local source only when public repository provisioning creates or adopts it without embedding secret values, restricts it to user-only access, and tracked configuration refers only to its path. Ignore status alone isn’t enough.
 - **No safe route:** If no established public-safe route exists, report the tool as infeasible or ask the user to choose a secret storage boundary.
 
-## Agent Documentation
+## Review Fish Formatting Behavior
 
-| Source | Authority and Ownership |
-| --- | --- |
-| `.agents/GLOBAL.md` | Defines global user defaults. Follow [Maintain Global Instructions](skills/.domfiles-agent-documentation/references/maintain-global-instructions.md) when editing, reviewing, or auditing this file and before publishing a change to it. |
-| `.agents/ANTIGRAVITY.md` | Directs Antigravity to load `.agents/GLOBAL.md` as user instructions. |
-| `AGENTS.md` | Defines project instructions, scope, and documentation authority. Applicable project instructions override global defaults. |
-| Project-authored skill directories under `.agents/skills/` and `skills/` | Own delegated domain policy, workflows, validation, and reporting exceptions without contradicting applicable `AGENTS.md` instructions. |
-| `.agents/PROJECT.md` | Records constraints, durable facts, maintenance decisions, and rationale. It doesn’t override agent instructions. |
-| `.agents/project/` | Each reference document has the authority of the section it replaces in `.agents/PROJECT.md`. The [composition rules](skills/.domfiles-agent-documentation/references/compose-documentation.md) apply as if its contents still appeared under the original heading. |
-
-Unqualified phrases such as “global agent instructions,” “global `AGENTS.md`,” and “global `AGENTS` document,” along with equivalent wording, refer to `.agents/GLOBAL.md`.
-
-## General
-
-- **User direction:** The global **Explicit user direction** policy applies to this repository’s workflow requirements, conventions, and non-secret content exclusions, including those in project-authored skills. The [public repository boundary](#public-repository-boundary) remains applicable.
-- **Environment:** Follow the [supported environment](.agents/PROJECT.md#supported-environment), including its default-shell requirement.
-- **Worktree for agent instructions and skills:** In T3 Code, a task starting in the project root that will edit `.agents/GLOBAL.md` or anything under `skills/` is authorized to [move its thread into a new worktree](skills/.domfiles-skill-development/references/domfiles-skill-policy.md#enter-a-task-worktree) before its first edit. Make that move unless the task reviews, commits, or continues changes already pending in the root checkout.
-- **Command entrypoints:** Use the entrypoint documented for each task, including validation, rather than another route to the same implementation. Invoke [repository-scoped commands](.agents/PROJECT.md#repository-scoped-commands) through `PATH`, overriding global **Direct invocation** for `skills` and `vercel` in this repository. For domfiles source validation, follow [Checkout Command Selection](#checkout-command-selection) so the command exercises the task checkout.
-- **Navigation:** Consult the relevant sections of `.agents/PROJECT.md` and follow their links to reference documents in `.agents/project/` as needed.
-- **Sync recovery:** Consult [Interrupted Sync Recovery](.agents/project/interrupted-sync-recovery.md) when restoring a checkout after an interrupted repository update or changing the marker or private refs used for that restore.
-- **Durable knowledge:** Record project knowledge only when it meets the global **Durable knowledge** threshold. Don’t record optimization recaps, routine implementation details, or workflow summaries. Prefer updating existing material over adding another explanation. If the task doesn’t permit the edit, report deferred documentation work only if it meets that threshold.
-- **Separate reference documents:** Keep project knowledge in `.agents/PROJECT.md` by default. Record knowledge within a moved section’s scope in its reference document. When a section moves, keep its original heading with a link that says what the document holds, which tasks need it, and why it is separate. Point references in instructions and skills directly to the document. Move a whole section to `.agents/project/` only when all three conditions hold.
-    - The section serves one identifiable kind of task.
-    - An instruction in `AGENTS.md` or a project skill tells readers when to consult it.
-    - Given the section’s length and how often tasks would use it or skip it, the context saved on unrelated tasks outweighs the extra lookup for its readers.
-- **Zed settings:** Keep `.zed/settings.json` and `home/.config/zed/settings.json` free of redundant entries. An entry is redundant only when omitting it preserves the supported workflow, including tool-managed state and later invocations. Matching a default or inherited value alone doesn’t make an entry redundant. See the [CLI persistence rationale](.agents/PROJECT.md#zed-cli-open-behavior).
+- **Contract:** Use the [Fish Prettier plugin’s documented behavior](.agents/PROJECT.md#fish-prettier-plugin) to distinguish native formatting from changes the wrapper owns.
+- **Defects:** Report a defect when the wrapper breaks the contract, changes the meaning of a Fish program, fails on supported input that `fish_indent` formats, or produces different whole-file output on a second pass with the same options. Apply the [accepted limitations](.agents/PROJECT.md#accepted-limitations) to each case.
+- **Evidence:** Give the input and options, the `fish_indent` output or diagnostic, and the result with Prettier’s `fish` parser. If another plugin participates, repeat with only the Fish plugin enabled. For instability, show both plugin passes with identical settings and check whether `fish_indent` makes the same change to the affected text on its second pass.
 
 ## Validation
 

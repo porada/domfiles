@@ -1,6 +1,18 @@
 # Project Documentation
 
-This document records constraints, durable facts, maintenance decisions, and rationale that are not obvious from source and configuration. `AGENTS.md` remains authoritative for agent instructions.
+See [`AGENTS.md`](../AGENTS.md) for project instructions.
+
+## Accepted Limitations
+
+- [Development lint wrappers](project/shell-integration.md#development-lint-wrapper-architecture) skip paths that Git quotes during default discovery.
+- [`domfiles-format`](project/shell-integration.md#domfiles-format-command) writes files individually and does not support paths containing control characters.
+- [Fish `clone`](project/shell-integration.md#fish-clone-argument-contract) takes a repository and an optional destination directory. It infers the destination only for common repository paths and URLs.
+- The [Fish hostname helper](project/shell-integration.md#cross-shell-helper-differences) can show the previous hostname after a rename until a new shell session starts.
+- The [Fish `ls` alias](project/shell-integration.md#fish-ls-alias) bypasses the colors and file-type indicators supplied by Fish’s built-in function.
+- The [Fish Prettier plugin](#fish-prettier-plugin) has limits for partial ranges, interior cursor positions, pragmas, indentation options, and standalone use.
+- [`git l`](project/shell-integration.md#git-log-search-coloring) cannot match text across color boundaries.
+- [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
+- [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
 
 ## Compatibility
 
