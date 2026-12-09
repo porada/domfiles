@@ -10,7 +10,7 @@
 		"doclint": "./src/doclint.ts"
 	},
 	"dependencies": {
-		"@eslint/markdown": "^8.0.3",
+		"@eslint/markdown": "^9.0.0",
 		"eslint": "^10.16.0",
 		"eslint-plugin-markdown-links": "^0.11.0",
 		"eslint-plugin-markdown-preferences": "^0.44.0"
