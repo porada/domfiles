@@ -60,7 +60,7 @@ The independent first assessment helps reveal context the repository may need to
 
 Count distinct findings from the cycle’s initial response that are validated as requiring a change. Exclude duplicates, rejected claims, and optional opportunities. A finding still counts after its correction.
 
-When that count is more than three, finish resolving the current cycle before starting another cold review cycle with a fresh reviewer. Increment the cycle number and apply the same initial-response rule to the new cycle. Record when the required repeat has started so later continuation does not schedule it twice.
+When that count is at least five, finish resolving the current cycle before starting another cold review cycle with a fresh reviewer. Increment the cycle number and apply the same initial-response rule to the new cycle. Record when the required repeat has started so later continuation does not schedule it twice.
 
 Findings first raised during follow-ups do not affect this count.
 
