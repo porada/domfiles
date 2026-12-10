@@ -53,7 +53,7 @@ case "$*" in
 esac
 `;
 
-const CASKS = ['claude-code@latest', 'codex', 'google-chrome', 'zed'];
+const CASKS = ['claude-code@latest', 'codex', 'google-chrome', 'vercel', 'zed'];
 
 const FORMULAS = [
 	'actionlint',
@@ -528,6 +528,7 @@ test(
 			brew list --formula --versions tailscale
 			brew info tailscale --json=v2
 			brew --cellar tailscale
+			brew list --cask --versions vercel
 			brew list --cask --versions zed
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix
@@ -820,6 +821,7 @@ test.each([
 			brew info tailscale --json=v2
 			brew --cellar tailscale
 			brew --prefix tailscale
+			brew list --cask --versions vercel
 			brew list --cask --versions zed
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix
@@ -955,6 +957,7 @@ test.each([
 			brew info tailscale --json=v2
 			brew --cellar tailscale
 			brew --prefix tailscale
+			brew list --cask --versions vercel
 			brew list --cask --versions zed
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix

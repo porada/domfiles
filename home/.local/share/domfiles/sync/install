@@ -127,6 +127,7 @@ install_packages() (
       install mole
       install rust
       install tailscale
+      install vercel --cask
       install zed --adopt --cask
     fi
   fi

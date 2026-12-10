@@ -15,8 +15,7 @@
 	"packageManager": "pnpm@12.28.0",
 	"dependencies": {
 		"doclint": "workspace:*",
-		"skills": "^1.10.1",
-		"vercel": "^68.9.0"
+		"skills": "^1.10.1"
 	},
 	"devDependencies": {
 		"@standard-config/oxlint": "^2.16.0",

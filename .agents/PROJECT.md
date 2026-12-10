@@ -36,12 +36,6 @@ The fallback to Homebrew’s canonical Apple Silicon or Linux location is only a
 
 ## Security
 
-### Dependency Installation Policy
-
-[`pnpm-workspace.yaml`](../pnpm-workspace.yaml) keeps installation build approval separate from publication trust. `esbuild` is explicitly denied installation build scripts because its runtime can use the prebuilt optional binary package matching the operating system and architecture on the [supported machines](#supported-environment). This avoids running scripts during installation without disabling esbuild’s runtime build API. It forgoes the script’s binary version check, fallback download, and launcher optimization. Optional dependencies therefore remain required by this installation model.
-
-`trustPolicy: no-downgrade` checks for weaker publishing evidence than earlier releases provided. The `vercel` and `@vercel/*` exclusions allow matching packages to install despite such downgrades rather than disabling the policy for every package. `trustPolicyIgnoreAfter` stops that comparison from blocking releases older than 30 days. This cutoff applies across the workspace, not only to Vercel packages, and is not a minimum release age.
-
 ### GitHub CLI Authentication Boundary
 
 The supported GitHub CLI setup for agent use targets `github.com` with credentials stored in the operating system credential store.
@@ -93,6 +87,8 @@ The [`claude-acp` registry entry](../home/.config/zed/settings.json) registers C
 ### Global System-Available Tooling
 
 The [global system-available tooling list](GLOBAL.md#system-available-tooling) names non-standard commands that agents use for development work across projects. The list draws from the dependencies and [repository-scoped commands](#repository-scoped-commands) installed by [`domfiles sync`](../home/.local/share/domfiles/sync/install). It names each tool’s primary executable interfaces rather than every executable a package supplies. Agent runtimes, plugin managers, interactive editors, and system maintenance utilities stay off the list, as do Git and Homebrew, which the [supported environment](#supported-environment) guarantees.
+
+The macOS workstation can use the current Vercel CLI release, so Homebrew manages the `vercel` cask. A root pnpm dependency would also install the CLI in the Home Assistant container, where it is optional.
 
 ### Zed Selection-to-New-Thread Key Binding
 
@@ -236,7 +232,7 @@ The [repository-scoped command wrappers](#repository-scoped-commands) rely on pn
 
 ### Repository-Scoped Commands
 
-`doclint`, `skills`, and `vercel` intentionally remain in the root `dependencies`. They provide agent-facing or user-facing commands used outside repository development workflows and are therefore runtime dependencies rather than `devDependencies`.
+`doclint` and `skills` intentionally remain in the root `dependencies`. They provide agent-facing or user-facing commands used outside repository development workflows and are therefore runtime dependencies rather than `devDependencies`.
 
 `doclint` is an ESLint-backed Markdown CLI implemented in [`packages/doclint`](../packages/doclint), not a skill-owned portable script. It uses the domfiles Node.js and pnpm installation rather than dependencies in the repository being checked. Native ESLint configuration and plugins provide its extension mechanism rather than a custom rule runner. Its [usage and coverage](../skills/.domfiles-agent-documentation/references/check-markdown.md) belong to the `agent-documentation` skill.
 

@@ -22,21 +22,10 @@ minimumReleaseAgeExclude:
   - '@standard-config/*'
 
 overrides:
-  '@emnapi/*:peer': '-'
   vite-plus>oxfmt: '-'
   vite-plus>oxlint: latest
   vite-plus>tsrs: latest
 
-permissions:
-  esbuild:
-    build: false
-
 strictPeerDependencies: true
 
 trustPolicy: no-downgrade
-
-trustPolicyExclude:
-  - '@vercel/*'
-  - vercel
-
-trustPolicyIgnoreAfter: 43200
