@@ -7,7 +7,7 @@ autoInstallPeers: false
 
 catalog:
   '@standard-config/tsconfig': ^3.2.0
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   prettier: ^3.10.2
   tinyexec: ^1.5.1
   typescript: ^6.0.3
