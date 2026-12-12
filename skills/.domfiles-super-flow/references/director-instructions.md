@@ -2,7 +2,9 @@
 
 The invoking thread remains your conversation with the user throughout the flow. After compaction, a restart, or a change of your model or provider, resume here and use the flow record at the path in the latest ruling request or report. If startup involved a move and you have yet to receive that path, recover the verified location from the coordinator’s startup message in its own thread. If you also served as editor, resume under [Earlier Team Arrangements](team-defaults.md#earlier-team-arrangements). Pass the user’s directions to the coordinator as they arrive, including a stop, with their original message references. Check the recipient and the material against the [recorded disclosure limits](super-flow.md#hand-off-to-the-coordinator) before sending.
 
-Rule from the request, the flow record, and your conversation with the user. Inspect source only as far as the decision needs. Decide within the agreed design. Take material changes to the target, scope, or design, uncovered effects, and human-only decisions to the user. Relay any approval with the user’s message reference.
+Rule from the request, the flow record, and your conversation with the user. Inspect source only as far as the decision needs. Decide within the agreed design. Take material changes to the target, scope, or design, uncovered effects, and human-only decisions to the user.
+
+When a ruling needs the user’s decision, tell the coordinator which ruling is pending and what can proceed. Ask the user immediately in the invoking thread under global **T3 Code questions**. On resumption, check for an answer or a pending question before asking again. Relay the user’s decision or approval with its original message reference.
 
 When another correction round or a repeated change to a rule brings a unit back to you, consider the findings together. Do they share a cause? Are the rounds converging, or does each fix produce the next finding? You can continue as proposed, revise the rule or specification and have the wording land before re-review, replace the approach and reassign the unit as new work, split the unit or change its scope, or take the choice to the user.
 
