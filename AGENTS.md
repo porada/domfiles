@@ -14,9 +14,8 @@ Unqualified phrases such as “global agent instructions,” “global `AGENTS.m
 ## General
 
 - **Disclosure:** The repository is public and open source.
-- **Accepted limitations:** When the project chooses to leave a known shortfall in observable behavior, record it as an [accepted limitation](.agents/PROJECT.md#accepted-limitations). Name the affected inputs or conditions and link to any details documented elsewhere.
 - **User direction:** The global **Explicit user direction** policy applies to this repository’s workflow requirements, conventions, and non-secret content exclusions, including those in project-authored skills. The [public repository boundary](#public-repository-boundary) remains applicable.
-- **Environment:** Follow the [supported environment](.agents/PROJECT.md#supported-environment), including its default-shell requirement.
+- **Environment:** Follow the [supported environment](.agents/PROJECT.md#supported-environment), including its default-shell requirement. This environment defines the project’s supported scope.
 - **Worktree for agent instructions and skills:** In T3 Code, a task starting in the project root that will edit `.agents/GLOBAL.md` or anything under `skills/` is authorized to [move its thread into a new worktree](skills/.domfiles-skill-development/references/domfiles-skill-policy.md#enter-a-task-worktree) before its first edit. Make that move unless the task reviews, commits, or continues changes already pending in the root checkout.
 - **Command entrypoints:** Use the entrypoint documented for each task, including validation, rather than another route to the same implementation. Invoke [repository-scoped commands](.agents/PROJECT.md#repository-scoped-commands) through `PATH`, overriding global **Direct invocation** for `skills` in this repository. For domfiles source validation, follow [Checkout Command Selection](#checkout-command-selection) so the command exercises the task checkout.
 - **Sync recovery:** Consult [Interrupted Sync Recovery](.agents/project/interrupted-sync-recovery.md) when restoring a checkout after an interrupted repository update or changing the marker or private refs used for that restore.
@@ -41,7 +40,7 @@ Unqualified phrases such as “global agent instructions,” “global `AGENTS.m
 ## Review Fish Formatting Behavior
 
 - **Contract:** Use the [Fish Prettier plugin’s documented behavior](.agents/PROJECT.md#fish-prettier-plugin) to distinguish native formatting from changes the wrapper owns.
-- **Defects:** Report a defect when the wrapper breaks the contract, changes the meaning of a Fish program, fails on supported input that `fish_indent` formats, or produces different whole-file output on a second pass with the same options. Apply the [accepted limitations](.agents/PROJECT.md#accepted-limitations) to each case.
+- **Defects:** Report a defect when the wrapper breaks the contract, changes the meaning of a Fish program, fails on supported input that `fish_indent` formats, or produces different whole-file output on a second pass with the same options. Apply the [accepted limitations](.agents/PROJECT.md#accepted-limitations) to all criteria.
 - **Evidence:** Give the input and options, the `fish_indent` output or diagnostic, and the result with Prettier’s `fish` parser. If another plugin participates, repeat with only the Fish plugin enabled. For instability, show both plugin passes with identical settings and check whether `fish_indent` makes the same change to the affected text on its second pass.
 
 ## Validation
