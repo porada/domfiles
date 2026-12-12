@@ -13,6 +13,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`git l`](project/shell-integration.md#git-log-search-coloring) cannot match text across color boundaries.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
+- A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-during-the-flow) can remain after a different workflow integrates the task branch.
 
 ## Compatibility
 
