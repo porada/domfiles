@@ -8,7 +8,7 @@ These stops preserve required evidence, safe execution, or completion conditions
 
 ### Audit Evidence
 
-The audit workflow’s [check eligibility rules](../skills/audit/references/repository-audit.md#choose-automated-checks) preserve the contents under review even when this limits validation. Optional checks can be omitted with a disclosed limitation. Required evidence can leave the affected conclusion pending, with a user decision needed only when additional authority or a material choice can resolve the gap.
+The audit workflow’s [check eligibility rules](../../skills/.domfiles-audit/references/repository-audit.md#choose-checks) preserve the contents under review even when this limits validation. Optional checks can be omitted with a disclosed limitation. Required evidence can leave the affected conclusion pending, with a user decision needed only when additional authority or a material choice can resolve the gap.
 
 ### Existing Work Preservation
 
@@ -51,6 +51,10 @@ The [public repository boundary](../../AGENTS.md#public-repository-boundary) mak
 ## User Checkpoints
 
 These stops preserve a user decision, authorization, or human-only action. An existing grant can satisfy an authorization checkpoint within its scope, while a required human action remains distinct from permission to proceed. The global [**Approval provenance** policy](../GLOBAL.md#authority) preserves the user as the source of approval even when a coordinator relays it to another agent.
+
+### Audit Scope
+
+The [audit scope checkpoint](../../skills/.domfiles-audit/references/repository-audit.md#ask-about-open-choices) keeps each run focused on one repository and the areas the user chooses. A path limits where to look but leaves the choice of areas open. A request that settles the scope, such as a dependency audit of one package, needs no further confirmation.
 
 ### Commit Offers
 

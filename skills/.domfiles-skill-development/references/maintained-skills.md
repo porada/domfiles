@@ -5,6 +5,7 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `agent-documentation`
 - `agent-task-directories`
 - `agent-task-relay`
+- `audit`: Audit a repository.
 - `cli-design`
 - `cold-review`: Review committed changes with a fresh reviewer and resolve validated findings.
 - `dom-refine-agent-workflow`: Recommend improvements to agent instructions and workflows.

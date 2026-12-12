@@ -67,6 +67,10 @@ If a check cannot run within the task’s authority, report the validation limit
 - **Symlink:** Exclude the contents of `home/.local/bin/git-diff-highlight` by default because its target is outside the repository. Include its target only when the user explicitly requests that analysis and access boundaries permit it.
 - **Secret-bearing local files:** Don’t read, analyze, echo, or stage Git-ignored files that public provisioning and tracked configuration designate for machine-local secret material. Path-level metadata and public provisioning code remain in scope.
 
+## Audits
+
+- **Automated checks:** Account for [pnpm’s effects on dependencies and the lockfile](.agents/PROJECT.md#pnpm-execution-and-lockfile-behavior) when assessing commands that invoke pnpm directly or through a repository launcher.
+
 ## Reporting
 
 - **Empty configuration:** Don’t report empty configuration files.

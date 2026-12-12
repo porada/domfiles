@@ -1,0 +1,78 @@
+# Repository Audit
+
+An audit ends with a report. Findings alone never authorize repairs. If the user also requests changes, use the applicable change workflow and treat the audit as its evidence gathering phase.
+
+## Resolve Scope
+
+Audit one repository per run. Use the current repository unless the user names another. If the request spans several repositories, ask which one to audit.
+
+Honor the user’s constraints and exclusions before proposing any choices. Inspect only the instructions and inventory needed to offer meaningful choices. Leave builds, installations, and substantive checks until the scope is settled.
+
+1. Default to the current contents of Git-tracked regular files. For an audit of what a commit would disclose publicly, follow [Publication Audits](publication-audits.md) before inventorying paths. Publication selects the target independently of the audit areas.
+2. Apply the project’s scope and reporting rules, including any **Audits** section in applicable `AGENTS.md` files. Resolve explicit paths and categories through [Audit Path Selection](audit-path-selection.md). Apply project rules that depend on the resulting scope, such as exemptions inherited through workspace consumers.
+3. Identify which [audit areas](#audit-areas) apply within the selected paths. Use evidence from the target, such as its languages, manifests, tests, and documented interfaces. For requested output that hasn’t been built yet, use the build contract and confirm the inventory after building.
+
+Omit inapplicable areas, such as Types where there’s no type system to assess. An unavailable tool can limit verification without making an area inapplicable. If an explicit selection appears inapplicable or leaves an empty scope, explain why and resolve the discrepancy without broadening the request.
+
+### Ask About Open Choices
+
+When choices remain open, show the repository, target, path scope, and material exclusions. Offer a numbered list of applicable areas with a short description of what each adds. Keep the numbers below stable across replies. Let the user narrow the paths or select a commit for a publication audit.
+
+Accept names, numbers, ranges, combinations, and exclusions. A range such as `1–4` or `1-4` selects all applicable areas from 1 through 4. “All” means every applicable area within the agreed boundaries. Ask only for undecided choices and start once they’re settled, without a second confirmation.
+
+- `/audit` asks the user to select areas for the current repository.
+- `/audit packages/parser` limits the proposal to that directory. “All except 6” then selects every applicable area there except Tests.
+- `/audit dependencies` starts only the dependency audit when the target is otherwise clear.
+
+If the user changes a constraint, update the affected choices. Don’t silently add areas or paths that became eligible after selection.
+
+## Audit Areas
+
+Use the following numbers as selection identifiers. Each area stands alone. Apply the project’s rules and relevant domain skills to the selected work without starting their other workflows. For example, a dependency audit uses the project’s guarantees to judge a dependency finding without starting a general search for broken guarantees.
+
+| # | Area | What to Check |
+| --- | --- | --- |
+| 1 | Guarantees | Exercise documented behavior within supported environments. Probe boundaries, exceptions, and accepted limitations. Check whether the project defines its coverage precisely enough to classify concrete cases. |
+| 2 | Project rules | Check conformance with applicable instructions, conventions, and architectural constraints. Revisit in-scope exemptions whose documented rationale no longer holds. Review agent instructions and skills for authority, ownership, routing, discovery, supported installations, and workflow consistency. Use `agent-documentation` for both and `skill-development` for skills. |
+| 3 | Documentation | Check comments, examples, and documentation against the implementation, supported environment, and current rationale. Look for typos, contradictions, duplicated durable details, and misplaced guidance. Report every incorrect claim. Apply **Marketing omissions** when judging what a curated README leaves out. |
+| 4 | Code quality | Look for dead or unused code and assets, redundancy, inconsistencies, typos, and structural issues. Identify reimplementations of language, standard library, or existing shared functionality. With a comparison baseline, apply the reimplementation check to new code. |
+| 5 | Dependencies | Check declarations against actual usage, ownership, and distribution. Account for runtime and type imports, peers, tests, builds, scripts, configuration, bundled code, and workspace consumers. Identify missing, redundant, unused, or misplaced dependencies. |
+| 6 | Tests | Compare coverage with supported behavior, including failure paths. Check what assertions establish, reliability, isolation, and unnecessary complexity. |
+| 7 | Types | Check type precision, inference, consistency, duplication of semantic contracts, unused exports, and public compatibility. Trace shared types through their consumers and run applicable type checks. |
+
+For projects using JavaScript, TypeScript, Knip, or pnpm catalogs, apply the relevant checks in [JavaScript and TypeScript Audits](javascript-and-typescript-audits.md) within the selected areas.
+
+## Inspect Selected Areas
+
+Cover every selected area across its entire reportable scope. Divide large inventories into complete, non-overlapping passes and continue without pausing between them. Track what remains unexamined. Combine results across passes and areas.
+
+Use the global **Project criteria** policy. Where the project doesn’t define what establishes its guarantees, use the README and documented public interface. Respect a project’s specific defect criteria and evidence requirements.
+
+Inspect material outside the reportable scope only as needed to support an in-scope conclusion. Keep excluded consumers in the analysis when their usage matters. Filter findings by the selected paths and areas, even when a tool examines more. Supporting evidence never makes its source reportable. Preserve read restrictions throughout.
+
+### Choose Checks
+
+Use relevant project checks, including tests and linter or formatter check modes. Establish the effective inputs, configuration, and effects of the whole invocation, including launchers, startup files, plugins, hooks, lifecycle steps, and indirect reads. A check mode flag alone doesn’t establish that a command preserves the target.
+
+Keep tracked artifacts unchanged in the audited and shared tool checkouts, including manifests, lockfiles, snapshots, configuration, and tracked generated files. Preserve existing work and the inputs under review. Do not apply fixes or format source.
+
+- Install or reconcile prescribed dependencies when needed under **Prescribed acquisition**. Run required builds, including builds that produce a distribution for inspection. If the user selected an existing artifact, preserve and inspect that artifact.
+- Allow necessary disposable generated output and tool-managed caches. Ignored status alone doesn’t establish permission to overwrite a path. Use `agent-task-directories` for agent-managed scratch data.
+- Omit optional checks whose effects or target fidelity can’t be established. Continue independent inspection and report material gaps. Use **Execution checkpoints** when a decision or additional authority is necessary for requested evidence. Don’t bypass required entrypoints or build new isolation infrastructure solely to run a check.
+
+### Establish Findings
+
+Apply **Validation evidence** to the revision, inputs, settings, dependencies, and execution conditions actually checked. Verify that tools examined the intended inputs, accounting for ignored files, partial runs, and empty input sets. Validate diagnostics individually. A clean result establishes only what that check covered.
+
+- **Defects:** Reproduce the broken guarantee within supported scope. Give the input, relevant settings, expected behavior, and observed result. When the project extends a tool, compare the tool alone under equivalent settings and establish the project’s contribution before attributing the defect. Apply **Upstream bugs**. Use authoritative installed behavior, official documentation, or source when checking tool behavior.
+- **Violations:** Show the concrete contradiction with a rule or factual claim. Direct inspection can establish a static violation. If the wording of a supported scope condition or accepted limitation leaves a concrete case undecidable, report the ambiguity as a violation and name the input, configuration, or environment that exposes it.
+- **Verification limits:** If the evidence can’t establish behavior, describe what remains unverified. Don’t infer intent, invent a guarantee, or present an unconfirmed defect as a finding.
+
+## Report Results
+
+Follow the global **Findings** and reporting policies. Give one consolidated report with findings first. If there are none, say so and qualify the conclusion by actual coverage.
+
+1. Report every supported finding in scope. Cite the applicable guarantee or rule and the affected location. Include the versions tested, grouping shared environment details where useful. Distinguish inspection from executed checks. For dependency findings, cite the owning manifest or workspace configuration and concrete usage or resolution evidence.
+2. State the resolved scope and any fallback sources used to establish guarantees. In a guarantees audit, report scope concerns separately if the project leaves its supported scope undefined or excludes behavior users could reasonably expect. Explain the expectation without treating an excluded case as a defect.
+3. Identify unexamined scope and material verification limits, including checks omitted because of their effects or target fidelity.
+4. List the areas probed where no defect was found, one line per area. Describe the behavior examined without listing routine passing diagnostics.
