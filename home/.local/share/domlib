@@ -940,6 +940,7 @@ __symlink() (
     # The sentinel preserves trailing newlines in the stored target.
     if [ -L "$2" ] && target="$(readlink -n -- "$2" && printf x)"; then
       if [ "${target%x}" = "$1" ]; then
+        __print_confirmation "$2"
         return
       fi
     fi

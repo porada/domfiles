@@ -134,6 +134,7 @@
 		"**/target/**",
 		"**/yarn.lock"
 	],
+	"restore_on_startup": "empty_tab",
 	"scrollbar": {
 		"cursors": false,
 		"diagnostics": "none",
