@@ -3,88 +3,105 @@
 # Installs Homebrew package `$1` with any remaining arguments unless that
 # formula or cask is already installed. Marks formulas as installed on request
 # and links keg-only formulas.
-install_homebrew_package() (
-  package_kind="$(package_type "$@")"
-
+install_homebrew_package() {
   # Check the declared type so a same-named formula or cask can’t mask it.
   if ! brew list "$package_kind" --versions "$1" > /dev/null 2>&1; then
-    __print_heading "Installing \`$1\`"
-    __ brew install --quiet "$@"
+    if sync_run brew install --quiet "$@"; then
+      # An install can also change the receipts of later dependencies.
+      ready=''
+      sync_changed "Installed \`$1\`"
+    else
+      status="$?"
+      sync_error "Failed to install \`$1\`"
+      return "$status"
+    fi
   fi
 
-  # Cask-installed apps don’t need any additional treatment.
   if [ "$package_kind" = --cask ]; then
     return
   fi
 
   formula_info="$(brew info "$1" --json=v2)" || return
 
-  # Protect a formula from `brew autoremove` only if its receipt says `false`.
-  formula_is_requested="$(printf '%s\n' "$formula_info" \
-    | jq 'all(.formulae[0].installed[]?; .installed_on_request != false)')" || return
+  # Homebrew edits one receipt. Prefer the active one when versions disagree.
+  formula_is_requested="$(printf '%s\n' "$formula_info" | jq -r '
+    [.formulae[0].installed[]?.installed_on_request] |
+    if all(. != false) then true
+    elif all(. == false) then false
+    else "mixed" end
+  ')" || return
 
-  if [ "$formula_is_requested" = false ] && ! __is_ci; then
-    __print_heading_dimmed "Marking \`$1\` as installed on request"
-    __ brew tab --formula --installed-on-request "$1" > /dev/null
+  mark_homebrew_package "$1" "$formula_is_requested" || return
+
+  needs_link="$(printf '%s\n' "$formula_info" \
+    | jq '.formulae[0] | .keg_only == true and (.linked_keg // "") == ""')" || return
+  if [ "$needs_link" = true ]; then
+    sync_run brew link --quiet --overwrite --force "$1" || return
+    ready=''
+    sync_changed "Linked \`$1\`"
   fi
-
-  # Ensure keg-only formulas are linked.
-  formula_is_keg_only="$(printf '%s\n' "$formula_info" \
-    | jq '.formulae[0].keg_only == true')" || return
-
-  formula_is_linked="$(printf '%s\n' "$formula_info" \
-    | jq '(.formulae[0].linked_keg // "") != ""')" || return
-
-  if [ "$formula_is_keg_only" = true ] && [ "$formula_is_linked" = false ]; then
-    __print_heading_dimmed "Linking \`$1\`"
-    __ brew link --quiet --overwrite --force "$1"
-  fi
-)
+}
 
 # Installs declared Homebrew packages and passes the sync mode to their hooks.
 # Full syncs run hooks even for installed packages. Core syncs skip installed
 # packages and update Homebrew once before installing the first missing package.
 install_packages() (
+  sync_select_section Packages
   package_mode="$1"
   package_newline='
 '
   homebrew_updated=false
 
   if [ "$package_mode" = core ]; then
-    __print_heading_dimmed 'Checking Homebrew packages'
     formula_inventory="$(brew list --formula)" || return
     cask_inventory="$(brew list --cask)" || return
+  else
+    # Check packages individually if the inventory is incomplete. A full sync
+    # still runs setup hooks for packages that need no repairs.
+    ready="$(ready_homebrew_packages)" || ready=''
   fi
 
-  # Installs package `$1` with its options, then runs its hook. The helper is
-  # local to this subshell so other code can call `install(1)`.
+  # Keep the helper in this subshell so other code can call the system’s
+  # `install` command.
   install() {
+    package_kind=--formula
+    for option in "$@"; do
+      if [ "$option" = --cask ]; then
+        package_kind=--cask
+      fi
+    done
+
     if [ "$package_mode" = core ]; then
-      if [ "$(package_type "$@")" = --cask ]; then
+      if [ "$package_kind" = --cask ]; then
         package_inventory="$cask_inventory"
       else
         package_inventory="$formula_inventory"
       fi
 
       case "$package_newline$package_inventory$package_newline" in
-        *"$package_newline$1$package_newline"*)
-          return
-          ;;
+        *"$package_newline$1$package_newline"*) return 0 ;;
       esac
 
       if [ "$homebrew_updated" = false ]; then
-        __print_heading_dimmed 'Ensuring `brew` is up to date'
-        __ brew update --quiet
+        sync_run brew update --quiet
         homebrew_updated=true
       fi
+      install_homebrew_package "$@"
+    else
+      case "$package_newline$ready$package_newline" in
+        *"$package_newline$package_kind $1$package_newline"*) ;;
+        *"${package_newline}mixed $package_kind $1$package_newline"*) mark_homebrew_package "$1" mixed ;;
+        *) install_homebrew_package "$@" ;;
+      esac
     fi
-
-    install_homebrew_package "$@"
 
     # Define post-install hooks in alphabetical order as `provision_<package>`
     # functions. Keep letters, digits, and underscores from the full package
     # name and replace other characters with `_`.
-    package_hook="provision_$(printf '%s' "$1" | tr -c '[:alnum:]_' '_')"
+    case "$1" in
+      *[![:alnum:]_]*) package_hook="provision_$(printf '%s' "$1" | tr -c '[:alnum:]_' '_')" ;;
+      *) package_hook="provision_$1" ;;
+    esac
 
     # Look up only shell functions so an executable can’t act as a hook.
     if PATH=/dev/null command -v "$package_hook" > /dev/null; then
@@ -132,44 +149,52 @@ install_packages() (
     fi
   fi
 
-  if [ "$package_mode" = core ] && [ "$homebrew_updated" = false ]; then
-    __print_confirmation 'All packages installed'
-  fi
+  sync_checked 'All required packages are present'
 )
 
 # Installs pnpm dependencies from the checkout’s lockfile only when tracked
 # files match the index and the index matches `HEAD`.
 install_project_dependencies() (
-  __print_heading_dimmed 'Installing `pnpm` dependencies'
-
+  sync_select_section Packages
   if __domfiles_is_clean; then
-    __ pnpm --dir "$DOMFILES" --loglevel=error install --frozen-lockfile
+    sync_run pnpm --dir "$DOMFILES" --loglevel=error install --frozen-lockfile
+  elif [ "$?" -eq 1 ]; then
+    sync_skipped 'Skipped `pnpm install` because the checkout has uncommitted changes'
   else
-    __print_warning 'The repository contains uncommitted changes. Skipping `pnpm install`'
+    sync_warning repository 'Failed to check for uncommitted changes. Skipped `pnpm install`'
   fi
 )
 
-# Prints `--cask` if it appears after package `$1`, or `--formula` otherwise.
-package_type() (
-  shift
-
-  for param; do
-    if [ "$param" = '--cask' ]; then
-      printf '%s\n' --cask
-      return
+# When receipts disagree, the active version determines whether the formula
+# is already marked as installed on request.
+mark_homebrew_package() (
+  formula_is_requested="$2"
+  if [ "$formula_is_requested" = mixed ] && ! __is_ci; then
+    if formula_prefix="$(brew --prefix "$1")" && [ -n "$formula_prefix" ] \
+      && [ -r "$formula_prefix/INSTALL_RECEIPT.json" ]; then
+      formula_is_requested="$(jq -r '.installed_on_request' "$formula_prefix/INSTALL_RECEIPT.json")" || return
     fi
-  done
+  fi
 
-  printf '%s\n' --formula
+  if [ "$formula_is_requested" != true ] && ! __is_ci; then
+    sync_run brew tab --formula --installed-on-request "$1" || return
+    # Without the active receipt, sync can’t tell whether `brew tab` changed it.
+    if [ "$formula_is_requested" = false ]; then
+      sync_changed "Marked \`$1\` as installed on request"
+    fi
+  fi
 )
 
 # Links Git’s `diff-highlight` script into `~/.local/bin`.
 provision_git() (
   if __is_callable git; then
-    __print_heading_dimmed 'Linking Homebrew-installed tools'
-    __symlink \
-      "$(brew --prefix git)/share/git-core/contrib/diff-highlight/diff-highlight" \
-      "$HOME/.local/bin/git-diff-highlight"
+    prefix="$(brew --prefix git)" || return
+    source="$prefix/share/git-core/contrib/diff-highlight/diff-highlight"
+    destination="$HOME/.local/bin/git-diff-highlight"
+    if ! link_is_current "$source" "$destination"; then
+      __suppress __symlink "$source" "$destination"
+      sync_changed "Linked $destination"
+    fi
   fi
 )
 
@@ -181,20 +206,16 @@ provision_pnpm() (
   fi
 
   if __is_callable node && __is_callable pnpm; then
-    __print_heading_dimmed 'Configuring `pnpm`'
-
-    # Install `pnpm` completions.
     if __is_callable fish; then
-      __mkdir "$DOMFILES_CONFIG_DIR/fish/completions"
-      __ fish --command 'pnpm completion fish > "$argv"' -- "$DOMFILES_CONFIG_DIR/fish/completions/pnpm.fish"
+      __suppress __mkdir "$DOMFILES_CONFIG_DIR/fish/completions"
+      __suppress sync_command pnpm completion fish
+      sync_generate "$DOMFILES_CONFIG_DIR/fish/completions/pnpm.fish" \
+        'Updated pnpm completions for Fish' pnpm completion fish
     fi
 
-    # Exclude `pnpm` directories from Time Machine backups.
     if __is_macos; then
-      __ pnpm config set --global macosBackup --json '{
-  "excludeModulesDir": true,
-  "excludeStoreDir": true
-}'
+      __suppress __ pnpm config set --global macosBackup --json \
+        '{"excludeModulesDir":true,"excludeStoreDir":true}'
     fi
   fi
 )
@@ -206,8 +227,7 @@ provision_tailscale() (
     return
   fi
 
-  __print_heading_dimmed 'Setting up Tailscale' || return
-  restart_tailscale_service || __print_error 'Failed to set up Tailscale'
+  restart_tailscale_service || sync_warning install 'Failed to set up Tailscale'
 )
 
 # Installs `vim-plug` outside CI during a full sync when Vim lacks it.
@@ -217,20 +237,29 @@ provision_vim() (
   fi
 
   if __is_callable vim && ! __is_vim_plug_installed && ! __is_ci; then
-    __print_heading 'Installing `vim-plug`'
-
     url='https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-    __print_url "$url"
-
-    __suppress __ curl --fail --location --remove-on-error "$url" --output "$DOMFILES_VIM_PLUG" --create-dirs
-
-    if ! __is_vim_plug_installed; then
-      __print_error 'Failed to install `vim-plug`'
-      return 1
+    set -- curl --fail --location --silent --show-error "$url"
+    sync_command "$@"
+    if [ ! -d "${DOMFILES_VIM_PLUG%/*}" ]; then
+      __suppress __mkdir "${DOMFILES_VIM_PLUG%/*}"
     fi
-
-    __print_confirmation "$DOMFILES_VIM_PLUG"
+    sync_generate "$DOMFILES_VIM_PLUG" 'Installed `vim-plug`' "$@"
   fi
+)
+
+# Lists packages that need no repairs and flags conflicting receipts for
+# a separate check against the active version.
+ready_homebrew_packages() (
+  inventory="$(brew info --json=v2 --installed)" || return
+  printf '%s\n' "$inventory" | jq -r '
+    (.formulae[] |
+      select((.installed | length) > 0) |
+      select(.keg_only == false or (.linked_keg // "") != "") |
+      if all(.installed[]; .installed_on_request != false) then "--formula \(.name)"
+      elif any(.installed[]; .installed_on_request != false) then "mixed --formula \(.name)"
+      else empty end),
+    (.casks[] | "--cask \(.token)")
+  '
 )
 
 # Restarts Tailscale with `sudo` after interactive confirmation, then returns
@@ -244,7 +273,7 @@ restart_tailscale_service() (
   current_keg="$(realpath "$prefix")" || return
 
   if [ "$(dirname "$current_keg")" != "$cellar" ]; then
-    __print_error 'Failed to locate the current Tailscale keg in its Homebrew cellar'
+    sync_detail 'The Tailscale link points to an unexpected Homebrew directory'
     return 1
   fi
 
@@ -272,7 +301,6 @@ restart_tailscale_service() (
         if version_info="$("$prefix/bin/tailscale" version --daemon --json 2> /dev/null)"; then
           if printf '%s\n' "$version_info" | jq --exit-status \
             '(.long | type == "string") and (.long != "") and (.long == .daemonLong)' > /dev/null; then
-            __print_confirmation 'Already set up'
             return 0
           fi
         fi
@@ -284,23 +312,48 @@ restart_tailscale_service() (
 
   # Skip the restart if stopping Tailscale could disconnect this SSH session.
   if [ -n "${SSH_CONNECTION-}" ] && ssh_may_use_tailscale; then
-    __print_warning 'Tailscale setup requires a local session or SSH outside Tailscale'
+    sync_skipped 'Skipped Tailscale setup because this SSH session may depend on it'
     return 0
   fi
 
   if ! __is_stdin_tty; then
-    __print_warning 'Tailscale setup requires an interactive terminal'
+    sync_skipped 'Skipped Tailscale setup in this non-interactive run'
     return 0
   fi
 
-  if ! __confirm 'Set up Tailscale with `sudo`?'; then
-    return 0
+  sync_begin
+  printf '\n'
+  sync_line '' '' 'The Tailscale service needs a restart'
+  sync_line 2 '' 'Setup uses `sudo` and briefly interrupts the connection'
+  if [ "$#" -gt 0 ]; then
+    sync_line 2 '' 'Setup also returns ownership of old Tailscale versions to your account'
   fi
+  printf '\n'
+  sync_paint 1 'Restart Tailscale?'
+  printf '\n'
+  while :; do
+    sync_paint 2 'y/n › '
+    if ! read -r answer; then
+      printf '\n'
+      sync_skipped 'Skipped Tailscale setup'
+      return 0
+    fi
+
+    printf '\n'
+    case "$answer" in
+      Y | y) break ;;
+      N | n)
+        sync_skipped 'Skipped Tailscale setup'
+        return 0
+        ;;
+      *) printf 'Enter y or n\n' ;;
+    esac
+  done
 
   brew_prefix="$(brew --prefix)" || return
 
-  if ! __ sudo "$brew_prefix/bin/brew" services stop tailscale; then
-    __print_error 'Failed to stop Tailscale'
+  if ! sync_run sudo "$brew_prefix/bin/brew" services stop tailscale; then
+    sync_detail 'Failed to stop Tailscale'
     return 1
   fi
 
@@ -311,19 +364,20 @@ restart_tailscale_service() (
     length == 1 and .[0].name == "tailscale" and .[0].loaded == false
       and .[0].running == false and .[0].pid == null
   ' > /dev/null; then
-    __print_error 'Failed to verify that Tailscale stopped'
+    sync_detail 'Failed to verify that Tailscale stopped'
     return 1
   fi
 
-  if ! __ sudo "$brew_prefix/bin/brew" services start tailscale; then
-    __print_error 'Failed to start Tailscale'
+  if ! sync_run sudo "$brew_prefix/bin/brew" services start tailscale; then
+    sync_detail 'Failed to start Tailscale'
     return 1
   fi
 
   if [ $# -gt 0 ]; then
     owner="$(id -u)" || return
-    __ sudo chown -hR "$owner" "$@" || return
+    sync_run sudo chown -hR "$owner" "$@" || return
   fi
+  sync_changed 'Restarted Tailscale'
 )
 
 # Returns success if `SSH_CONNECTION` has fewer than four fields or either
@@ -358,38 +412,34 @@ ssh_may_use_tailscale() (
 
 # Installs dependencies, runs package hooks, and sets `fish` as the login shell.
 sync_install() (
-  __print_heading 'Installing dependencies'
-  __ brew analytics off
+  sync_select_section Packages
+  sync_run brew analytics off
 
   if __is_ci; then
-    __ brew --version
+    sync_run brew --version
   else
-    __print_heading_dimmed 'Ensuring `brew` is up to date'
-    __ brew update --quiet
-    __ brew upgrade --overwrite || true
+    sync_run brew update --quiet
+    sync_run brew upgrade --overwrite || sync_warning install 'Failed to upgrade Homebrew packages'
   fi
 
   install_packages full
 
-  # Install project dependencies.
   if __is_callable node && __is_callable pnpm; then
     install_project_dependencies
   fi
 
-  # Install Xcode components.
+  # Xcode can be installed without the Metal Toolchain.
   if __is_macos && __is_xcode_installed && ! __is_ci; then
-    __print_heading_dimmed 'Installing Xcode components'
-
     if xcrun --sdk macosx metal --version > /dev/null 2>&1; then
-      __print_confirmation 'Metal Toolchain'
-    elif __ xcodebuild -downloadComponent MetalToolchain; then
-      if __ xcrun --sdk macosx metal --version; then
-        __print_confirmation 'Metal Toolchain'
+      :
+    elif sync_run xcodebuild -downloadComponent MetalToolchain; then
+      if sync_run xcrun --sdk macosx metal --version; then
+        sync_changed 'Installed the Metal Toolchain'
       else
-        __print_error 'Failed to verify the Metal Toolchain after downloading'
+        sync_warning install 'Failed to verify the Metal Toolchain after downloading'
       fi
     else
-      __print_error 'Failed to download the Metal Toolchain'
+      sync_warning install 'Failed to download the Metal Toolchain'
     fi
   fi
 
@@ -401,21 +451,18 @@ sync_install() (
   fi
 
   if ! __is_stdin_tty; then
-    __print_warning 'Setting `fish` as the default shell requires an interactive terminal'
+    sync_skipped 'Skipped changing the login shell in this non-interactive run'
     return
   fi
 
   if ! grep -qFx -- "$fish" /etc/shells; then
-    __print_heading 'Adding `fish` to `/etc/shells`'
-    __ sudo sh -c 'printf "%s\n" "$1" >> /etc/shells' sh "$fish" || true
+    sync_run sudo sh -c 'printf "%s\n" "$1" >> /etc/shells' sh "$fish" || sync_warning install 'Failed to add Fish to `/etc/shells`'
   fi
 
-  __print_heading_dimmed 'Setting `fish` as the default shell'
-
-  if __ chsh -s "$fish"; then
-    __print_confirmation "$fish"
+  if sync_run chsh -s "$fish"; then
+    sync_changed 'Set Fish as the default shell'
   else
-    __print_error "Failed to set \`$fish\` as the default shell"
+    sync_error "Failed to set $(sync_path "$fish") as the default shell"
     return 1
   fi
 )

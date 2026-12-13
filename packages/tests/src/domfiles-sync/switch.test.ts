@@ -97,18 +97,18 @@ test(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
 		await expect(
 			readUpdateLeftovers(directory.path, checkout)
@@ -150,18 +150,18 @@ test.each(['index.check', 'index.w0', 'index.w1'])(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
 		await expect(
 			readUpdateLeftovers(directory.path, checkout)
@@ -197,35 +197,28 @@ test.each(['original', 'saved', 'updated'])(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-			✓ Repository updated
-			✓ Changes restored
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  ✓ Restored local changes
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			"
 		`);
 		expect(runGit(checkout, ['log', '--format=%s'])).toBe(
@@ -278,18 +271,18 @@ test.each(['original', 'saved', 'updated'])(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
 		await expect(
 			readUpdateLeftovers(directory.path, checkout)
@@ -320,24 +313,33 @@ test.each([
 		expect(result.status).toBe(status);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-			✓ Checkout restored to its state before the update
+			  ✓ Checkout restored to its state before the update
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
-			× A signal interrupted the repository update
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+			  × A signal interrupted the repository update
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -390,56 +392,49 @@ test.each([
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-			✓ Changes restored
+			  ▴ \`master\` moved before sync could update it
+			  ✓ Restored local changes
+			  Resuming with the updated checkout
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-			✓ Repository updated
-			✓ Changes restored
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  ✓ Restored local changes
+			  Resuming with the updated checkout
 			stage core
+
+			▴ Sync complete with 1 warning · <time>
+
+			Next steps
+			  1. Check the repository, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			fatal: update_ref failed for ref 'refs/heads/master': cannot lock ref 'refs/heads/master': is at <commit> but expected <commit>
-			× \`master\` moved before sync could update it
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/2)
 			Rebasing (2/2)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			"
 		`);
 		await expect(readUpdatedState(checkout)).resolves.toStrictEqual({
@@ -497,33 +492,46 @@ test(
 		expect(result.status).toBe(1);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-			Sync could not compare the trees of \`master\` and the original commit
-			The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
-			In \`<directory>/domfiles\`, inspect the saved changes with
-			git stash show -p refs/domfiles-sync/<id>/saved
-			To reapply them on a clean checkout of the original commit, run
+			  ▴ \`master\` moved before sync could update it
+			  Sync could not compare the trees of \`master\` and the original commit
+			  The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
+			  To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
+			  To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Inspect the saved changes:
+
+			git -C <directory>/domfiles stash show -p refs/domfiles-sync/<id>/saved
+
+			  2. To restore them separately, switch to a clean worktree at \`refs/domfiles-sync/<id>/original\` and run this command there:
+
 			git stash apply --index refs/domfiles-sync/<id>/saved
-			To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
-			To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			  3. Resolve the error, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			fatal: update_ref failed for ref 'refs/heads/master': cannot lock ref 'refs/heads/master': is at <commit> but expected <commit>
-			× \`master\` moved before sync could update it
-			× Recovery stopped before changing the checkout. Nothing was discarded
+			  × Recovery stopped before changing the checkout. Nothing was discarded
 			"
 		`);
 		await expect(injected.readFailures()).resolves.toStrictEqual([
@@ -593,33 +601,46 @@ test.each([
 		expect(result.status).toBe(1);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-			The tree at the new tip of \`master\` differs from both the original tree and the saved index
-			The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
-			In \`<directory>/domfiles\`, inspect the saved changes with
-			git stash show -p refs/domfiles-sync/<id>/saved
-			To reapply them on a clean checkout of the original commit, run
+			  ▴ \`master\` moved before sync could update it
+			  The tree at the new tip of \`master\` differs from both the original tree and the saved index
+			  The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
+			  To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
+			  To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Inspect the saved changes:
+
+			git -C <directory>/domfiles stash show -p refs/domfiles-sync/<id>/saved
+
+			  2. To restore them separately, switch to a clean worktree at \`refs/domfiles-sync/<id>/original\` and run this command there:
+
 			git stash apply --index refs/domfiles-sync/<id>/saved
-			To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
-			To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			  3. Resolve the error, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			fatal: update_ref failed for ref 'refs/heads/master': cannot lock ref 'refs/heads/master': is at <commit> but expected <commit>
-			× \`master\` moved before sync could update it
-			× Recovery stopped before changing the checkout. Nothing was discarded
+			  × Recovery stopped before changing the checkout. Nothing was discarded
 			"
 		`);
 		expect(runGit(checkout, ['rev-parse', 'HEAD']).trim()).toBe(commit);
@@ -635,21 +656,35 @@ test.each([
 		expect(rerun.status).toBe(1);
 		expect(rerun.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Recovering from an interrupted repository update
-			\`master\` points to a commit outside this update
-			The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
-			In \`<directory>/domfiles\`, inspect the saved changes with
-			git stash show -p refs/domfiles-sync/<id>/saved
-			To reapply them on a clean checkout of the original commit, run
+			Repository
+			  Recovering from an interrupted repository update
+			  \`master\` points to a commit outside this update
+			  The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
+			  To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
+			  To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Inspect the saved changes:
+
+			git -C <directory>/domfiles stash show -p refs/domfiles-sync/<id>/saved
+
+			  2. To restore them separately, switch to a clean worktree at \`refs/domfiles-sync/<id>/original\` and run this command there:
+
 			git stash apply --index refs/domfiles-sync/<id>/saved
-			To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
-			To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			  3. Resolve the error, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(rerun.stderr).toBe(
-			'× Recovery stopped before changing the checkout. Nothing was discarded\n'
+			'  × Recovery stopped before changing the checkout. Nothing was discarded\n'
 		);
 		expect(readCheckoutState(checkout)).toStrictEqual(state);
 

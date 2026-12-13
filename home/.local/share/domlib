@@ -207,25 +207,14 @@ EOF
   fi
 )
 
-# Replaces the process with a domfiles command. `--print` shows the invocation.
+# Replaces the process with a domfiles command.
 __domfiles_exec() {
-  __domfiles_exec_print_command=false
-
-  if [ "${1-}" = '--print' ]; then
-    __domfiles_exec_print_command=true
-    shift
-  fi
-
   if [ $# -eq 0 ]; then
     __print_error_and_exit '`__domfiles_exec` requires a command'
   fi
 
   __domfiles_exec_command="$1"
   shift
-
-  if [ "$__domfiles_exec_print_command" = true ]; then
-    __print_command domfiles "$__domfiles_exec_command" "$@"
-  fi
 
   exec "$DOMFILES_BIN_DIR/domfiles-$__domfiles_exec_command" "$@"
 }
@@ -663,11 +652,6 @@ __print_heading() {
   __print_styled '1;33' '\n· %s\n' -- "$*"
 }
 
-# Prints the given text as a heading, dimmed.
-__print_heading_dimmed() {
-  __print_styled '1;2' '\n· %s\n' -- "$*"
-}
-
 # Prints the given text as informational output. Accepts `--inline`.
 __print_info() {
   __print_styled 2 '%s\n' "$@"
@@ -777,11 +761,6 @@ __print_styled() (
 # Prints the given text as a success. Accepts `--inline`.
 __print_success() {
   __print_styled '1;32' '✓ %s\n' "$@"
-}
-
-# Prints the given text as a URL.
-__print_url() {
-  __print_info "↓ $*"
 }
 
 # Prints the given text as a warning. Accepts `--inline`.

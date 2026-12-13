@@ -2,6 +2,7 @@
 
 # Validate the requested stage or option before sync makes any changes.
 core=false
+show_help=false
 stage=''
 usage_error=false
 usage='Usage: domfiles sync [--core | --help | clean | install | macos | migrate | setup | update]'
@@ -12,16 +13,7 @@ case "$#:${1-}" in
     core=true
     ;;
   1:--help)
-    printf '%s\n' "$usage" '' \
-      '`domfiles sync` runs all stages.' \
-      '' \
-      '`domfiles sync --core` refreshes links and installs missing packages.' \
-      '' \
-      'Both commands check for repository updates only when the checkout is on `master`.' \
-      '' \
-      '`domfiles sync <stage>` runs one stage without checking for new updates.' \
-      'Sync handles an interrupted repository update before running any stage.'
-    exit
+    show_help=true
     ;;
   1:clean | 1:install | 1:macos | 1:migrate | 1:setup | 1:update)
     stage="$1"
@@ -36,12 +28,19 @@ esac
 sync_bin_dir="$(dirname "$(realpath "$0")")"
 loaded_revision_status=0
 
-if [ "$usage_error" = false ]; then
+if [ "$usage_error" = false ] && [ "$show_help" = false ]; then
   loaded_revision="$(git -C "$sync_bin_dir/../../.." rev-parse HEAD)" || loaded_revision_status="$?"
 fi
 
 # shellcheck source=../share/domlib
 . "$sync_bin_dir/../share/domlib"
+# shellcheck source=../share/domfiles/sync/report
+. "$DOMFILES_BIN_DIR/../share/domfiles/sync/report"
+if [ "$show_help" = true ]; then
+  sync_help
+  exit
+fi
+
 # shellcheck source=../share/domfiles/sync/lock
 . "$DOMFILES_BIN_DIR/../share/domfiles/sync/lock"
 # shellcheck source=../share/domfiles/sync/recovery
@@ -53,12 +52,13 @@ if [ "$usage_error" = true ]; then
   __print_error_and_exit "$usage"
 fi
 
+sync_remaining='any stages ran'
+sync_init "$@"
+
 # shellcheck disable=SC2119
 if ! __is_brew_installed; then
-  __print_error_and_exit '`brew` needs to be installed before running `domfiles sync`'
+  __print_error_and_exit 'Install Homebrew before running `domfiles sync`'
 fi
-
-__print_heading "Syncing domfiles on $(__pretty_hostname)"
 
 if [ "$loaded_revision_status" -ne 0 ]; then
   __print_error_and_exit 'Failed to read `HEAD` in the domfiles checkout'
@@ -74,11 +74,11 @@ recovery_status=0
 recover_repository_update || recovery_status="$?"
 
 if [ "$recovery_status" -eq 3 ]; then
-  __print_heading_dimmed 'Restarting the sync with the restored checkout'
+  sync_detail 'Resuming with the restored checkout'
 
   # Pass the lock holder’s process ID so the restarted sync can reuse the lock.
   export DOMFILES_SYNC_LOCK_HOLDER="$sync_lock_holder"
-  __domfiles_exec --print sync "$@"
+  __domfiles_exec sync "$@"
 elif [ "$recovery_status" -ne 0 ]; then
   exit "$recovery_status"
 fi
@@ -89,16 +89,17 @@ if ! current_revision="$(__domfiles_revision)"; then
 fi
 
 if [ "$current_revision" != "$loaded_revision" ]; then
-  __print_heading_dimmed 'Restarting the sync with the updated checkout'
+  sync_detail 'Resuming with the updated checkout'
 
   # Pass the lock holder’s process ID so the restarted sync can reuse the lock.
   export DOMFILES_SYNC_LOCK_HOLDER="$sync_lock_holder"
-  __domfiles_exec --print sync "$@"
+  __domfiles_exec sync "$@"
 fi
 
 # Update first so upstream can repair a stage that fails to parse.
-if [ -z "$stage" ] && can_update_repository; then
-  revision="$(__domfiles_revision)"
+# Reuse this run’s completed fetch only at the exact tip it installed.
+if [ -z "$stage" ] && ! sync_already_updated "$current_revision" && can_update_repository; then
+  revision="$current_revision"
 
   # Try to recover the update before exiting on `HUP`, `INT`, or `TERM`.
   trap 'stop_repository_update 1' HUP
@@ -109,10 +110,10 @@ if [ -z "$stage" ] && can_update_repository; then
 
   # Restart with the original arguments and lock holder to load the update.
   if [ "$(__domfiles_revision)" != "$revision" ]; then
-    __print_heading_dimmed 'Restarting the sync after the update'
+    sync_detail 'Resuming with the updated checkout'
 
     export DOMFILES_SYNC_LOCK_HOLDER="$sync_lock_holder"
-    __domfiles_exec --print sync "$@"
+    __domfiles_exec sync "$@"
   fi
 fi
 
@@ -133,26 +134,31 @@ fi
 
 # Run stages as plain commands to keep strict mode active within them.
 if [ "$core" = true ]; then
+  sync_remaining=''
   sync_core
   sync_finished=true
   exit
 fi
 
 if [ -n "$stage" ]; then
+  sync_remaining=''
   "sync_$stage"
   sync_finished=true
   exit
 fi
 
+sync_remaining='home setup, package installation, macOS settings, updates, and cleanup'
 sync_migrate
+sync_remaining='package installation, macOS settings, updates, and cleanup'
 sync_setup
+sync_remaining='macOS settings, updates, and cleanup'
 sync_install
+sync_remaining='updates and cleanup'
 sync_macos
+sync_remaining=cleanup
 sync_update
+sync_remaining=''
 sync_clean
-sync_finished=true
 
-# Finish with dependency status.
-__print_heading 'Sync complete'
-__domfiles dependencies || true
-__is_shell fish || echo
+sync_environment
+sync_finished=true

@@ -22,6 +22,7 @@ import {
 	listChildProcesses,
 	LOCK_TEST_TIMEOUT,
 	LOCK_WAITING_MESSAGE,
+	normalizeOutput,
 	omitSignalNotices,
 	readLog,
 	readSyncHolder,
@@ -232,20 +233,18 @@ test.each([
 		failStage: '',
 		label: 'success',
 		status: 0,
-		stderr: '',
-		stdout: '\n· Syncing domfiles on <host>\n▴ Waiting for another sync to finish\n✓ An identical sync succeeded. Skipping this run\n',
+		stdout: '\ndomfiles sync --core · <host>\n  Waiting for another sync to finish\n  Reusing the result of the same sync command\n\n✓ Sync complete · <time>\n',
 	},
 	{
 		failStage: 'core',
 		label: 'failure',
 		status: 1,
-		stderr: '× An identical sync failed. Exiting with status 1\n',
-		stdout: '\n· Syncing domfiles on <host>\n▴ Waiting for another sync to finish\n',
+		stdout: '\ndomfiles sync --core · <host>\n  Waiting for another sync to finish\n  Reusing the result of the same sync command\n\n× Sync failed · <time>\n\nNext steps\n  1. Resolve the error, then retry the sync:\n\ndomfiles sync --core\n\n',
 	},
 ])(
 	'passes the owner’s $label to an identical waiter without running it',
 	{ timeout: LOCK_TEST_TIMEOUT },
-	async ({ failStage, status, stderr, stdout }) => {
+	async ({ failStage, status, stdout }) => {
 		await using directory = await createTestDirectory();
 		const { env, gate, log } = await createLockFixture(directory.path);
 		const owner = startCommand(
@@ -274,17 +273,11 @@ test.each([
 		const waiterResult = await waiter.done;
 
 		expect(ownerResult.status).toBe(status);
-		expect(ownerResult.stdout).toMatchInlineSnapshot(`
-			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
-			stage core
-			"
-		`);
+		expect(ownerResult.stdout).toMatchSnapshot();
 		expect(ownerResult.stderr).toBe('');
 		expect(waiterResult.status).toBe(status);
 		expect(waiterResult.stdout).toBe(stdout);
-		expect(waiterResult.stderr).toBe(stderr);
+		expect(waiterResult.stderr).toBe('');
 		expect(stageEvents(await readLog(log))).toStrictEqual([
 			`start core ${owner.pid}`,
 			`end core ${owner.pid}`,
@@ -298,14 +291,14 @@ test.each([
 		label: 'a different request',
 		params: ['sync', 'setup'],
 		stage: 'setup',
-		stdout: '\n· Syncing domfiles on <host>\n▴ Waiting for another sync to finish\nstage setup\n',
+		stdout: '\ndomfiles sync setup · <host>\n  Waiting for another sync to finish\nstage setup\n\n✓ Sync complete · <time>\n',
 	},
 	{
 		checkout: 'domfiles-copy',
 		label: 'the same request from another checkout',
 		params: ['sync', '--core'],
 		stage: 'core',
-		stdout: '\n· Syncing domfiles on <host>\n▴ Waiting for another sync to finish\nSkipping repository update because `HEAD` does not reference a branch\nstage core\n',
+		stdout: '\ndomfiles sync --core · <host>\n  Waiting for another sync to finish\n\nRepository\n  – Skipped the repository update on a detached HEAD\nstage core\n\n✓ Sync complete · <time>\n',
 	},
 ])(
 	'queues $label and runs it after the owner finishes',
@@ -346,9 +339,13 @@ test.each([
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toBe('');
@@ -402,8 +399,10 @@ test.each(['SIGKILL', 'SIGTERM'] as const)(
 		expect(ownerResult.status).toBeUndefined();
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
 			"
 		`);
@@ -411,20 +410,28 @@ test.each(['SIGKILL', 'SIGTERM'] as const)(
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
-			The previous sync left no result. Starting this run
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+			  Waiting for another sync to finish
+			  The previous sync left no result. Starting this run
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(waiterResult.stderr).toBe('');
 		expect(laterResult.status).toBe(0);
 		expect(laterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(laterResult.stderr).toBe('');
@@ -471,8 +478,10 @@ test(
 		expect(ownerResult.status).toBeUndefined();
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
 			"
 		`);
@@ -483,8 +492,8 @@ test(
 		expect(results.map((result) => result.stdout)).toStrictEqual(
 			stages.map((stage) =>
 				stage === takeoverStage
-					? `\n· Syncing domfiles on <host>\n▴ Waiting for another sync to finish\nThe previous sync left no result. Starting this run\nstage ${stage}\n`
-					: `\n· Syncing domfiles on <host>\n▴ Waiting for another sync to finish\nstage ${stage}\n`
+					? `\ndomfiles sync ${stage} · <host>\n  Waiting for another sync to finish\n  The previous sync left no result. Starting this run\nstage ${stage}\n\n✓ Sync complete · <time>\n`
+					: `\ndomfiles sync ${stage} · <host>\n  Waiting for another sync to finish\nstage ${stage}\n\n✓ Sync complete · <time>\n`
 			)
 		);
 		expect(results.map((result) => result.stderr)).toStrictEqual([
@@ -550,38 +559,33 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
 
-			· Updating the repository
-			✓ Repository updated
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Successfully rebased and updated detached HEAD.
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 			"
 		`);
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync setup · <host>
+			  Waiting for another sync to finish
 			stage setup
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(waiterResult.stderr).toBe('');
@@ -627,30 +631,23 @@ test.each([
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
 
-			· Updating the repository
-			✓ Repository updated
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Successfully rebased and updated detached HEAD.
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 			"
 		`);
 		expect(waiterResult.status).toBe(0);
@@ -711,56 +708,49 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
 
-			· Updating the repository
-			✓ Repository updated
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Successfully rebased and updated detached HEAD.
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 			"
 		`);
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync install · <host>
+			  Waiting for another sync to finish
 
-			· Restarting the sync with the updated checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Resuming with the updated checkout
 			helper
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
-		expect(waiterResult.stderr).toMatchInlineSnapshot(`
-			"$ domfiles sync install
-			"
-		`);
+		expect(waiterResult.stderr).toMatchInlineSnapshot(`""`);
 		expect(holders).toContain(holder);
 		expect(thirdResult.status).toBe(0);
 		expect(thirdResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync setup · <host>
+			  Waiting for another sync to finish
 			stage setup
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(thirdResult.stderr).toBe('');
@@ -824,49 +814,40 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
 
-			· Updating the repository
-			✓ Repository updated
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Successfully rebased and updated detached HEAD.
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 			"
 		`);
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync install · <host>
+			  Waiting for another sync to finish
 
-			· Restarting the sync with the updated checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Resuming with the updated checkout
 			helper
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
-		expect(waiterResult.stderr).toMatchInlineSnapshot(`
-			"$ domfiles sync install
-			"
-		`);
+		expect(waiterResult.stderr).toMatchInlineSnapshot(`""`);
 	}
 );
 
@@ -898,7 +879,16 @@ test.each([
 		expect(result.status).toBe(1);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync setup · <host>
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync setup
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
@@ -943,16 +933,25 @@ test(
 
 		expect(helpResult.status).toBe(0);
 		expect(helpResult.stdout).toMatchInlineSnapshot(`
-			"Usage: domfiles sync [--core | --help | clean | install | macos | migrate | setup | update]
+			"Usage: domfiles sync [option | stage]
 
-			\`domfiles sync\` runs all stages.
+			Run all stages with no arguments.
 
-			\`domfiles sync --core\` refreshes links and installs missing packages.
+			  --core   Refresh links and install missing packages
+			  --help   Show this help
 
-			Both commands check for repository updates only when the checkout is on \`master\`.
+			  clean    Prune caches and stale files
+			  install  Upgrade packages and run setup hooks
+			  macos    Apply preferences and restart affected apps
+			  migrate  Remove retired packages and skill links
+			  setup    Link files and skills, set permissions, and check SSH
+			  update   Update global skills and Fish and Vim plugins
 
-			\`domfiles sync <stage>\` runs one stage without checking for new updates.
-			Sync handles an interrupted repository update before running any stage.
+			Only full and core syncs check for updates, and only on \`master\`.
+
+			Full, core, and install runs also use a frozen pnpm install when Node.js and pnpm are available and tracked files have no staged or unstaged changes.
+
+			Each mode recovers interrupted updates first. Warnings alone leave the exit status at zero.
 			"
 		`);
 		expect(helpResult.stderr).toBe('');
@@ -965,9 +964,13 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toBe('');
@@ -1031,18 +1034,24 @@ test.each(['SIGHUP', 'SIGINT', 'SIGQUIT', 'SIGTERM'] as const)(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(omitSignalNotices(ownerResult.stderr)).toBe('');
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync setup · <host>
+			  Waiting for another sync to finish
 			stage setup
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(waiterResult.stderr).toBe('');
@@ -1102,17 +1111,23 @@ test(
 		expect(firstResult.status).toBe(0);
 		expect(firstResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(firstResult.stderr).toBe('');
 		expect(ownerResult.status).toBeUndefined();
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
 			"
 		`);
@@ -1120,11 +1135,15 @@ test(
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
-			The previous sync left no result. Starting this run
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+			  Waiting for another sync to finish
+			  The previous sync left no result. Starting this run
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(waiterResult.stderr).toBe('');
@@ -1154,9 +1173,13 @@ test(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toBe('');
@@ -1167,14 +1190,21 @@ test(
 			`end core ${run.pid}`,
 		]);
 
-		// The nested sync writes to a file, so replace its host name here.
-		expect(nested.replace(/(?<=^· Syncing domfiles on ).+$/m, '<host>'))
-			.toMatchInlineSnapshot(`
-			"
-			· Syncing domfiles on <host>
-			× \`domfiles sync\` cannot run inside another sync
-			"
-		`);
+		expect(normalizeOutput(nested, directory.path)).toMatchInlineSnapshot(`
+				"
+				domfiles sync setup · <host>
+				× \`domfiles sync\` cannot run inside another sync
+
+				× Sync failed · <time>
+				  Sync stopped before any stages ran
+
+				Next steps
+				  1. Resolve the error, then retry the sync:
+
+				domfiles sync setup
+
+				"
+			`);
 	}
 );
 
@@ -1235,18 +1265,24 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toBe('');
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync setup · <host>
+			  Waiting for another sync to finish
 			stage setup
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(waiterResult.stderr).toBe('');
@@ -1309,7 +1345,16 @@ test(
 		expect(waiterResult.status).toBe(1);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync setup · <host>
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync setup
+
 			"
 		`);
 		expect(waiterResult.stderr).toMatchInlineSnapshot(`
@@ -1319,9 +1364,13 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toBe('');
@@ -1358,30 +1407,23 @@ test(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
 
-			· Updating the repository
-			✓ Repository updated
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Successfully rebased and updated detached HEAD.
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
 			"
 		`);
 		expect(stageEvents(await readLog(log))).toStrictEqual([
@@ -1432,19 +1474,27 @@ test(
 		expect(ownerResult.status).toBe(0);
 		expect(ownerResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(ownerResult.stderr).toBe('');
 		expect(waiterResult.status).toBe(0);
 		expect(waiterResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+			  Waiting for another sync to finish
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(waiterResult.stderr).toBe('');
@@ -1473,9 +1523,13 @@ test(
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update because \`HEAD\` does not reference a branch
+			domfiles sync --core · <host>
+
+			Repository
+			  – Skipped the repository update on a detached HEAD
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toBe('');
@@ -1522,7 +1576,16 @@ test.each([
 		expect(result.status).toBe(1);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(stderr).toBe(expectedStderr);
@@ -1554,7 +1617,16 @@ test(
 		expect(result.status).toBe(1);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
@@ -1581,17 +1653,23 @@ test(
 			'flock',
 			'lockf',
 		]);
-		const result = await runCommand(
-			directory.path,
-			'domfiles',
-			['sync', '--core'],
-			{ PATH: `${join(directory.path, 'stubs')}:${systemPath}` }
-		);
+		const result = await runCommand(directory.path, 'domfiles', ['sync'], {
+			PATH: `${join(directory.path, 'stubs')}:${systemPath}`,
+		});
 
 		expect(result.status).toBe(1);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync · <host>
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`

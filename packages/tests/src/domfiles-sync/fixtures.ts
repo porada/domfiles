@@ -10,6 +10,7 @@ import {
 	readFile,
 	realpath,
 	rm,
+	symlink,
 	writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -196,7 +197,7 @@ exec sleep "$@"
 
 export const LOCK_TEST_TIMEOUT = 20_000;
 
-export const LOCK_WAITING_MESSAGE = '▴ Waiting for another sync to finish';
+export const LOCK_WAITING_MESSAGE = 'Waiting for another sync to finish';
 
 const processGroups = new Map<string, Set<number>>();
 
@@ -276,6 +277,18 @@ function createStageStub(stage: string) {
 `;
 }
 
+// Keep login-shell tools and package-manager shims out of sync fixtures.
+export function fixturePath(directory: string): string {
+	return [
+		join(directory, 'stubs'),
+		join(directory, 'tools'),
+		'/usr/bin',
+		'/bin',
+		'/usr/sbin',
+		'/sbin',
+	].join(':');
+}
+
 export async function createFixture(directory: string): Promise<void> {
 	const bin = join(directory, 'domfiles/home/.local/bin');
 	const share = join(directory, 'domfiles/home/.local/share');
@@ -284,6 +297,15 @@ export async function createFixture(directory: string): Promise<void> {
 	await mkdir(join(share, 'domfiles/sync'), { recursive: true });
 	await mkdir(bin, { recursive: true });
 	await mkdir(stubs);
+	await mkdir(join(directory, 'tools'));
+
+	for (const command of ['git', 'jq']) {
+		const path = spawnSync('sh', ['-c', 'command -v "$1"', 'sh', command], {
+			encoding: 'utf8',
+		}).stdout.trim();
+		await symlink(path, join(directory, 'tools', command));
+	}
+
 	await mkdir(join(directory, 'home'));
 
 	for (const command of ['domfiles', 'domfiles-sync']) {
@@ -299,7 +321,7 @@ export async function createFixture(directory: string): Promise<void> {
 		join(share, 'domlib')
 	);
 
-	for (const module of ['lock', 'recovery', 'repository']) {
+	for (const module of ['lock', 'recovery', 'report', 'repository']) {
 		await copyFile(
 			join(REPOSITORY, 'home/.local/share/domfiles/sync', module),
 			join(share, 'domfiles/sync', module)
@@ -334,13 +356,17 @@ export async function createFixture(directory: string): Promise<void> {
 // The temporary directory may appear under its original or resolved path, and
 // the checkout path determines the update ID. Replace the host name on both
 // platforms because only macOS gets it from the `scutil` stub.
-function normalizeOutput(output: string, directory: string) {
+export function normalizeOutput(output: string, directory: string): string {
 	return stripVTControlCharacters(output)
 		.replaceAll(realpathSync(directory), '<directory>')
 		.replaceAll(directory, '<directory>')
 		.replaceAll(/(?<=refs\/domfiles-sync\/|update-)\d+-\d+/g, '<id>')
 		.replaceAll(/\b[\da-f]{40}\b/g, '<commit>')
-		.replaceAll(/(?<=^· Syncing domfiles on ).+$/gm, '<host>')
+		.replaceAll(/^(domfiles sync(?: [a-z-]+)? · ).+$/gm, '$1<host>')
+		.replaceAll(
+			/(?<=^[×✓▴] Sync .+ · )(?:\d+ min )?\d+(?:\.\d+)? s$/gm,
+			'<time>'
+		)
 		.replaceAll(/^hint:.*\n/gm, '');
 }
 
@@ -446,7 +472,7 @@ export function startCommand(
 			env: {
 				COMMAND_LOG: join(directory, 'commands.log'),
 				HOME: join(directory, 'home'),
-				PATH: `${join(directory, 'stubs')}:${process.env.PATH ?? ''}`,
+				PATH: fixturePath(directory),
 				// Keep macOS `sh` from filling in the login shell.
 				SHELL: '/bin/sh',
 				...env,

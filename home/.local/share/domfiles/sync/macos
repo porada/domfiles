@@ -1,46 +1,153 @@
 #!/bin/sh
 
-# Applies macOS preferences and restarts affected apps only on macOS.
+# Applies preferences on macOS and restarts only the affected applications.
 sync_macos() (
-  __print_heading 'Configuring macOS'
-  __continue_on_macos 'domfiles sync macos'
+  if ! __is_macos; then
+    if [ "${stage-}" = macos ]; then
+      sync_line 2 '–' 'Skipped macOS settings on this system'
+    fi
+    return 0
+  fi
 
-  # Enable full keyboard access for all controls.
-  __ defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+  sync_select_section 'macOS settings'
 
-  # Disable window animations and Get Info animations in Finder.
-  __ defaults write NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false
-  __ defaults write com.apple.finder DisableAllAnimations -bool true
+  newline='
+'
+  # Record the restart before writing. If sync stops after saving the change,
+  # the next run still needs to restart the app even if the setting matches.
+  plan_restart() {
+    restart_pending=false
+    if [ -n "$1" ] && [ ! -f "$DOMFILES_STATE_DIR/restart-$1" ]; then
+      touch "$DOMFILES_STATE_DIR/restart-$1"
+      restart_pending=true
+    fi
+  }
 
-  # Show Library in Finder.
-  __ chflags nohidden "$HOME/Library"
+  # `defaults` prints 1 for both the integer 1 and the boolean true. Check
+  # the type and value in the same scope as the write.
+  preference() {
+    domain="$1"
+    key="$2"
+    flag="$3"
+    value="$4"
+    label="$5"
+    app="${6-}"
+    expected="$value"
+    case "$flag" in
+      -bool)
+        kind=boolean
+        if [ "$value" = true ]; then
+          expected=1
+        else
+          expected=0
+        fi
+        ;;
+      -int) kind=integer ;;
+      -string) kind=string ;;
+    esac
 
-  # Disable font smoothing.
-  __ defaults -currentHost write -g AppleFontSmoothing -int 0
+    set --
+    if [ "$domain" = -g ]; then
+      set -- -currentHost
+    fi
 
-  # Disable screenshot thumbnails.
-  __ defaults write com.apple.screencapture show-thumbnail -bool false
+    if preference_matches "$@"; then
+      return 0
+    fi
 
-  # Disable prompt line marks.
-  __ defaults write com.apple.Terminal ShowLineMarks -int 0
+    plan_restart "$app"
+    if __suppress __ defaults "$@" write "$domain" "$key" "$flag" "$value"; then
+      sync_changed "$label"
+      return 0
+    fi
 
-  # Set Dock icons to a specific size and make hidden applications translucent.
-  __ defaults write com.apple.dock tilesize -int 48
-  __ defaults write com.apple.dock showhidden -bool true
+    # `defaults` can fail after saving. Report any confirmed change and keep
+    # the restart pending if the new value can’t be read.
+    if preference_matches "$@"; then
+      sync_changed "$label"
+    elif [ "$checked" = true ] && [ "$restart_pending" = true ]; then
+      rm -f "$DOMFILES_STATE_DIR/restart-$app"
+    fi
 
-  # Set a consistent clock style on the login screen.
-  __ defaults write com.apple.loginwindow ClockFontIdentifier -string rounded
-  __ defaults write com.apple.loginwindow ClockFontWeight -int 500
+    if [ "$domain" = com.apple.AppStore ]; then
+      sync_warning appstore "\`defaults\` failed while writing \`$key\` for the App Store"
+    else
+      sync_error "\`defaults\` failed while writing \`$key\` in \`$domain\`"
+      return 1
+    fi
+  }
 
-  # Disable autoplay in the App Store.
-  __ defaults write com.apple.AppStore AutoPlayVideoSetting -string off || true
-  __ defaults write com.apple.AppStore UserSetAutoPlayVideoSetting -int 1 || true
+  # Preserve newlines in string values, apart from the output delimiter.
+  preference_matches() {
+    checked=false
+    current="$(defaults "$@" read "$domain" "$key" 2> /dev/null && printf x)" || return 1
+    current_kind="$(defaults "$@" read-type "$domain" "$key" 2> /dev/null)" || return 1
+    checked=true
+    [ "$current" = "$expected${newline}x" ] && [ "$current_kind" = "Type is $kind" ]
+  }
 
-  # Don’t prompt for reviews.
-  __ defaults write com.apple.AppStore InAppReviewEnabled -bool false || true
+  # Restart apps on exit so a later failure can’t leave earlier changes pending.
+  # shellcheck disable=SC2329
+  restart_apps() {
+    for app in Dock Finder SystemUIServer; do
+      pending="$DOMFILES_STATE_DIR/restart-$app"
+      [ -f "$pending" ] || continue
 
-  # Quit the printer app when finished.
-  __ defaults write com.apple.print.PrintingPrefs 'Quit When Finished' -bool true
+      # An app that’s already closed will load the settings at launch. Only
+      # exit status 1 from `pgrep` confirms that no process matched.
+      running=0
+      pgrep -u "$(id -u)" -x "$app" > /dev/null || running="$?"
+      if [ "$running" -eq 1 ]; then
+        rm -f "$pending"
+      elif __suppress __ killall "$app"; then
+        rm -f "$pending"
+        sync_changed "Restarted $app"
+      else
+        sync_warning macos "Failed to restart $app"
+      fi
+    done
+  }
+  trap 'restart_apps' EXIT
+
+  preference NSGlobalDomain AppleKeyboardUIMode -int 3 'Enabled full keyboard access'
+  preference NSGlobalDomain NSAutomaticWindowAnimationsEnabled -bool false \
+    'Disabled automatic window animations' Finder
+  preference com.apple.finder DisableAllAnimations -bool true 'Disabled Finder animations' Finder
+
+  case "$(stat -f '%Sf' "$HOME/Library" 2> /dev/null || printf unknown)" in
+    *hidden* | *unknown*)
+      plan_restart Finder
+      if ! __suppress __ chflags nohidden "$HOME/Library"; then
+        if flags="$(stat -f '%Sf' "$HOME/Library" 2> /dev/null)"; then
+          case "$flags" in
+            *hidden*)
+              if [ "$restart_pending" = true ]; then
+                rm -f "$DOMFILES_STATE_DIR/restart-Finder"
+              fi
+              ;;
+            *) sync_changed 'Made the Library folder visible' ;;
+          esac
+        fi
+        sync_error '`chflags` failed while making the Library folder visible'
+        return 1
+      fi
+      sync_changed 'Made the Library folder visible'
+      ;;
+  esac
+
+  preference -g AppleFontSmoothing -int 0 'Disabled font smoothing'
+  preference com.apple.screencapture show-thumbnail -bool false \
+    'Disabled screenshot thumbnails' SystemUIServer
+  preference com.apple.Terminal ShowLineMarks -int 0 'Disabled Terminal prompt marks'
+  preference com.apple.dock tilesize -int 48 'Set the Dock icon size to 48 pixels' Dock
+  preference com.apple.dock showhidden -bool true 'Made hidden apps translucent in the Dock' Dock
+  preference com.apple.loginwindow ClockFontIdentifier -string rounded 'Set the login clock font'
+  preference com.apple.loginwindow ClockFontWeight -int 500 'Set the login clock weight'
+  preference com.apple.AppStore AutoPlayVideoSetting -string off 'Disabled App Store video autoplay'
+  preference com.apple.AppStore UserSetAutoPlayVideoSetting -int 1 'Saved the autoplay preference'
+  preference com.apple.AppStore InAppReviewEnabled -bool false 'Disabled App Store review prompts'
+  preference com.apple.print.PrintingPrefs 'Quit When Finished' -bool true \
+    'Set the printer app to quit when finished'
 
   # Enable Touch ID for `sudo`.
   if ! __is_ci; then
@@ -49,26 +156,28 @@ sync_macos() (
 
     if [ ! -e "$sudo_local" ]; then
       if ! __is_stdin_tty; then
-        __print_warning 'Enabling Touch ID for `sudo` requires an interactive terminal'
+        sync_skipped 'Skipped Touch ID setup in this non-interactive run'
       else
-        __print_heading 'Enabling Touch ID for `sudo`'
+        sync_detail 'Enabling Touch ID for `sudo`'
 
-        if ! __ sudo sh -c 'umask 222 && printf "%s\n" "$2" > "$1"' \
+        if sync_run sudo sh -c 'umask 222 && printf "%s\n" "$2" > "$1"' \
           sh "$sudo_local" "$touch_id_rule"; then
-          __print_error 'Failed to enable Touch ID for `sudo`'
+          sync_changed 'Enabled Touch ID for `sudo`'
+        else
+          sync_warning macos 'Failed to enable Touch ID for `sudo`'
         fi
       fi
     elif grep -Eq '^[[:space:]]*auth[[:space:]]+sufficient[[:space:]]+pam_tid\.so([[:space:]]|$)' \
       "$sudo_local"; then
-      __print_confirmation 'Touch ID enabled for `sudo`'
+      :
     else
       grep_status="$?"
 
       if [ "$grep_status" -eq 1 ]; then
-        __print_warning \
+        sync_warning macos \
           "Add \`auth sufficient pam_tid.so\` to \`$sudo_local\` to enable Touch ID for \`sudo\`"
       else
-        __print_error "Failed to read \`$sudo_local\`"
+        sync_warning macos "Failed to read \`$sudo_local\`"
       fi
     fi
   fi
@@ -96,25 +205,21 @@ sync_macos() (
     )"
 
     if [ -z "$power_adapter_sleep" ]; then
-      __print_error 'Failed to read the automatic sleep setting on power adapter'
+      sync_warning macos 'Failed to read the automatic sleep setting on AC power'
     elif [ "$power_adapter_sleep" = 0 ]; then
-      __print_confirmation 'Automatic sleep disabled on power adapter'
+      :
     else
       if ! __is_stdin_tty; then
-        __print_warning 'Disabling automatic sleep on power adapter requires an interactive terminal'
+        sync_skipped 'Skipped changing automatic sleep in this non-interactive run'
       else
-        __print_heading 'Disabling automatic sleep on power adapter'
+        sync_detail 'Disabling automatic sleep on AC power'
 
-        if ! __ sudo pmset -c sleep 0; then
-          __print_error 'Failed to disable automatic sleep on power adapter'
+        if sync_run sudo pmset -c sleep 0; then
+          sync_changed 'Disabled automatic sleep on AC power'
+        else
+          sync_warning macos 'Failed to disable automatic sleep on AC power'
         fi
       fi
     fi
   fi
-
-  __print_heading_dimmed 'Restarting affected apps'
-
-  __ killall Dock || true
-  __ killall Finder || true
-  __ killall SystemUIServer || true
 )

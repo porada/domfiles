@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reports a cleanup warning for another package and continues pruning 1`] = `
+"
+domfiles sync clean · <host>
+
+Maintenance
+
+Error: Permission denied @ apply2files - /opt/homebrew/Cellar/foo/1.0
+
+  ▴ Failed to finish Homebrew cleanup
+
+pruned
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Resolve the cleanup issue, then retry:
+
+domfiles sync clean
+
+"
+`;
+
+exports[`reports a cleanup warning for the old Tailscale keg and continues pruning 1`] = `
+"
+domfiles sync clean · <host>
+
+Maintenance
+
+Error: Permission denied @ apply2files - /opt/homebrew/Cellar/tailscale/1.82.0
+
+  ▴ Failed to remove the old Tailscale installation during Homebrew cleanup
+
+pruned
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Run locally and approve Tailscale setup:
+
+domfiles sync install
+
+  2. Retry cleanup after setup succeeds:
+
+domfiles sync clean
+
+"
+`;

@@ -1,0 +1,571 @@
+#!/bin/sh
+
+sync_already_updated() {
+  [ "${sync_updated-}" = "$1" ]
+}
+
+# Opens the section on its first visible item, even across stage subshells.
+sync_begin() {
+  sync_read_report || return "$?"
+  if [ "$sync_section" != "$sync_last_section" ]; then
+    printf '\n'
+    sync_paint 1 "$sync_section"
+    printf '\n'
+    sync_event section "$sync_section"
+    if [ "$sync_gap" = true ]; then
+      sync_event gap false
+    fi
+  elif [ "$sync_gap" = true ]; then
+    printf '\n'
+    sync_event gap false
+  fi
+}
+
+# If a later stage fails, the summary lists the sections that made changes.
+sync_changed() {
+  sync_begin
+  sync_event changed "$sync_section"
+  sync_line '' '✓' "$1" '1;32'
+}
+
+sync_checked() {
+  sync_begin
+  sync_line 2 '✓' "$1"
+}
+
+# Reads tenths of a second, falling back to whole seconds if jq fails.
+sync_clock() {
+  if command -v jq > /dev/null && jq -nr 'now * 10 | floor' 2> /dev/null; then
+    return 0
+  fi
+
+  printf '%s0\n' "$(date +%s)"
+}
+
+sync_command() {
+  if [ "$DOMFILES_SUPPRESSED" = false ] || __is_ci; then
+    sync_begin
+    sync_paint 2 "  \$ $(sync_text "$(__quote_params "$@")")" >&2
+    printf '\n' >&2
+  fi
+}
+
+sync_detail() {
+  sync_begin
+  sync_line 2 '' "$1"
+}
+
+# Fits the dependency command’s plain checks into rows. Keep unfamiliar or
+# long version strings on a line of their own.
+sync_environment() (
+  sync_select_section Environment
+  status=0
+  checks="$(__domfiles dependencies 2>&1)" || status="$?"
+
+  if [ -n "$checks" ]; then
+    sync_begin
+    columns=4
+    if [ "$sync_width" -gt 0 ] && [ "$sync_width" -lt 78 ]; then
+      columns=2
+    fi
+
+    printf '%s\n' "$checks" | awk -v columns="$columns" '
+      function flush() {
+        if (row != "") print "  " row
+        row = ""
+        count = 0
+      }
+      $1 != "✓" {
+        flush()
+        print "  " $0
+        next
+      }
+      {
+        label = $2
+        if (NF > 2 && $2 != "ssh") {
+          version = $NF
+          sub(/^v/, "", version)
+          if (version !~ /^[0-9]/) {
+            flush()
+            print "  " $0
+            next
+          }
+          label = label " " version
+        }
+        if (length(label) > 16) flush()
+        if (count) row = row sprintf("%*s", 18 - previous, "")
+        row = row "✓ " label
+        previous = length(label)
+        count++
+        if (count == columns || previous > 16) flush()
+      }
+      END { flush() }
+    ' | while IFS= read -r row; do
+      case "$row" in
+        '  ✓ '*) sync_paint 2 "$row" ;;
+        *) sync_paint '1;33' "$row" ;;
+      esac
+      printf '\n'
+    done
+  fi
+  if [ "$status" -ne 0 ]; then
+    sync_warning environment 'Some dependencies need attention'
+  fi
+)
+
+sync_error() {
+  sync_begin
+  sync_line '1;31' '×' "$1" >&2
+}
+
+# Shares report events through the lock owner’s run file. Never store command
+# output, paths, or free-form messages in the event stream.
+sync_event() {
+  printf '%s %s\n' "$1" "$2" >> "$DOMFILES_STATE_DIR/run"
+}
+
+# A waiting sync can reconstruct the verdict and next steps from the exit
+# status and warning codes.
+sync_finish() {
+  sync_count=0
+  for sync_code in $sync_warnings; do
+    sync_count=$((sync_count + 1))
+  done
+
+  if [ "$1" -ne 0 ]; then
+    sync_style='1;31'
+    sync_result='× Sync failed'
+  elif [ "$sync_count" -gt 0 ]; then
+    sync_style='1;33'
+    sync_result="▴ Sync complete with $sync_count warning"
+    if [ "$sync_count" -ne 1 ]; then
+      sync_result="${sync_result}s"
+    fi
+  else
+    sync_style='1;32'
+    sync_result='✓ Sync complete'
+  fi
+
+  sync_elapsed=$(($(sync_clock) - sync_started))
+  if [ "$sync_elapsed" -lt 0 ]; then
+    sync_elapsed=0
+  fi
+
+  if [ "$sync_elapsed" -ge 600 ]; then
+    sync_time="$((sync_elapsed / 600)) min $((sync_elapsed / 10 % 60)) s"
+  else
+    sync_time="$((sync_elapsed / 10)).$((sync_elapsed % 10)) s"
+  fi
+
+  printf '\n'
+  sync_paint "$sync_style" "$sync_result"
+  if [ "$sync_width" -gt 0 ] && [ "$((${#sync_result} + ${#sync_time} + 3))" -gt "$sync_width" ]; then
+    printf '\n  '
+  else
+    sync_paint 2 ' · '
+  fi
+  sync_paint 2 "$sync_time"
+  printf '\n'
+
+  sync_steps=0
+  sync_suggested='|'
+  if [ "$1" -ne 0 ]; then
+    if [ -n "$sync_changes" ]; then
+      sync_line 2 '' "Changes applied · $sync_changes"
+    fi
+    # The saved result doesn’t say which stages ran.
+    if [ "${2-}" != reused ] && [ -n "$sync_remaining" ]; then
+      sync_line 2 '' "Sync stopped before $sync_remaining"
+    fi
+    if [ "${sync_saved-false}" = true ]; then
+      # shellcheck disable=SC2154
+      sync_step 'Inspect the saved changes' \
+        "$(__quote_params git -C "$DOMFILES" stash show -p "$repository_update_refs/saved")"
+      sync_step "To restore them separately, switch to a clean worktree at \`$repository_update_refs/original\` and run this command there" \
+        "git stash apply --index $repository_update_refs/saved"
+    fi
+    sync_step 'Resolve the error, then retry the sync' "$sync_invocation"
+  fi
+
+  for sync_code in $sync_warnings; do
+    case "$sync_code" in
+      repository) sync_step 'Check the repository, then retry the sync' "$sync_invocation" ;;
+      setup) sync_step 'Check the SSH configuration, then retry setup' 'domfiles sync setup' ;;
+      install)
+        case " $sync_warnings " in
+          *' tailscale '*) ;;
+          *) sync_step 'Resolve the package issue, then retry installation' 'domfiles sync install' ;;
+        esac
+        ;;
+      migrate) sync_step 'Check Homebrew, then retry migration' 'domfiles sync migrate' ;;
+      appstore) sync_step 'Review the affected settings in the App Store' ;;
+      macos) sync_step 'Check the settings, then retry locally' 'domfiles sync macos' ;;
+      update) sync_step 'Resolve the plugin issue, then retry updates' 'domfiles sync update' ;;
+      tailscale)
+        sync_step 'Run locally and approve Tailscale setup' 'domfiles sync install'
+        sync_step 'Retry cleanup after setup succeeds' 'domfiles sync clean'
+        ;;
+      clean) sync_step 'Resolve the cleanup issue, then retry' 'domfiles sync clean' ;;
+      environment) sync_step 'Check the affected dependencies' 'domfiles dependencies' ;;
+    esac
+  done
+
+  if [ "$sync_steps" -gt 0 ]; then
+    printf '\n'
+  fi
+}
+
+# Starts the clock and prints the command and machine name once per invocation.
+sync_header() {
+  sync_started="$(sync_clock)"
+  sync_machine="$(__pretty_hostname 2> /dev/null || uname -n)"
+  sync_name=domfiles
+  if [ -t 1 ] && [ -z "${NO_COLOR-}" ] && [ "${TERM-}" != dumb ]; then
+    sync_name=' domfiles '
+  fi
+
+  printf '\n'
+  sync_paint '1;7' "$sync_name"
+  printf ' '
+  sync_verb="${sync_invocation#domfiles }"
+  sync_paint 1 "$sync_verb"
+  if [ "$sync_width" -gt 0 ] && [ "$((${#sync_name} + ${#sync_verb} + ${#sync_machine} + 4))" -gt "$sync_width" ]; then
+    printf '\n'
+    sync_line '' on "$sync_machine"
+  else
+    printf ' · %s\n' "$sync_machine"
+  fi
+}
+
+sync_help() {
+  sync_measure
+  printf '%s\n\n' 'Usage: domfiles sync [option | stage]' 'Run all stages with no arguments.'
+  sync_line '' '--core  ' 'Refresh links and install missing packages'
+  sync_line '' '--help  ' 'Show this help'
+  printf '\n'
+  sync_line '' 'clean   ' 'Prune caches and stale files'
+  sync_line '' 'install ' 'Upgrade packages and run setup hooks'
+  sync_line '' 'macos   ' 'Apply preferences and restart affected apps'
+  sync_line '' 'migrate ' 'Remove retired packages and skill links'
+  sync_line '' 'setup   ' 'Link files and skills, set permissions, and check SSH'
+  sync_line '' 'update  ' 'Update global skills and Fish and Vim plugins'
+  printf '\n'
+  sync_wrap 0 'Only full and core syncs check for updates, and only on `master`.'
+  printf '\n'
+  sync_wrap 0 'Full, core, and install runs also use a frozen pnpm install when Node.js and pnpm are available and tracked files have no staged or unstaged changes.'
+  printf '\n'
+  sync_wrap 0 'Each mode recovers interrupted updates first. Warnings alone leave the exit status at zero.'
+}
+
+# Sets up the report before acquiring the lock. A restart adopts the original
+# clock and exit handler when it verifies the lock holder.
+sync_init() {
+  sync_invocation="domfiles sync${1:+ $1}"
+  sync_measure
+  sync_started=''
+  sync_warnings=''
+  sync_changes=''
+  sync_updated=''
+  sync_saved=false
+  sync_select_section Repository
+
+  if [ -z "${DOMFILES_SYNC_LOCK_HOLDER-}" ]; then
+    sync_header
+    trap 'status=$?; if [ "$status" -ne 0 ]; then sync_finish "$status"; fi' EXIT
+  fi
+}
+
+# Balances prose inside the available width, keeping paths and URLs whole.
+# Arguments are text style, mark, message, and an optional separate mark style.
+sync_line() (
+  message="$(sync_text "$3")"
+  prefix="$2"
+  if [ -n "$prefix" ]; then
+    prefix="$prefix "
+  fi
+
+  # In the C locale the shell counts UTF-8 bytes for the one-column marks.
+  case "$2" in
+    ✓ | × | ▴ | –) indent=4 ;;
+    *) indent=$((2 + ${#prefix})) ;;
+  esac
+  if [ "$sync_width" -gt 0 ]; then
+    message="$(sync_wrap "$indent" "$message")"
+  fi
+
+  printf '  '
+  if [ "$#" -eq 4 ]; then
+    sync_paint "$4" "$prefix"
+    sync_paint "$1" "$message"
+  else
+    sync_paint "$1" "$prefix$message"
+  fi
+  printf '\n'
+)
+
+# Leave prose unwrapped when the terminal size is unknown.
+sync_measure() {
+  sync_width=0
+  if [ -t 1 ] && { size="$(__terminal_get_available_size 0)"; } <&1; then
+    sync_width="${size##* }"
+    if [ "$sync_width" -lt 40 ]; then
+      sync_width=40
+    fi
+  fi
+}
+
+sync_paint() {
+  if [ -n "$1" ] && [ -t 1 ] && [ -z "${NO_COLOR-}" ] && [ "${TERM-}" != dumb ]; then
+    printf '\033[%sm%s\033[0m' "$1" "$2"
+  else
+    printf '%s' "$2"
+  fi
+}
+
+# Use a longer delimiter when the path itself contains backticks.
+sync_path() (
+  fence='`'
+  case "$1" in
+    *'`'*)
+      while :; do
+        case "$1" in
+          *"$fence"*) fence="$fence"'`' ;;
+          *) break ;;
+        esac
+      done
+      printf '%s %s %s' "$fence" "$1" "$fence"
+      ;;
+    *) printf '`%s`' "$1" ;;
+  esac
+)
+
+# The first three lines identify the sync holding the lock. Only the lines
+# that follow describe what it has done.
+sync_read_report() {
+  sync_saved=false
+  sync_updated=''
+  sync_last_section=''
+  sync_gap=false
+  sync_warnings=''
+  sync_changes=''
+  {
+    for _ in owner checkout request; do
+      IFS= read -r sync_value || return
+    done
+
+    while read -r sync_key sync_value; do
+      case "$sync_key" in
+        updated) sync_updated="$sync_value" ;;
+        saved) sync_saved=true ;;
+        started) sync_started="$sync_value" ;;
+        section) sync_last_section="$sync_value" ;;
+        gap) sync_gap="$sync_value" ;;
+        warning) sync_warnings="${sync_warnings:+$sync_warnings }$sync_value" ;;
+        changed)
+          case ", $sync_changes, " in
+            *", $sync_value, "*) ;;
+            *) sync_changes="${sync_changes:+$sync_changes, }$sync_value" ;;
+          esac
+          ;;
+      esac
+    done
+  } < "$DOMFILES_STATE_DIR/run"
+}
+
+# Keeps interactive commands on the terminal. For piped output, captures only
+# the exit status so the reader sees the output as it arrives.
+sync_relay() (
+  # These commands can prompt or take over the screen. Mark the handoff
+  # and return without reserving space for a potentially silent run.
+  case "$*" in
+    'brew install '* | 'brew upgrade '* | 'chsh '* | 'pnpm '*' exec skills update '* | 'sudo '* | 'vim -c '*)
+      if [ -t 1 ] || [ -t 2 ]; then
+        if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
+          sync_detail "Running \`$1\`"
+        fi
+        status=0
+        "$@" || status="$?"
+        if [ "$status" -eq 0 ]; then
+          sync_detail "\`$1\` finished"
+        else
+          sync_detail "\`$1\` exited with status $status"
+        fi
+        return "$status"
+      fi
+      ;;
+  esac
+
+  exec 3>&1
+  result="$(
+    {
+      {
+        status=0
+        # A detached child such as Git maintenance must not hold either pipe open.
+        "$@" 2>&1 3>&- 5>&- || status="$?"
+        printf '%s' "$status" >&5
+      } | sync_stream "$@" >&3
+    } 5>&1
+  )" || return
+  return "${result:-1}"
+)
+
+sync_run() {
+  sync_command "$@" || return
+  sync_relay "$@"
+}
+
+# Defers the heading until the first item so empty sections stay hidden.
+sync_select_section() {
+  sync_section="$1"
+}
+
+sync_skipped() {
+  sync_begin
+  sync_line 2 '–' "$1"
+}
+
+# Prints each suggested command once, in the order the reader should run it.
+sync_step() {
+  sync_action="${2-$1}"
+  case "$sync_suggested" in
+    *"|$sync_action|"*) return 0 ;;
+  esac
+
+  if [ "$sync_steps" -eq 0 ]; then
+    printf '\n'
+    sync_paint 1 'Next steps'
+  fi
+  sync_suggested="$sync_suggested$sync_action|"
+  sync_steps=$((sync_steps + 1))
+  printf '\n'
+  if [ "$#" -eq 1 ]; then
+    sync_line '' "$sync_steps." "$1"
+  else
+    sync_line '' "$sync_steps." "$1:"
+    printf '\n'
+    sync_paint '1;36' "$2"
+    printf '\n'
+  fi
+}
+
+# Surrounds external output with space only if the command writes something.
+# Keep the cleanup diagnosis specific to a permission error in a Tailscale keg.
+sync_stream() (
+  # One read per block passes even a partial line through immediately.
+  # Preserve newlines so an unterminated last line gets its own separator.
+  first=true
+  found=false
+  partial=''
+  newline='
+'
+  while :; do
+    block="$(dd bs=16384 count=1 2> /dev/null && printf x)" || return
+    [ "$block" != x ] || break
+    if [ "$first" = true ]; then
+      if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
+        sync_begin
+      fi
+      printf '\n'
+      first=false
+    fi
+    last="${block%x}"
+    printf '%s' "$last" || return
+
+    # Inspect cleanup output only after forwarding it. Match a single line
+    # even when the error and the path arrive in different blocks.
+    if [ "$*" = 'brew cleanup --prune=all' ] && [ "$found" = false ]; then
+      partial="$partial$last"
+      while :; do
+        case "${partial%%"$newline"*}" in
+          *'Permission denied'*'/Cellar/tailscale/'*)
+            sync_event tailscale true
+            found=true
+            break
+            ;;
+        esac
+        case "$partial" in
+          *"$newline"*) partial="${partial#*"$newline"}" ;;
+          *) break ;;
+        esac
+      done
+    fi
+  done
+
+  if [ "$first" = false ]; then
+    case "$last" in
+      *"$newline") ;;
+      *) printf '\n' ;;
+    esac
+    sync_event gap true
+  fi
+)
+
+# Uses the same home directory abbreviation as other domfiles commands.
+sync_text() {
+  case "$1" in
+    *"$HOME"*) __print_styled '' '%s' -- "$1" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# Records a best-effort failure and its retry category.
+sync_warning() {
+  sync_begin
+  sync_event warning "$1"
+  sync_line '1;33' '▴' "$2"
+}
+
+# Balances lines by finding the narrowest width that adds no extra lines.
+sync_wrap() (
+  indent="$1"
+  message="$2"
+  if [ "$sync_width" -gt 0 ] && [ "$((indent + ${#message}))" -gt "$sync_width" ]; then
+    printf '%s\n' "$message" | awk -v room="$((sync_width - indent))" -v indent="$indent" '
+      function wrap(width, emit,    i, line, count) {
+        count = 1
+        for (i = 1; i <= n; i++) {
+          if (length(line) && length(line) + length(word[i]) + 1 > width) {
+            if (emit) printf "%s\n%*s", line, indent, ""
+            line = ""
+            count++
+          }
+          line = line (length(line) ? " " : "") word[i]
+        }
+        if (emit) print line
+        return count
+      }
+      {
+        # Keep quoted paths and trailing file names together, including spaces.
+        n = 0
+        text = $0
+        sub(/^ +/, "", text)
+        while (match(text, /^(~?\/.*|[^ ]+)/)) {
+          size = RLENGTH
+          if (match(text, /^`+/)) {
+            fence = substr(text, 1, RLENGTH)
+            end = index(substr(text, RLENGTH + 1), fence)
+            if (end) {
+              size = length(fence) * 2 + end - 1
+              match(substr(text, size + 1), /^[^ ]*/)
+              size += RLENGTH
+            }
+          }
+          word[++n] = substr(text, 1, size)
+          text = substr(text, size + 1)
+          sub(/^ +/, "", text)
+        }
+        lines = wrap(room, 0)
+        low = 1
+        high = room
+        while (low < high) {
+          mid = int((low + high) / 2)
+          if (wrap(mid, 0) > lines) low = mid + 1
+          else high = mid
+        }
+        wrap(low, 1)
+      }
+    '
+  else
+    printf '%s\n' "$message"
+  fi
+)

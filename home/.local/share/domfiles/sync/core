@@ -1,8 +1,7 @@
 #!/bin/sh
 
-# Refreshes managed links, installs missing Homebrew packages with their
-# applicable hooks, and installs the checkout’s pnpm dependencies. Skips the
-# remaining machine setup of a full sync.
+# Refreshes links, installs missing packages, and checks whether it’s safe
+# to install project dependencies. Only new packages run their setup hooks.
 sync_core() (
   retire_agent_skill_links
   link_domfiles

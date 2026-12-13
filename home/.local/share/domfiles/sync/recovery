@@ -12,7 +12,7 @@ repository_update_worktree="$DOMFILES_STATE_DIR/update-$repository_update_id.wor
 # Runs the update in the sync process so its signal traps can start recovery.
 # Skips the update if the checkout lock is unavailable.
 apply_repository_update() {
-  lock_repository_update || return 0
+  lock_repository_update update || return 0
   repository_update_locked=true
   repository_update_status=0
   rebase_repository_update || repository_update_status="$?"
@@ -65,7 +65,7 @@ check_added_switch_path() (
 
     if [ "$exact_status" -eq 1 ]; then
       if [ -z "$rest" ] || [ -L "$node" ] || [ ! -d "$node" ]; then
-        __print_info "Sync cannot add \`$1\` because \`${respelled:-$prefix}\` has a different spelling on disk. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+        sync_detail "Sync cannot add $(sync_path "$1") because $(sync_path "${respelled:-$prefix}") has a different spelling on disk. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
         return 1
       fi
 
@@ -94,7 +94,7 @@ check_added_switch_path() (
       esac
 
       if [ -n "$respelled" ]; then
-        __print_info "Sync cannot add \`$1\` because \`$respelled\` has a different spelling on disk. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+        sync_detail "Sync cannot add $(sync_path "$1") because $(sync_path "$respelled") has a different spelling on disk. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
         return 1
       fi
 
@@ -105,10 +105,10 @@ check_added_switch_path() (
 
       case "$untracked_status" in
         0)
-          __print_info "Creating a directory for \`$1\` would overwrite the local file or symlink at \`$prefix\`. Even if Git ignores it, move it outside the checkout and rerun your sync command"
+          sync_detail "Creating a directory for $(sync_path "$1") would overwrite the local file or symlink at $(sync_path "$prefix"). Even if Git ignores it, move it outside the checkout and rerun your sync command"
           ;;
         1)
-          __print_info "Sync cannot add \`$1\` because \`$prefix\` is in the way. Git did not list it as untracked and may track it under another spelling. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+          sync_detail "Sync cannot add $(sync_path "$1") because $(sync_path "$prefix") is in the way. Git did not list it as untracked and may track it under another spelling. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
           ;;
         *)
           return 2
@@ -122,7 +122,7 @@ check_added_switch_path() (
   done
 
   if [ -n "$respelled" ]; then
-    __print_info "Sync cannot add \`$1\` because \`$respelled\` has a different spelling on disk. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+    sync_detail "Sync cannot add $(sync_path "$1") because $(sync_path "$respelled") has a different spelling on disk. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
     return 1
   fi
 
@@ -133,10 +133,10 @@ check_added_switch_path() (
 
     case "$untracked_status" in
       0)
-        __print_info "The update would overwrite a local file or symlink at \`$1\`. Even if Git ignores it, move it outside the checkout and rerun your sync command"
+        sync_detail "The update would overwrite a local file or symlink at $(sync_path "$1"). Even if Git ignores it, move it outside the checkout and rerun your sync command"
         ;;
       1)
-        __print_info "Sync cannot add \`$1\` because \`$1\` is in the way. Git did not list it as untracked and may track it under another spelling. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+        sync_detail "Sync cannot add $(sync_path "$1") because $(sync_path "$1") is in the way. Git did not list it as untracked and may track it under another spelling. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
         ;;
       *)
         return 2
@@ -217,13 +217,13 @@ check_added_switch_path() (
 
     case "$record" in
       d*)
-        __print_info "Replacing the directory \`$1\` with a file would delete the untracked directory \`$entry\` and its contents. Even if Git ignores it, move it outside the checkout and rerun your sync command"
+        sync_detail "Replacing the directory $(sync_path "$1") with a file would delete the untracked directory $(sync_path "$entry") and its contents. Even if Git ignores it, move it outside the checkout and rerun your sync command"
         ;;
       f*)
-        __print_info "Replacing the directory \`$1\` with a file would delete the local file or symlink at \`$entry\`. Even if Git ignores it, move it outside the checkout and rerun your sync command"
+        sync_detail "Replacing the directory $(sync_path "$1") with a file would delete the local file or symlink at $(sync_path "$entry"). Even if Git ignores it, move it outside the checkout and rerun your sync command"
         ;;
       *)
-        __print_info "Sync cannot add \`$1\` because \`$entry\` is in the way. Git did not list it as untracked and may track it under another spelling. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+        sync_detail "Sync cannot add $(sync_path "$1") because $(sync_path "$entry") is in the way. Git did not list it as untracked and may track it under another spelling. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
         ;;
     esac
   done
@@ -278,23 +278,23 @@ check_repository_switch() (
   head="$(git -C "$DOMFILES" symbolic-ref --quiet HEAD)" || head_status="$?"
 
   if [ "$head_status" -ge 2 ]; then
-    __print_info 'Sync could not identify the current branch'
+    sync_detail 'Sync could not identify the current branch'
     return 2
   fi
 
   if [ "$head_status" -eq 1 ] || [ "$head" != refs/heads/master ]; then
-    __print_info 'The checkout is no longer on `master`'
+    sync_detail 'The checkout is no longer on `master`'
     return 1
   fi
 
   if [ "$1" != branch-moved ]; then
     if ! master="$(git -C "$DOMFILES" rev-parse --quiet --verify refs/heads/master)"; then
-      __print_info 'Sync could not resolve `master` to a commit'
+      sync_detail 'Sync could not resolve `master` to a commit'
       return 2
     fi
 
     if [ "$master" != "$repository_update_r0" ] && [ "$master" != "$repository_update_r1" ]; then
-      __print_info '`master` points to a commit outside this update'
+      sync_detail '`master` points to a commit outside this update'
       return 1
     fi
   else
@@ -302,12 +302,12 @@ check_repository_switch() (
     # changes or if the new tip already contains exactly what was staged.
     if ! master_tree="$(git -C "$DOMFILES" rev-parse --quiet --verify 'refs/heads/master^{tree}')" \
       || ! original_tree="$(git -C "$DOMFILES" rev-parse --quiet --verify "$repository_update_r0^{tree}")"; then
-      __print_info 'Sync could not compare the trees of `master` and the original commit'
+      sync_detail 'Sync could not compare the trees of `master` and the original commit'
       return 2
     fi
 
     if [ "$master_tree" != "$original_tree" ] && [ "$master_tree" != "$repository_update_i0" ]; then
-      __print_info 'The tree at the new tip of `master` differs from both the original tree and the saved index'
+      sync_detail 'The tree at the new tip of `master` differs from both the original tree and the saved index'
       return 1
     fi
   fi
@@ -317,38 +317,38 @@ check_repository_switch() (
 
   case "$operation_status" in
     0)
-      __print_info 'Git may still have an operation in progress in this checkout'
+      sync_detail 'Git may still have an operation in progress in this checkout'
       return 1
       ;;
     1) ;;
     *)
-      __print_info 'Sync could not determine whether a Git operation is in progress'
+      sync_detail 'Sync could not determine whether a Git operation is in progress'
       return 2
       ;;
   esac
 
   if ! skipped_files="$(__git_skipped_files "$DOMFILES")"; then
-    __print_info 'Sync could not check for files marked assume-unchanged'
+    sync_detail 'Sync could not check for files marked `assume-unchanged`'
     return 2
   fi
 
   if [ -n "$skipped_files" ]; then
-    __print_info 'The repository contains skipped files. Unskip them before restoring the original state'
+    sync_detail 'Review files marked `assume-unchanged` and clear the flag before restoring the original state'
     return 1
   fi
 
   if ! index_tree="$(read_repository_index_tree)"; then
-    __print_info 'Sync could not verify the checkout’s index'
+    sync_detail 'Sync could not verify the checkout’s index'
     return 2
   fi
 
   if [ "$index_tree" != "$repository_update_i0" ] && [ "$index_tree" != "$repository_update_i1" ]; then
-    __print_info 'The index differs from both versions recorded by the update'
+    sync_detail 'The index differs from both versions recorded by the update'
     return 1
   fi
 
   if ! list_repository_switch_paths || [ ! -r "$repository_update_scratch/switch.paths" ]; then
-    __print_info 'Sync could not compare the working tree with the versions saved by the update'
+    sync_detail 'Sync could not compare the working tree with the versions saved by the update'
     return 2
   fi
 
@@ -361,13 +361,13 @@ check_repository_switch() (
 
     case "$path" in
       '"'*)
-        __print_info "\`$path\` has a Git-quoted name that sync cannot restore"
+        sync_detail "$(sync_path "$path") has a Git-quoted name that sync cannot restore"
         return 1
         ;;
     esac
 
-    # Check the parents before inspecting the path. A switched file or symlink
-    # in place of a parent has its own entry in this loop.
+    # A symlink in place of a parent directory could lead outside the checkout.
+    # Any file or symlink installed there by the switch has its own entry.
     parent_status=0
     parent="$(check_checkout_path_parents "$path")" || parent_status="$?"
 
@@ -386,17 +386,17 @@ check_repository_switch() (
             continue
             ;;
           1)
-            __print_info "Recovery expected a directory at \`${parent#entry }\` and found a file or symlink there"
+            sync_detail "Recovery expected a directory at $(sync_path "${parent#entry }") and found a file or symlink there"
             return 1
             ;;
           *)
-            __print_info "Sync could not check \`$path\`"
+            sync_detail "Sync could not check $(sync_path "$path")"
             return 2
             ;;
         esac
         ;;
       *)
-        __print_info "Sync could not check \`$path\`"
+        sync_detail "Sync could not check $(sync_path "$path")"
         return 2
         ;;
     esac
@@ -411,7 +411,7 @@ check_repository_switch() (
           ;;
         1) ;;
         *)
-          __print_info "Sync could not check \`$path\`"
+          sync_detail "Sync could not check $(sync_path "$path")"
           return 2
           ;;
       esac
@@ -420,7 +420,7 @@ check_repository_switch() (
       # status of `find` so a partial listing stops recovery.
       if ! newline_names="$(find "$file" -name "*$nl*" -print)" \
         || ! find "$file" ! -type d -print > "$repository_update_scratch/check.entries"; then
-        __print_info "Sync could not check \`$path\`"
+        sync_detail "Sync could not check $(sync_path "$path")"
         return 2
       fi
 
@@ -442,7 +442,7 @@ check_repository_switch() (
               unknown=true
               ;;
             *)
-              __print_info "Sync could not check \`$path\`"
+              sync_detail "Sync could not check $(sync_path "$path")"
               return 2
               ;;
           esac
@@ -462,7 +462,7 @@ check_repository_switch() (
           ;;
         1) ;;
         *)
-          __print_info "Sync could not check \`$path\`"
+          sync_detail "Sync could not check $(sync_path "$path")"
           return 2
           ;;
       esac
@@ -499,14 +499,14 @@ check_repository_switch() (
       done
 
       if [ "$unchecked" = true ]; then
-        __print_info "Sync could not check \`$path\`"
+        sync_detail "Sync could not check $(sync_path "$path")"
         return 2
       fi
     elif [ ! -e "$file" ]; then
       continue
     fi
 
-    __print_info "\`$path\` contains a change the interrupted update cannot account for"
+    sync_detail "$(sync_path "$path") contains a change the interrupted update cannot account for"
     return 1
   done < "$repository_update_scratch/switch.paths"
 
@@ -600,9 +600,9 @@ find_repository_untracked_path() (
   return 1
 )
 
-# Checks whether file `$1` is a byte prefix of blob `$2` after Git applies its
-# working tree filters. Both an empty file and a full copy match. Returns 1 for
-# a mismatch or 2 if the comparison fails.
+# Checks whether `$1` matches the start of blob `$2` after Git applies its
+# working tree filters. An interrupted write can leave anything from an empty
+# file to a complete copy. Returns 1 for a mismatch or 2 if the check fails.
 is_content_prefix() (
   size="$(wc -c < "$1")" || return 2
   size="$((size))"
@@ -703,7 +703,7 @@ is_repository_switch_clean() (
   while IFS="$tab" read -r status path; do
     case "$path" in
       '"'*)
-        __print_info "Sync cannot update paths that Git lists in quotes, including $path. Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
+        sync_detail "Sync cannot update paths that Git lists in quotes, including $(sync_path "$path"). Back up any ignored files you need because Git can overwrite them. Update this checkout directly with Git"
         clean=false
         continue
         ;;
@@ -750,7 +750,7 @@ is_repository_switch_clean() (
 
         case "$dirty_status" in
           0)
-            __print_info "Sync prepared the update using an earlier version of \`$path\`. Rerun your sync command to use your current changes"
+            sync_detail "Sync prepared the update using an earlier version of $(sync_path "$path"). Rerun your sync command to use your current changes"
             clean=false
             ;;
           1) ;;
@@ -928,8 +928,8 @@ list_repository_untracked_paths() (
 lock_repository_update() {
   # A failed `exec` redirection would end the shell, and bash 3.2 crashes after
   # `command exec` opens a descriptor inside a function.
-  if ! : >> "$repository_update_lock"; then
-    __print_error 'Failed to acquire the repository update lock for this checkout'
+  if ! (: >> "$repository_update_lock"); then
+    report_lock_failure "$1" 'Failed to acquire the repository update lock for this checkout'
     return 1
   fi
 
@@ -939,7 +939,7 @@ lock_repository_update() {
   lock_sync_file try 4 || repository_update_lock_status="$?"
 
   if [ "$repository_update_lock_status" -eq 75 ]; then
-    __print_info 'Waiting for the previous repository update to release the checkout lock'
+    sync_detail 'Waiting for the previous repository update to release the checkout lock'
     repository_update_lock_status=0
     lock_sync_file bounded 4 || repository_update_lock_status="$?"
   fi
@@ -951,27 +951,23 @@ lock_repository_update() {
   exec 4>&-
 
   if [ "$repository_update_lock_status" -eq 75 ]; then
-    __print_error 'The checkout lock is still held after 1 minute. Sync left the checkout unchanged'
+    report_lock_failure "$1" 'The checkout lock is still held after 1 minute. Sync left the checkout unchanged'
   else
-    __print_error 'Failed to acquire the repository update lock for this checkout'
+    report_lock_failure "$1" 'Failed to acquire the repository update lock for this checkout'
   fi
 
   return 1
 }
 
-# Shows the saved Git refs and how to retry recovery or keep the current state.
 print_repository_update_state() {
-  __print_info "The original commit is at \`$repository_update_refs/original\` and the updated working tree is at \`$repository_update_refs/updated\`"
+  sync_detail "The original commit is at \`$repository_update_refs/original\` and the updated working tree is at \`$repository_update_refs/updated\`"
 
   if [ -n "$repository_update_saved" ]; then
-    __print_info "In \`$DOMFILES\`, inspect the saved changes with
-git stash show -p $repository_update_refs/saved
-To reapply them on a clean checkout of the original commit, run
-git stash apply --index $repository_update_refs/saved"
+    sync_event saved true
   fi
 
-  __print_info "To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
-To keep the checkout as it is, remove \`$repository_update_marker\` once you have verified your changes"
+  sync_detail 'To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command'
+  sync_detail "To keep the checkout as it is, remove $(sync_path "$repository_update_marker") once you have verified your changes"
 }
 
 # Prints the Git tree ID for a copy of the checkout’s index.
@@ -1022,13 +1018,13 @@ read_repository_update_marker() {
 # switch in phases so recovery can roll it back.
 rebase_repository_update() {
   if [ -e "$repository_update_marker" ] || [ -L "$repository_update_marker" ]; then
-    __print_error 'The previous repository update still needs recovery. Rerun your sync command'
+    sync_error 'The previous repository update still needs recovery. Rerun your sync command'
     return 1
   fi
 
   # Clear what an earlier update left behind after its marker was removed.
   if ! clear_repository_update_files || ! mkdir -m 700 "$repository_update_scratch"; then
-    __print_error 'Failed to prepare the private worktree or scratch directory. The checkout is unchanged'
+    sync_warning repository 'Failed to prepare the private worktree or scratch directory. The checkout is unchanged'
     return 0
   fi
 
@@ -1052,129 +1048,121 @@ rebase_repository_update() {
   repository_update_saved=''
   repository_update_w1=''
 
-  # Try to save tracked changes if the comparison fails. Warn about changes only
-  # when Git reported a difference.
+  # If Git can’t compare the files, try to save them anyway. Announce local
+  # changes only when Git confirms a difference.
   repository_update_change_status=0
   __domfiles_is_clean || repository_update_change_status="$?"
 
   if [ "$repository_update_change_status" -ne 0 ]; then
     if [ "$repository_update_change_status" -eq 1 ]; then
-      __print_warning 'The repository contains uncommitted changes'
+      sync_detail 'The repository contains uncommitted changes'
     fi
 
     if ! repository_update_saved="$(save_repository_changes)" \
       || { [ -n "$repository_update_saved" ] \
         && { ! repository_update_w0="$(git -C "$DOMFILES" rev-parse --verify "$repository_update_saved^{tree}")" \
           || ! repository_update_i0="$(git -C "$DOMFILES" rev-parse --verify "$repository_update_saved^2^{tree}")"; }; }; then
-      __print_error 'Failed to save uncommitted changes'
+      sync_warning repository 'Failed to save uncommitted changes'
       clear_repository_update_files || :
       return 0
     fi
   fi
 
   if ! write_repository_update_marker prepared; then
-    __print_error 'Failed to write the update marker. The checkout is unchanged'
+    sync_warning repository 'Failed to write the update marker. The checkout is unchanged'
     clear_repository_update_files || :
     return 0
   fi
 
-  # Rebase and reapply the changes in the private worktree.
   if write_repository_update_ref original "$repository_update_r0" \
     && { [ -z "$repository_update_saved" ] \
       || write_repository_update_ref saved "$repository_update_saved"; } \
     && run_update_git -C "$DOMFILES" -c worktree.useRelativePaths=false worktree add --quiet --detach \
       "$repository_update_worktree" "$repository_update_r0" \
-    && __print_command git -C "$repository_update_worktree" rebase "$repository_update_fork_point" \
+    && sync_command git -C "$repository_update_worktree" rebase "$repository_update_fork_point" \
       "$repository_update_upstream" \
-    && run_update_git -C "$repository_update_worktree" rebase "$repository_update_fork_point" \
-      "$repository_update_upstream"; then
+    && sync_relay run_update_git -C "$repository_update_worktree" rebase "$repository_update_fork_point" \
+      "$repository_update_upstream" >&2; then
     :
   else
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
   if [ -n "$repository_update_saved" ]; then
-    __print_command git -C "$repository_update_worktree" stash apply --index --quiet "$repository_update_saved"
+    sync_command git -C "$repository_update_worktree" stash apply --index --quiet "$repository_update_saved"
 
-    if ! run_update_git -C "$repository_update_worktree" stash apply --index --quiet \
-      "$repository_update_saved"; then
-      __print_error 'Failed to reapply the saved changes in the private worktree'
-      __print_heading_dimmed 'Discarding the unsuccessful update'
+    if ! sync_relay run_update_git -C "$repository_update_worktree" stash apply --index --quiet \
+      "$repository_update_saved" >&2; then
+      sync_warning repository 'Failed to reapply the saved changes in the private worktree'
+      sync_detail 'Discarding the unsuccessful update'
       restore_repository_update quiet || return "$?"
-      __print_confirmation 'Checkout unchanged'
+      sync_checked 'Checkout unchanged'
       return 0
     fi
   fi
 
-  # Record the result, which is the updated tree with an index commit as its
-  # second parent when changes were reapplied.
+  # Save the index separately. The updated working tree alone can’t tell
+  # recovery which changes were staged.
   if ! repository_update_r1="$(git -C "$repository_update_worktree" rev-parse --verify HEAD)" \
     || ! repository_update_i1="$(run_update_git -C "$repository_update_worktree" write-tree)" \
     || ! repository_update_result="$(run_update_git -C "$repository_update_worktree" stash create)" \
     || ! repository_update_w1="$(git -C "$DOMFILES" rev-parse --verify \
       "${repository_update_result:-$repository_update_r1}^{tree}")"; then
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
-  # Let the current index writer finish before checking whether the checkout
-  # changed. A later writer can still take the lock before the index write.
+  # Wait for any changes already in progress to reach the index. Another
+  # writer can still take the lock before sync writes its own changes.
   if ! repository_update_index_lock="$(git -C "$DOMFILES" rev-parse --path-format=absolute \
     --git-path index.lock)" \
     || ! wait_for_git_lock_file "$repository_update_index_lock"; then
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
-  # Verify the original checkout before switching. An incomplete check skips the
-  # update without claiming the checkout changed.
+  # Skip the switch if verification fails. Report a change only when the
+  # check confirms one.
   repository_update_unchanged_status=0
   is_repository_unchanged || repository_update_unchanged_status="$?"
 
   if [ "$repository_update_unchanged_status" -eq 1 ]; then
-    __print_error 'The checkout changed while sync prepared the update. Sync skipped the switch'
+    sync_warning repository 'The checkout changed while sync prepared the update. Sync skipped the switch'
     restore_repository_update quiet || return "$?"
     return 0
   elif [ "$repository_update_unchanged_status" -ne 0 ]; then
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
   if ! list_repository_switch_paths; then
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
-  # Report each path that keeps the switch from running.
   if ! is_repository_switch_clean; then
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
   if ! write_repository_update_ref updated "${repository_update_result:-$repository_update_r1}" \
     || ! write_repository_update_marker switching; then
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Local changes kept'
+    [ -z "$repository_update_saved" ] || sync_checked 'Local changes kept'
     return 0
   fi
 
@@ -1186,10 +1174,9 @@ rebase_repository_update() {
       --git-path index.lock)" \
     || ! wait_for_git_lock_file "$repository_update_index_lock" \
     || ! run_update_git -C "$DOMFILES" read-tree "$repository_update_i1"; then
-    echo
-    __print_error 'Failed to update the repository'
+    sync_warning repository 'Failed to update the repository'
     restore_repository_update quiet || return "$?"
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Changes restored'
+    [ -z "$repository_update_saved" ] || sync_changed 'Restored local changes'
     return 0
   fi
 
@@ -1204,20 +1191,19 @@ rebase_repository_update() {
 
     if [ "$repository_update_master_status" -le 1 ] \
       && [ "$repository_update_master" != "$repository_update_r0" ]; then
-      __print_error '`master` moved before sync could update it'
+      sync_warning repository '`master` moved before sync could update it'
       restore_repository_update branch-moved || return "$?"
     else
-      echo
-      __print_error 'Failed to update the repository'
+      sync_warning repository 'Failed to update the repository'
       restore_repository_update quiet || return "$?"
     fi
 
-    [ -z "$repository_update_saved" ] || __print_confirmation 'Changes restored'
+    [ -z "$repository_update_saved" ] || sync_changed 'Restored local changes'
     return 0
   fi
 
   if ! write_repository_update_marker switched; then
-    __print_error 'The checkout was updated, but sync could not mark the update complete'
+    sync_error 'Failed to mark the update complete. The checkout has been updated'
     return 1
   fi
 
@@ -1226,8 +1212,9 @@ rebase_repository_update() {
   run_update_git -C "$DOMFILES" update-ref ORIG_HEAD "$repository_update_r0" || :
 
   restore_repository_update quiet || :
-  __print_confirmation 'Repository updated'
-  [ -z "$repository_update_saved" ] || __print_confirmation 'Changes restored'
+  sync_event updated "$repository_update_r1"
+  sync_changed 'Updated the repository'
+  [ -z "$repository_update_saved" ] || sync_changed 'Restored local changes'
 }
 
 # Runs recovery under the checkout lock if a marker exists. Returns 3 after
@@ -1237,10 +1224,20 @@ recover_repository_update() (
     return 0
   fi
 
-  __print_heading_dimmed 'Recovering from an interrupted repository update'
-  lock_repository_update || return "$?"
+  sync_detail 'Recovering from an interrupted repository update'
+  lock_repository_update recover || return "$?"
   restore_repository_update recover
 )
+
+# Sync can skip a new update if the lock is busy. Recovery must finish
+# before any stage can run.
+report_lock_failure() {
+  if [ "$1" = recover ]; then
+    sync_error "$2"
+  else
+    sync_warning repository "$2"
+  fi
+}
 
 # Rolls back a `switching` update or finishes cleanup for any other recorded
 # phase. Keeps the marker if recovery fails. `branch-moved` preserves the
@@ -1252,44 +1249,44 @@ restore_repository_update() (
   if [ "$marker_status" -eq 1 ]; then
     return 0
   elif [ "$marker_status" -ne 0 ]; then
-    __print_error "Cannot read the update marker \`$repository_update_marker\` for this checkout. Check the recorded checkout and saved state before removing it"
+    sync_error "Failed to read the update marker $(sync_path "$repository_update_marker") for this checkout. Check the recorded checkout and saved state before removing it"
     return 1
   fi
 
   if [ "$repository_update_phase" = switching ]; then
     if ! check_repository_switch "$1"; then
-      __print_error 'Recovery stopped before changing the checkout. Nothing was discarded'
+      sync_error 'Recovery stopped before changing the checkout. Nothing was discarded'
       print_repository_update_state
       return 1
     fi
 
     if ! roll_back_repository_switch "$1"; then
-      __print_error 'Recovery could not finish restoring the checkout. The saved state is intact'
+      sync_error 'Failed to finish restoring the checkout. The saved state is intact'
       print_repository_update_state
       return 1
     fi
 
     # Mark the rollback complete before deleting the refs it relied on.
     if ! write_repository_update_marker restored; then
-      __print_error 'Sync could not update the marker after restoring the checkout. Rerun your sync command to retry recovery'
+      sync_error 'Failed to mark the checkout as restored. Rerun your sync command to retry recovery'
       return 1
     fi
   fi
 
   if ! clear_repository_update_files || ! rm -f -- "$repository_update_marker"; then
-    __print_error 'Failed to clean up the repository update files. Rerun your sync command to retry cleanup'
+    sync_error 'Failed to clean up the repository update files. Rerun your sync command to retry cleanup'
     return 1
   fi
 
   case "$1:$repository_update_phase" in
     recover:prepared | interrupted:prepared)
-      __print_confirmation 'Update stopped before the checkout switch'
+      sync_checked 'Update stopped before the checkout switch'
       ;;
     recover:switching | interrupted:switching | recover:restored | interrupted:restored)
-      __print_confirmation 'Checkout restored to its state before the update'
+      sync_checked 'Checkout restored to its state before the update'
       ;;
     recover:switched | interrupted:switched)
-      __print_confirmation 'Completed update kept'
+      sync_checked 'Completed update kept'
       ;;
   esac
 
@@ -1442,7 +1439,7 @@ save_repository_changes() (
   clear_repository_update_index index.saved || return "$?"
   index="$(git -C "$DOMFILES" rev-parse --path-format=absolute --git-path index)" || return "$?"
   cp -- "$index" "$repository_update_scratch/index.saved" || return "$?"
-  __print_command git -C "$DOMFILES" stash create
+  sync_command git -C "$DOMFILES" stash create >&2 || return "$?"
   run_update_git_with_index "$repository_update_scratch/index.saved" -C "$DOMFILES" stash create
 )
 
@@ -1453,7 +1450,7 @@ stop_repository_update() {
   trap : HUP INT TERM
 
   if [ "$repository_update_locked" = true ]; then
-    __print_error 'A signal interrupted the repository update' || :
+    sync_error 'A signal interrupted the repository update' || :
     restore_repository_update interrupted || :
   fi
 
@@ -1467,7 +1464,7 @@ wait_for_git_lock_file() {
 
   while [ -e "$1" ]; do
     if [ "$repository_update_lock_attempts" -ge 5 ]; then
-      __print_error "Git lock file \`$1\` still exists after 5 seconds. Remove it only after confirming that no Git process is using it"
+      sync_error "Git lock file $(sync_path "$1") still exists after 5 seconds. Remove it only after confirming that no Git process is using it"
       return 1
     fi
 

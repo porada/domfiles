@@ -14,14 +14,14 @@ can_update_repository() (
       return
     fi
 
-    __print_info "Skipping repository update on branch \`${ref#refs/heads/}\`"
+    sync_skipped "Skipped the repository update on branch \`${ref#refs/heads/}\`"
   else
     status="$?"
 
     if [ "$status" -eq 1 ]; then
-      __print_info 'Skipping repository update because `HEAD` does not reference a branch'
+      sync_skipped 'Skipped the repository update on a detached HEAD'
     else
-      __print_error 'Failed to identify the current branch'
+      sync_warning repository 'Failed to identify the current branch'
     fi
   fi
 
@@ -62,9 +62,9 @@ list_descendant_processes() (
   '
 )
 
-# Runs Git in the domfiles checkout with arguments `$@` and a one-minute limit,
-# printing the command first. Returns 124 only when the limit stopped Git.
-# Otherwise returns Git’s status, reporting Git’s own 124 as 1.
+# Runs Git in the checkout for up to a minute. Only the fetch appears in the
+# report because the access check includes the remote URL. Maps Git’s own
+# status 124 to 1 so that 124 always means a timeout.
 run_git_with_limit() (
   helper_pid="$(exec sh -c 'printf "%s\n" "$PPID"')" || return
 
@@ -72,12 +72,18 @@ run_git_with_limit() (
   watch_git_with_limit "$helper_pid" 60 < /dev/null > /dev/null 2>&1 &
   watchdog_pid="$!"
   status=0
-  __print_command git -C "$DOMFILES" "$@"
+  if [ "$1" = fetch ]; then
+    sync_command git -C "$DOMFILES" "$@"
+  fi
 
   # Give Git the original stderr in a separate process so dash cannot print its
   # own termination notice there.
   exec 3>&2 2> /dev/null
-  (exec git -C "$DOMFILES" "$@" 2>&3 3>&-) || status="$?"
+  if [ "$1" = fetch ]; then
+    sync_relay git -C "$DOMFILES" "$@" >&3 || status="$?"
+  else
+    (exec git -C "$DOMFILES" "$@" 2>&3 3>&-) || status="$?"
+  fi
 
   # Stop the watchdog, or let it finish stopping Git.
   kill -s TERM "$watchdog_pid" || :
@@ -86,7 +92,6 @@ run_git_with_limit() (
     return 124
   fi
 
-  # Reserve 124 for the limit.
   if [ "$status" -eq 124 ]; then
     return 1
   fi
@@ -135,60 +140,58 @@ stop_descendant_processes() (
 # updating the checkout. Runs in the sync process so its signal traps can
 # recover an interrupted switch.
 update_repository() {
-  # Ensure the remote uses SSH.
   if __is_ssh_configured; then
     update_current_url="$(git -C "$DOMFILES" remote get-url origin)" || return
     update_url="$(__string_replace "$update_current_url" 'https://github.com/' 'git@github.com:')" \
       || return
     update_url="$(__string_replace "$update_url" 'porada/dotfiles' 'porada/domfiles')" || return
 
-    if [ "$update_current_url" = "$update_url" ]; then
-      __print_confirmation "$update_current_url"
-    else
+    if [ "$update_current_url" != "$update_url" ]; then
+      sync_detail 'Verifying SSH access'
       update_verify_status=0
       run_git_with_limit ls-remote "$update_url" HEAD > /dev/null || update_verify_status="$?"
 
       if [ "$update_verify_status" -eq 0 ]; then
-        __ git -C "$DOMFILES" remote set-url origin "$update_url" || return
+        __suppress __ git -C "$DOMFILES" remote set-url origin "$update_url" || return
+        sync_changed 'Updated the origin URL'
       elif [ "$update_verify_status" -eq 124 ]; then
-        __print_error "Failed to verify SSH access to \`$update_url\` within 1 minute. Leaving \`origin\` as \`$update_current_url\`"
+        sync_warning repository 'Failed to verify SSH access within 1 minute. Kept the current origin URL'
       else
-        __print_error "Failed to verify SSH access to \`$update_url\`. Leaving \`origin\` as \`$update_current_url\`"
+        sync_warning repository 'Failed to verify SSH access. Kept the current origin URL'
       fi
     fi
   fi
 
-  __print_heading_dimmed 'Fetching the latest changes'
   update_fetch_status=0
   run_git_with_limit fetch --quiet || update_fetch_status="$?"
 
   if [ "$update_fetch_status" -eq 124 ]; then
-    __print_error 'Failed to fetch the latest changes within 1 minute. Continuing with the local checkout'
+    sync_warning repository 'Failed to fetch the latest changes within 1 minute. Continuing with the local checkout'
     return
   elif [ "$update_fetch_status" -ne 0 ]; then
-    __print_error 'Failed to fetch the latest changes. Continuing with the local checkout'
+    sync_warning repository 'Failed to fetch the latest changes. Continuing with the local checkout'
     return
   fi
 
   update_merge_base_status=0
-  __ git -C "$DOMFILES" merge-base --is-ancestor '@{u}' HEAD || update_merge_base_status="$?"
+  __suppress __ git -C "$DOMFILES" merge-base --is-ancestor '@{u}' HEAD || update_merge_base_status="$?"
 
   if [ "$update_merge_base_status" -eq 0 ]; then
-    __print_confirmation 'Up to date'
+    sync_checked 'Up to date'
     return
   elif [ "$update_merge_base_status" -ne 1 ]; then
-    __print_error 'Failed to compare the local and upstream revisions'
+    sync_warning repository 'Failed to compare the local and upstream revisions'
     return
   fi
 
   update_skipped_files="$(__git_skipped_files "$DOMFILES")" || return
 
   if [ -n "$update_skipped_files" ]; then
-    __print_warning 'The repository contains skipped files. Unskip them before updating'
+    sync_warning repository 'Review files marked `assume-unchanged` and clear the flag before updating'
     return
   fi
 
-  __print_heading 'Updating the repository'
+  sync_detail 'Updating the repository'
   apply_repository_update
 }
 

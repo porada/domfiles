@@ -3,6 +3,8 @@ import {
 	copyFile,
 	lstat,
 	mkdir,
+	readdir,
+	readFile,
 	readlink,
 	realpath,
 	rm,
@@ -14,6 +16,7 @@ import { expect, test } from 'vite-plus/test';
 import {
 	createFixture,
 	createTestDirectory,
+	fixturePath,
 	GIT_ENV,
 	REPOSITORY,
 	runCommand,
@@ -45,6 +48,26 @@ case "$*" in
   --prefix) printf '%s\\n' "$FAKE_PREFIX" ;;
   '--cellar '*) printf '%s/Cellar/%s\\n' "$FAKE_PREFIX" "$2" ;;
   '--prefix '*) printf '%s/%s\\n' "$FAKE_PREFIX" "$2" ;;
+  'info --json=v2 --installed')
+    if [ "$BREW_INFO_FAIL" = 1 ]; then exit 1; fi
+    jq -n --arg mixed "$BREW_MIXED" --arg repair "$BREW_REPAIR" --arg formulas "$BREW_FORMULAS" --arg casks "$BREW_CASKS" '
+      { formulae: ($formulas | split(" ") | map({name: ., installed: (if . == "tailscale" and $mixed == "1" then [{installed_on_request: false}, {installed_on_request: true}] else [{installed_on_request: (. != "fish" or $repair != "1")}] end), keg_only: false})),
+        casks: ($casks | split(" ") | map({token: .})) }'
+    ;;
+  'info fish --json=v2')
+    if [ "$BREW_REPAIR" = 1 ]; then
+      printf '%s\\n' '{"formulae":[{"installed":[{"installed_on_request":false}],"keg_only":true,"linked_keg":null}]}'
+    else
+      printf '%s\\n' '{"formulae":[{"installed":[{"installed_on_request":true}],"keg_only":false,"linked_keg":"1.0"}]}'
+    fi
+    ;;
+  'info tailscale --json=v2')
+    if [ "$BREW_MIXED" = 1 ]; then
+      printf '%s\\n' '{"formulae":[{"installed":[{"installed_on_request":false},{"installed_on_request":true}],"keg_only":false}]}'
+    else
+      printf '%s\\n' '{"formulae":[{"installed":[{"installed_on_request":true}],"keg_only":false}]}'
+    fi
+    ;;
   'info '*) printf '%s\\n' '{"formulae":[{"installed":[{"installed_on_request":true}],"keg_only":false,"linked_keg":"1.0"}]}' ;;
   'list --cask') printf '%s\\n' $BREW_CASKS ;;
   'list --cask --versions '*) has "$BREW_CASKS" "$4" ;;
@@ -114,10 +137,18 @@ async function createPackageFixture(directory: string) {
 	await rm(join(stubs, 'git'));
 	await writeExecutable(join(stubs, 'brew'), BREW_STUB);
 
-	for (const command of ['chsh', 'defaults', 'fish', 'pnpm', 'sudo', 'vim']) {
+	for (const command of [
+		'chsh',
+		'defaults',
+		'fish',
+		'node',
+		'pnpm',
+		'sudo',
+		'vim',
+	]) {
 		await writeExecutable(
 			join(stubs, command),
-			`#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$COMMAND_LOG"\n`
+			`#!/bin/sh\nprintf '${command} %s\\n' "$*" >> "$COMMAND_LOG"\nif [ "$*" = "completion fish" ]; then printf 'complete\\n'; fi\n`
 		);
 	}
 
@@ -141,14 +172,7 @@ async function createPackageFixture(directory: string) {
 			'#!/bin/sh',
 			'printf \'curl %s\\n\' "$*" >> "$COMMAND_LOG"',
 			'',
-			'while [ $# -gt 0 ]; do',
-			'  if [ "$1" = --output ]; then',
-			'    mkdir -p "$(dirname "$2")"',
-			'    printf \'plug\\n\' > "$2"',
-			'  fi',
-			'',
-			'  shift',
-			'done',
+			"printf 'plug\\n'",
 			'',
 		].join('\n')
 	);
@@ -173,17 +197,9 @@ async function createPackageFixture(directory: string) {
 		env: {
 			...GIT_ENV,
 			FAKE_PREFIX: join(directory, 'prefix'),
-			PATH: `${stubs}::${process.env.PATH ?? ''}`,
+			PATH: `:${fixturePath(directory)}`,
 		},
 	};
-}
-
-// Sync lists each skill it links, and that list changes with the repository.
-function replaceSkillList(output: string) {
-	return output.replace(
-		/(?<=^· Linking agent skills\n)(?:✓ .+\n)+/m,
-		'<skills>\n'
-	);
 }
 
 async function createTailscaleKeg(directory: string) {
@@ -223,44 +239,34 @@ test(
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
-		expect(replaceSkillList(result.stdout)).toMatchInlineSnapshot(`
+		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update on branch \`foo\`
+			domfiles sync --core · <host>
 
-			· Cleaning up outdated agent skills
+			Repository
+			  – Skipped the repository update on branch \`foo\`
 
-			· Linking domfiles
+			Home directory
+			  ✓ Removed one retired skill link
+			  ✓ Linked ~/.claude/settings.json
+			  ✓ Linked ~/.config
+			  ✓ Linked ~/.curlrc
+			  ✓ Linked ~/.local/bin
+			  ✓ Linked ~/.vimrc
+			  ✓ Linked ~/.agents/GLOBAL.md
+			  ✓ Linked ~/.claude/CLAUDE.md
+			  ✓ Linked ~/.codex/AGENTS.md
+			  ✓ Linked ~/.gemini/AGENTS.md
+			  ✓ Updated 81 skill links
 
-			· Linking agent instructions
+			Packages
+			  ✓ All required packages are present
 
-			· Linking agent skills
-			<skills>
-
-			· Checking Homebrew packages
-			✓ All packages installed
-
-			· Installing \`pnpm\` dependencies
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ rm -f ~/.agents/skills/prose
-			$ mkdir -p ~/.claude
-			$ chmod 700 ~/.claude
-			$ ln -s <directory>/domfiles/home/.claude/settings.json ~/.claude/settings.json
-			$ ln -s <directory>/domfiles/home/.config ~/.config
-			$ ln -s <directory>/domfiles/home/.curlrc ~/.curlrc
-			$ ln -s <directory>/domfiles/home/.local/bin ~/.local/bin
-			$ ln -s <directory>/domfiles/home/.vimrc ~/.vimrc
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.agents/GLOBAL.md
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.claude/CLAUDE.md
-			$ mkdir -p ~/.codex
-			$ chmod 700 ~/.codex
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.codex/AGENTS.md
-			$ mkdir -p ~/.gemini
-			$ chmod 700 ~/.gemini
-			$ ln -s <directory>/domfiles/.agents/ANTIGRAVITY.md ~/.gemini/AGENTS.md
-			$ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
+			"  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
 		await expect(lstat(join(skills, 'prose'))).rejects.toMatchObject({
@@ -375,73 +381,57 @@ test(
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
-		expect(replaceSkillList(result.stdout)).toMatchInlineSnapshot(`
+		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update on branch \`foo\`
+			domfiles sync --core · <host>
 
-			· Linking domfiles
+			Repository
+			  – Skipped the repository update on branch \`foo\`
 
-			· Linking agent instructions
+			Home directory
+			  ✓ Linked ~/.claude/settings.json
+			  ✓ Linked ~/.config
+			  ✓ Linked ~/.curlrc
+			  ✓ Linked ~/.local/bin
+			  ✓ Linked ~/.vimrc
+			  ✓ Linked ~/.agents/GLOBAL.md
+			  ✓ Linked ~/.claude/CLAUDE.md
+			  ✓ Linked ~/.codex/AGENTS.md
+			  ✓ Linked ~/.gemini/AGENTS.md
+			  ✓ Updated 81 skill links
 
-			· Linking agent skills
-			<skills>
+			Packages
+			  ✓ Installed \`git\`
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+			  ✓ Installed \`pnpm\`
+			  ✓ Installed \`codex\`
+			  ✓ Installed \`fd\`
+			  ✓ Installed \`jq\`
+			  ✓ Installed \`vim\`
+			  ✓ Installed \`tailscale\`
+			  ▴ Failed to set up Tailscale
+			  ✓ All required packages are present
 
-			· Checking Homebrew packages
+			▴ Sync complete with 1 warning · <time>
 
-			· Ensuring \`brew\` is up to date
+			Next steps
+			  1. Resolve the package issue, then retry installation:
 
-			· Installing \`git\`
+			domfiles sync install
 
-			· Linking Homebrew-installed tools
-
-			· Installing \`pnpm\`
-
-			· Installing \`codex\`
-
-			· Installing \`fd\`
-
-			· Installing \`jq\`
-
-			· Installing \`vim\`
-
-			· Installing \`tailscale\`
-
-			· Setting up Tailscale
-
-			· Installing \`pnpm\` dependencies
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ mkdir -p ~/.claude
-			$ chmod 700 ~/.claude
-			$ ln -s <directory>/domfiles/home/.claude/settings.json ~/.claude/settings.json
-			$ ln -s <directory>/domfiles/home/.config ~/.config
-			$ ln -s <directory>/domfiles/home/.curlrc ~/.curlrc
-			$ ln -s <directory>/domfiles/home/.local/bin ~/.local/bin
-			$ ln -s <directory>/domfiles/home/.vimrc ~/.vimrc
-			$ mkdir -p ~/.agents
-			$ chmod 700 ~/.agents
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.agents/GLOBAL.md
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.claude/CLAUDE.md
-			$ mkdir -p ~/.codex
-			$ chmod 700 ~/.codex
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.codex/AGENTS.md
-			$ mkdir -p ~/.gemini
-			$ chmod 700 ~/.gemini
-			$ ln -s <directory>/domfiles/.agents/ANTIGRAVITY.md ~/.gemini/AGENTS.md
-			$ brew update --quiet
-			$ brew install --quiet git
-			$ ln -s <directory>/prefix/git/share/git-core/contrib/diff-highlight/diff-highlight ~/.local/bin/git-diff-highlight
-			$ brew install --quiet pnpm
-			$ brew install --quiet codex --cask
-			$ brew install --quiet fd
-			$ brew install --quiet jq
-			$ brew install --quiet vim
-			$ brew install --quiet tailscale
+			"  $ brew update --quiet
+			  $ brew install --quiet git
+			  $ brew install --quiet pnpm
+			  $ brew install --quiet codex --cask
+			  $ brew install --quiet fd
+			  $ brew install --quiet jq
+			  $ brew install --quiet vim
+			  $ brew install --quiet tailscale
 			realpath: <directory>/prefix/Cellar/tailscale: No such file or directory
-			× Failed to set up Tailscale
-			$ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
+			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
 		expect(hookDirectory.isDirectory()).toBe(true);
@@ -472,107 +462,45 @@ test(
 			brew analytics off
 			brew update --quiet
 			brew upgrade --overwrite
-			brew list --formula --versions fish
-			brew info fish --json=v2
-			brew list --formula --versions fisher
-			brew info fisher --json=v2
-			brew list --formula --versions git
-			brew info git --json=v2
+			brew info --json=v2 --installed
 			brew --prefix git
-			brew list --formula --versions node
-			brew info node --json=v2
-			brew list --formula --versions pnpm
-			brew info pnpm --json=v2
-			fish --command pnpm completion fish > "$argv" -- <directory>/domfiles/home/.config/fish/completions/pnpm.fish
-			pnpm config set --global macosBackup --json {
-			  "excludeModulesDir": true,
-			  "excludeStoreDir": true
-			}
-			brew list --formula --versions actionlint
-			brew info actionlint --json=v2
-			brew list --cask --versions claude-code@latest
-			brew list --formula --versions cmark-gfm
-			brew info cmark-gfm --json=v2
-			brew list --cask --versions codex
-			brew list --formula --versions coreutils
-			brew info coreutils --json=v2
-			brew list --formula --versions fd
-			brew info fd --json=v2
-			brew list --formula --versions gh
-			brew info gh --json=v2
-			brew list --formula --versions jq
-			brew info jq --json=v2
+			pnpm completion fish
+			pnpm config set --global macosBackup --json {"excludeModulesDir":true,"excludeStoreDir":true}
 			hook jq full
-			brew list --formula --versions pandoc
-			brew info pandoc --json=v2
-			brew list --formula --versions ripgrep
-			brew info ripgrep --json=v2
-			brew list --formula --versions shellcheck
-			brew info shellcheck --json=v2
-			brew list --formula --versions vim
-			brew info vim --json=v2
-			curl --fail --location --remove-on-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim --output <directory>/home/.vim/autoload/plug.vim --create-dirs
-			brew list --formula --versions yarn
-			brew info yarn --json=v2
-			brew list --formula --versions yq
-			brew info yq --json=v2
-			brew list --formula --versions zizmor
-			brew info zizmor --json=v2
-			brew list --cask --versions google-chrome
-			brew list --formula --versions just
-			brew info just --json=v2
-			brew list --formula --versions mole
-			brew info mole --json=v2
-			brew list --formula --versions rust
-			brew info rust --json=v2
-			brew list --formula --versions tailscale
-			brew info tailscale --json=v2
+			curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			brew --cellar tailscale
-			brew list --cask --versions vercel
-			brew list --cask --versions zed
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix
 			"
 		`);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Installing dependencies
+			Packages
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+			  ✓ Updated pnpm completions for Fish
+			  ✓ Installed \`vim-plug\`
+			  ▴ Failed to set up Tailscale
+			  ✓ All required packages are present
+			  – Skipped changing the login shell in this non-interactive run
 
-			· Ensuring \`brew\` is up to date
+			▴ Sync complete with 1 warning · <time>
 
-			· Linking Homebrew-installed tools
+			Next steps
+			  1. Resolve the package issue, then retry installation:
 
-			· Configuring \`pnpm\`
+			domfiles sync install
 
-			· Installing \`vim-plug\`
-			↓ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-			✓ ~/.vim/autoload/plug.vim
-
-			· Setting up Tailscale
-
-			· Installing \`pnpm\` dependencies
-			▴ Setting \`fish\` as the default shell requires an interactive terminal
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ brew analytics off
-			$ brew update --quiet
-			$ brew upgrade --overwrite
-			$ mkdir -p ~/.local/bin
-			$ chmod 700 ~/.local/bin
-			$ ln -s <directory>/prefix/git/share/git-core/contrib/diff-highlight/diff-highlight ~/.local/bin/git-diff-highlight
-			$ mkdir -p <directory>/domfiles/home/.config/fish/completions
-			$ chmod 700 <directory>/domfiles/home/.config/fish/completions
-			$ fish --command 'pnpm completion fish > "$argv"' -- <directory>/domfiles/home/.config/fish/completions/pnpm.fish
-			$ pnpm config set --global macosBackup --json '{
-			  "excludeModulesDir": true,
-			  "excludeStoreDir": true
-			}'
+			"  $ brew analytics off
+			  $ brew update --quiet
+			  $ brew upgrade --overwrite
+			  $ curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			realpath: <directory>/prefix/Cellar/tailscale: No such file or directory
-			× Failed to set up Tailscale
-			$ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
+			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
 	}
@@ -608,45 +536,33 @@ test(
 			brew list --cask
 			"
 		`);
-		expect(replaceSkillList(result.stdout)).toMatchInlineSnapshot(`
+		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update on branch \`foo\`
+			domfiles sync --core · <host>
 
-			· Linking domfiles
+			Repository
+			  – Skipped the repository update on branch \`foo\`
 
-			· Linking agent instructions
+			Home directory
+			  ✓ Linked ~/.claude/settings.json
+			  ✓ Linked ~/.config
+			  ✓ Linked ~/.curlrc
+			  ✓ Linked ~/.local/bin
+			  ✓ Linked ~/.vimrc
+			  ✓ Linked ~/.agents/GLOBAL.md
+			  ✓ Linked ~/.claude/CLAUDE.md
+			  ✓ Linked ~/.codex/AGENTS.md
+			  ✓ Linked ~/.gemini/AGENTS.md
+			  ✓ Updated 81 skill links
 
-			· Linking agent skills
-			<skills>
+			Packages
+			  ✓ All required packages are present
+			  – Skipped \`pnpm install\` because the checkout has uncommitted changes
 
-			· Checking Homebrew packages
-			✓ All packages installed
-
-			· Installing \`pnpm\` dependencies
-			▴ The repository contains uncommitted changes. Skipping \`pnpm install\`
-			"
-		`);
-		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ mkdir -p ~/.claude
-			$ chmod 700 ~/.claude
-			$ ln -s <directory>/domfiles/home/.claude/settings.json ~/.claude/settings.json
-			$ ln -s <directory>/domfiles/home/.config ~/.config
-			$ ln -s <directory>/domfiles/home/.curlrc ~/.curlrc
-			$ ln -s <directory>/domfiles/home/.local/bin ~/.local/bin
-			$ ln -s <directory>/domfiles/home/.vimrc ~/.vimrc
-			$ mkdir -p ~/.agents
-			$ chmod 700 ~/.agents
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.agents/GLOBAL.md
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.claude/CLAUDE.md
-			$ mkdir -p ~/.codex
-			$ chmod 700 ~/.codex
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.codex/AGENTS.md
-			$ mkdir -p ~/.gemini
-			$ chmod 700 ~/.gemini
-			$ ln -s <directory>/domfiles/.agents/ANTIGRAVITY.md ~/.gemini/AGENTS.md
+			✓ Sync complete · <time>
 			"
 		`);
+		expect(result.stderr).toMatchInlineSnapshot(`""`);
 	}
 );
 
@@ -681,45 +597,41 @@ test(
 			brew install --quiet git
 			"
 		`);
-		expect(replaceSkillList(result.stdout)).toMatchInlineSnapshot(`
+		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			Skipping repository update on branch \`foo\`
+			domfiles sync --core · <host>
 
-			· Linking domfiles
+			Repository
+			  – Skipped the repository update on branch \`foo\`
 
-			· Linking agent instructions
+			Home directory
+			  ✓ Linked ~/.claude/settings.json
+			  ✓ Linked ~/.config
+			  ✓ Linked ~/.curlrc
+			  ✓ Linked ~/.local/bin
+			  ✓ Linked ~/.vimrc
+			  ✓ Linked ~/.agents/GLOBAL.md
+			  ✓ Linked ~/.claude/CLAUDE.md
+			  ✓ Linked ~/.codex/AGENTS.md
+			  ✓ Linked ~/.gemini/AGENTS.md
+			  ✓ Updated 81 skill links
 
-			· Linking agent skills
-			<skills>
+			Packages
 
-			· Checking Homebrew packages
+			× Sync failed · <time>
+			  Changes applied · Home directory
 
-			· Ensuring \`brew\` is up to date
+			Next steps
+			  1. Resolve the error, then retry the sync:
 
-			· Installing \`git\`
+			domfiles sync --core
+
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ mkdir -p ~/.claude
-			$ chmod 700 ~/.claude
-			$ ln -s <directory>/domfiles/home/.claude/settings.json ~/.claude/settings.json
-			$ ln -s <directory>/domfiles/home/.config ~/.config
-			$ ln -s <directory>/domfiles/home/.curlrc ~/.curlrc
-			$ ln -s <directory>/domfiles/home/.local/bin ~/.local/bin
-			$ ln -s <directory>/domfiles/home/.vimrc ~/.vimrc
-			$ mkdir -p ~/.agents
-			$ chmod 700 ~/.agents
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.agents/GLOBAL.md
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.claude/CLAUDE.md
-			$ mkdir -p ~/.codex
-			$ chmod 700 ~/.codex
-			$ ln -s <directory>/domfiles/.agents/GLOBAL.md ~/.codex/AGENTS.md
-			$ mkdir -p ~/.gemini
-			$ chmod 700 ~/.gemini
-			$ ln -s <directory>/domfiles/.agents/ANTIGRAVITY.md ~/.gemini/AGENTS.md
-			$ brew update --quiet
-			$ brew install --quiet git
+			"  $ brew update --quiet
+			  $ brew install --quiet git
+			  × Failed to install \`git\`
 			"
 		`);
 	}
@@ -764,107 +676,39 @@ test.each([
 			brew analytics off
 			brew update --quiet
 			brew upgrade --overwrite
-			brew list --formula --versions fish
-			brew info fish --json=v2
-			brew list --formula --versions fisher
-			brew info fisher --json=v2
-			brew list --formula --versions git
-			brew info git --json=v2
+			brew info --json=v2 --installed
 			brew --prefix git
-			brew list --formula --versions node
-			brew info node --json=v2
-			brew list --formula --versions pnpm
-			brew info pnpm --json=v2
-			fish --command pnpm completion fish > "$argv" -- <directory>/domfiles/home/.config/fish/completions/pnpm.fish
-			pnpm config set --global macosBackup --json {
-			  "excludeModulesDir": true,
-			  "excludeStoreDir": true
-			}
-			brew list --formula --versions actionlint
-			brew info actionlint --json=v2
-			brew list --cask --versions claude-code@latest
-			brew list --formula --versions cmark-gfm
-			brew info cmark-gfm --json=v2
-			brew list --cask --versions codex
-			brew list --formula --versions coreutils
-			brew info coreutils --json=v2
-			brew list --formula --versions fd
-			brew info fd --json=v2
-			brew list --formula --versions gh
-			brew info gh --json=v2
-			brew list --formula --versions jq
-			brew info jq --json=v2
+			pnpm completion fish
+			pnpm config set --global macosBackup --json {"excludeModulesDir":true,"excludeStoreDir":true}
 			hook jq full
-			brew list --formula --versions pandoc
-			brew info pandoc --json=v2
-			brew list --formula --versions ripgrep
-			brew info ripgrep --json=v2
-			brew list --formula --versions shellcheck
-			brew info shellcheck --json=v2
-			brew list --formula --versions vim
-			brew info vim --json=v2
-			curl --fail --location --remove-on-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim --output <directory>/home/.vim/autoload/plug.vim --create-dirs
-			brew list --formula --versions yarn
-			brew info yarn --json=v2
-			brew list --formula --versions yq
-			brew info yq --json=v2
-			brew list --formula --versions zizmor
-			brew info zizmor --json=v2
-			brew list --cask --versions google-chrome
-			brew list --formula --versions just
-			brew info just --json=v2
-			brew list --formula --versions mole
-			brew info mole --json=v2
-			brew list --formula --versions rust
-			brew info rust --json=v2
-			brew list --formula --versions tailscale
-			brew info tailscale --json=v2
+			curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			brew --cellar tailscale
 			brew --prefix tailscale
-			brew list --cask --versions vercel
-			brew list --cask --versions zed
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix
 			"
 		`);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Installing dependencies
+			Packages
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+			  ✓ Updated pnpm completions for Fish
+			  ✓ Installed \`vim-plug\`
+			  – Skipped Tailscale setup because this SSH session may depend on it
+			  ✓ All required packages are present
+			  – Skipped changing the login shell in this non-interactive run
 
-			· Ensuring \`brew\` is up to date
-
-			· Linking Homebrew-installed tools
-
-			· Configuring \`pnpm\`
-
-			· Installing \`vim-plug\`
-			↓ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-			✓ ~/.vim/autoload/plug.vim
-
-			· Setting up Tailscale
-			▴ Tailscale setup requires a local session or SSH outside Tailscale
-
-			· Installing \`pnpm\` dependencies
-			▴ Setting \`fish\` as the default shell requires an interactive terminal
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ brew analytics off
-			$ brew update --quiet
-			$ brew upgrade --overwrite
-			$ mkdir -p ~/.local/bin
-			$ chmod 700 ~/.local/bin
-			$ ln -s <directory>/prefix/git/share/git-core/contrib/diff-highlight/diff-highlight ~/.local/bin/git-diff-highlight
-			$ mkdir -p <directory>/domfiles/home/.config/fish/completions
-			$ chmod 700 <directory>/domfiles/home/.config/fish/completions
-			$ fish --command 'pnpm completion fish > "$argv"' -- <directory>/domfiles/home/.config/fish/completions/pnpm.fish
-			$ pnpm config set --global macosBackup --json '{
-			  "excludeModulesDir": true,
-			  "excludeStoreDir": true
-			}'
-			$ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
+			"  $ brew analytics off
+			  $ brew update --quiet
+			  $ brew upgrade --overwrite
+			  $ curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
 	}
@@ -900,108 +744,329 @@ test.each([
 			brew analytics off
 			brew update --quiet
 			brew upgrade --overwrite
-			brew list --formula --versions fish
-			brew info fish --json=v2
-			brew list --formula --versions fisher
-			brew info fisher --json=v2
-			brew list --formula --versions git
-			brew info git --json=v2
+			brew info --json=v2 --installed
 			brew --prefix git
-			brew list --formula --versions node
-			brew info node --json=v2
-			brew list --formula --versions pnpm
-			brew info pnpm --json=v2
-			fish --command pnpm completion fish > "$argv" -- <directory>/domfiles/home/.config/fish/completions/pnpm.fish
-			pnpm config set --global macosBackup --json {
-			  "excludeModulesDir": true,
-			  "excludeStoreDir": true
-			}
-			brew list --formula --versions actionlint
-			brew info actionlint --json=v2
-			brew list --cask --versions claude-code@latest
-			brew list --formula --versions cmark-gfm
-			brew info cmark-gfm --json=v2
-			brew list --cask --versions codex
-			brew list --formula --versions coreutils
-			brew info coreutils --json=v2
-			brew list --formula --versions fd
-			brew info fd --json=v2
-			brew list --formula --versions gh
-			brew info gh --json=v2
-			brew list --formula --versions jq
-			brew info jq --json=v2
+			pnpm completion fish
+			pnpm config set --global macosBackup --json {"excludeModulesDir":true,"excludeStoreDir":true}
 			hook jq full
-			brew list --formula --versions pandoc
-			brew info pandoc --json=v2
-			brew list --formula --versions ripgrep
-			brew info ripgrep --json=v2
-			brew list --formula --versions shellcheck
-			brew info shellcheck --json=v2
-			brew list --formula --versions vim
-			brew info vim --json=v2
-			curl --fail --location --remove-on-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim --output <directory>/home/.vim/autoload/plug.vim --create-dirs
-			brew list --formula --versions yarn
-			brew info yarn --json=v2
-			brew list --formula --versions yq
-			brew info yq --json=v2
-			brew list --formula --versions zizmor
-			brew info zizmor --json=v2
-			brew list --cask --versions google-chrome
-			brew list --formula --versions just
-			brew info just --json=v2
-			brew list --formula --versions mole
-			brew info mole --json=v2
-			brew list --formula --versions rust
-			brew info rust --json=v2
-			brew list --formula --versions tailscale
-			brew info tailscale --json=v2
+			curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			brew --cellar tailscale
 			brew --prefix tailscale
-			brew list --cask --versions vercel
-			brew list --cask --versions zed
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix
 			"
 		`);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Installing dependencies
+			Packages
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+			  ✓ Updated pnpm completions for Fish
+			  ✓ Installed \`vim-plug\`
+			  – Skipped Tailscale setup in this non-interactive run
+			  ✓ All required packages are present
+			  – Skipped changing the login shell in this non-interactive run
 
-			· Ensuring \`brew\` is up to date
-
-			· Linking Homebrew-installed tools
-
-			· Configuring \`pnpm\`
-
-			· Installing \`vim-plug\`
-			↓ https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-			✓ ~/.vim/autoload/plug.vim
-
-			· Setting up Tailscale
-			▴ Tailscale setup requires an interactive terminal
-
-			· Installing \`pnpm\` dependencies
-			▴ Setting \`fish\` as the default shell requires an interactive terminal
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ brew analytics off
-			$ brew update --quiet
-			$ brew upgrade --overwrite
+			"  $ brew analytics off
+			  $ brew update --quiet
+			  $ brew upgrade --overwrite
+			  $ curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
+			"
+		`);
+	}
+);
+
+test(
+	'repairs only the link whose target gained a trailing newline',
+	{ timeout: PACKAGE_TEST_TIMEOUT },
+	async () => {
+		await using directory = await createTestDirectory();
+		const { checkout, env } = await createPackageFixture(directory.path);
+		const log = join(directory.path, 'commands.log');
+		const link = join(directory.path, 'home/.claude/skills/cli-design');
+		const run = async () =>
+			runCommand(directory.path, 'domfiles', ['sync', '--core'], {
+				...env,
+				BREW_CASKS: CASKS.join(' '),
+				BREW_FORMULAS: FORMULAS.join(' '),
+			});
+
+		const first = await run();
+
+		expect(first.status).toBe(0);
+
+		const target = await readlink(link);
+
+		expect(target).toBe(join(checkout, 'skills/.domfiles-cli-design'));
+
+		await writeFile(log, '');
+
+		const second = await run();
+
+		expect(second.status).toBe(0);
+		expect(second.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync --core · <host>
+
+		Repository
+		  – Skipped the repository update on branch \`foo\`
+
+		Packages
+		  ✓ All required packages are present
+
+		✓ Sync complete · <time>
+		"
+	`);
+		expect(second.commands).toBe(first.commands);
+
+		await rm(link);
+		await symlink(`${target}\n`, link);
+
+		const repaired = await run();
+
+		expect(repaired.status).toBe(0);
+		expect(repaired.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync --core · <host>
+
+		Repository
+		  – Skipped the repository update on branch \`foo\`
+
+		Home directory
+		  ✓ Linked ~/.claude/skills/cli-design
+
+		Packages
+		  ✓ All required packages are present
+
+		✓ Sync complete · <time>
+		"
+	`);
+		await expect(readlink(link)).resolves.toBe(target);
+	}
+);
+
+test.each([
+	['the inventory is unavailable', '1'],
+	['a receipt needs repair', '0'],
+])(
+	'marks Fish as installed on request and links it when %s',
+	{ timeout: PACKAGE_TEST_TIMEOUT },
+	async (_, fail) => {
+		await using directory = await createTestDirectory();
+		const { env } = await createPackageFixture(directory.path);
+		await createTailscaleKeg(directory.path);
+
+		const result = await runCommand(
+			directory.path,
+			'domfiles',
+			['sync', 'install'],
+			{
+				...env,
+				BREW_CASKS: CASKS.join(' '),
+				BREW_FORMULAS: FORMULAS.join(' '),
+				BREW_INFO_FAIL: fail,
+				BREW_REPAIR: '1',
+			}
+		);
+
+		expect(result.status).toBe(0);
+		expect(
+			result.commands
+				.split('\n')
+				.filter((command) =>
+					/^brew (?:install|link|tab) /.test(command)
+				)
+		).toStrictEqual([
+			'brew tab --formula --installed-on-request fish',
+			'brew link --quiet --overwrite --force fish',
+		]);
+		expect(result.stdout).toMatchInlineSnapshot(`
+			"
+			domfiles sync install · <host>
+
+			Packages
+			  ✓ Marked \`fish\` as installed on request
+			  ✓ Linked \`fish\`
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+			  ✓ Updated pnpm completions for Fish
+			  ✓ Installed \`vim-plug\`
+			  – Skipped Tailscale setup in this non-interactive run
+			  ✓ All required packages are present
+			  – Skipped changing the login shell in this non-interactive run
+
+			✓ Sync complete · <time>
+			"
+		`);
+	}
+);
+
+test.each([
+	[
+		'pnpm',
+		'domfiles/home/.config/fish/completions',
+		'pnpm.fish',
+		'previous\n',
+	],
+	['curl', 'home/.vim/autoload', 'plug.vim', ' \n'],
+])(
+	'preserves the old file when `%s` writes partial output and fails',
+	{ timeout: PACKAGE_TEST_TIMEOUT },
+	async (command, parent, filename, previous) => {
+		await using directory = await createTestDirectory();
+		const { env } = await createPackageFixture(directory.path);
+		const folder = join(directory.path, parent);
+		const file = join(folder, filename);
+		await mkdir(folder, { recursive: true });
+		await writeFile(file, previous);
+		await writeExecutable(
+			join(directory.path, 'stubs', command),
+			"#!/bin/sh\nprintf 'partial\\n'\nexit 1\n"
+		);
+
+		const result = await runCommand(
+			directory.path,
+			'domfiles',
+			['sync', 'install'],
+			{
+				...env,
+				BREW_CASKS: CASKS.join(' '),
+				BREW_FORMULAS: FORMULAS.join(' '),
+			}
+		);
+
+		expect(result.status).toBe(1);
+		expect(result.stdout).toMatchSnapshot();
+		expect(result.stderr).toMatchSnapshot();
+		await expect(readFile(file, 'utf8')).resolves.toBe(previous);
+		await expect(readdir(folder)).resolves.toStrictEqual([filename]);
+	}
+);
+
+test(
+	'shows the Fish completion command in CI',
+	{ timeout: PACKAGE_TEST_TIMEOUT },
+	async () => {
+		await using directory = await createTestDirectory();
+		const { env } = await createPackageFixture(directory.path);
+
+		const result = await runCommand(
+			directory.path,
+			'domfiles',
+			['sync', 'install'],
+			{
+				...env,
+				BREW_FORMULAS: FORMULAS.join(' '),
+				CI: '1',
+			}
+		);
+
+		expect(result.status).toBe(0);
+		expect(result.stderr).toMatchInlineSnapshot(`
+			"  $ brew analytics off
+			  $ brew --version
 			$ mkdir -p ~/.local/bin
 			$ chmod 700 ~/.local/bin
 			$ ln -s <directory>/prefix/git/share/git-core/contrib/diff-highlight/diff-highlight ~/.local/bin/git-diff-highlight
 			$ mkdir -p <directory>/domfiles/home/.config/fish/completions
 			$ chmod 700 <directory>/domfiles/home/.config/fish/completions
-			$ fish --command 'pnpm completion fish > "$argv"' -- <directory>/domfiles/home/.config/fish/completions/pnpm.fish
-			$ pnpm config set --global macosBackup --json '{
-			  "excludeModulesDir": true,
-			  "excludeStoreDir": true
-			}'
-			$ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
+			  $ pnpm completion fish
+			$ pnpm config set --global macosBackup --json '{"excludeModulesDir":true,"excludeStoreDir":true}'
+			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
+	}
+);
+
+test.each([
+	{
+		label: 'skips `brew tab` when the active receipt marks Tailscale as requested',
+		requested: true,
+		tab: false,
+	},
+	{
+		label: 'marks Tailscale as requested when its active receipt says it was a dependency',
+		requested: false,
+		tab: true,
+	},
+	{
+		label: 'runs `brew tab` without reporting a change when the active receipt is missing',
+		requested: undefined,
+		tab: true,
+	},
+])('$label', { timeout: PACKAGE_TEST_TIMEOUT }, async ({ requested, tab }) => {
+	await using directory = await createTestDirectory();
+	const { env } = await createPackageFixture(directory.path);
+	await createTailscaleKeg(directory.path);
+
+	if (requested !== undefined) {
+		await writeFile(
+			join(directory.path, 'prefix/tailscale/INSTALL_RECEIPT.json'),
+			JSON.stringify({ installed_on_request: requested })
+		);
+	}
+
+	const result = await runCommand(
+		directory.path,
+		'domfiles',
+		['sync', 'install'],
+		{
+			...env,
+			BREW_CASKS: CASKS.join(' '),
+			BREW_FORMULAS: FORMULAS.join(' '),
+			BREW_MIXED: '1',
+		}
+	);
+
+	expect(result.status).toBe(0);
+	expect(
+		result.commands
+			.split('\n')
+			.filter((command) => /^brew (?:info|list|tab) /.test(command))
+	).toStrictEqual([
+		'brew info --json=v2 --installed',
+		...(tab ? ['brew tab --formula --installed-on-request tailscale'] : []),
+	]);
+	expect(
+		result.stdout.includes('Marked `tailscale` as installed on request')
+	).toBe(requested === false);
+});
+
+test(
+	'checks the active receipt when the bulk inventory fails',
+	{ timeout: PACKAGE_TEST_TIMEOUT },
+	async () => {
+		await using directory = await createTestDirectory();
+		const { env } = await createPackageFixture(directory.path);
+		await createTailscaleKeg(directory.path);
+		await writeFile(
+			join(directory.path, 'prefix/tailscale/INSTALL_RECEIPT.json'),
+			'{"installed_on_request":true}'
+		);
+
+		const result = await runCommand(
+			directory.path,
+			'domfiles',
+			['sync', 'install'],
+			{
+				...env,
+				BREW_CASKS: CASKS.join(' '),
+				BREW_FORMULAS: FORMULAS.join(' '),
+				BREW_INFO_FAIL: '1',
+				BREW_MIXED: '1',
+			}
+		);
+
+		expect(result.status).toBe(0);
+		expect(result.commands).toContain(
+			'brew info tailscale --json=v2\nbrew --prefix tailscale\n'
+		);
+		expect(result.commands).not.toContain('brew tab');
+		expect(result.stdout).not.toContain('Marked `tailscale`');
 	}
 );

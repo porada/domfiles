@@ -2,7 +2,8 @@
 
 # Removes links to retired agent skills from each client’s skill directory.
 retire_agent_skill_links() (
-  outdated_agent_skills=false
+  sync_select_section 'Home directory'
+  removed=0
 
   for name in \
     awesome-vitest-entry \
@@ -32,37 +33,42 @@ retire_agent_skill_links() (
       "$HOME/.claude/skills/$name" \
       "$HOME/.gemini/config/skills/$name"; do
       if [ -L "$path" ]; then
-        if [ "$outdated_agent_skills" = false ]; then
-          __print_heading_dimmed 'Cleaning up outdated agent skills'
-          outdated_agent_skills=true
-        fi
-
-        __ rm -f "$path"
+        __suppress __ rm -f "$path"
+        removed=$((removed + 1))
       fi
     done
   done
+
+  if [ "$removed" -eq 1 ]; then
+    sync_changed 'Removed one retired skill link'
+  elif [ "$removed" -gt 1 ]; then
+    sync_changed "Removed $removed retired skill links"
+  fi
 )
 
-# Removes retired agent skill links and legacy Homebrew packages. Outside macOS,
-# also removes packages that Linux doesn’t use.
+# Removes obsolete skill links and packages. On Linux, this includes packages
+# that domfiles now installs only on macOS.
 sync_migrate() (
   retire_agent_skill_links
 
-  # Uninstall legacy commands.
-  for formula in ast-grep claude-code node@24; do
-    if __is_brew_installed "$formula"; then
-      __print_heading_dimmed "Uninstalling \`$formula\`"
-      __ brew uninstall "$formula"
-    fi
-  done
-
-  # Uninstall commands that aren’t used on Linux.
+  sync_select_section Packages
+  set -- ast-grep claude-code node@24
   if ! __is_macos; then
-    for formula in just rust; do
-      if __is_brew_installed "$formula"; then
-        __print_heading_dimmed "Uninstalling \`$formula\`"
-        __ brew uninstall "$formula"
-      fi
-    done
+    set -- "$@" just rust
   fi
+
+  inventory="$(brew list)" || {
+    sync_warning migrate 'Failed to check for retired Homebrew packages'
+    return 0
+  }
+  newline='
+'
+  for formula; do
+    case "$newline$inventory$newline" in
+      *"$newline$formula$newline"*)
+        sync_run brew uninstall "$formula"
+        sync_changed "Removed \`$formula\`"
+        ;;
+    esac
+  done
 )

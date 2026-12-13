@@ -66,17 +66,31 @@ const PERMISSION_DENIED_LINE = /^.*: Permission denied\n/gm;
 // state is and how to finish or abandon recovery.
 function formatStoppedRecovery(message: string) {
 	return `
-· Syncing domfiles on <host>
+domfiles sync install · <host>
 
-· Recovering from an interrupted repository update
-${message}
-The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
-In \`<directory>/domfiles\`, inspect the saved changes with
-git stash show -p refs/domfiles-sync/<id>/saved
-To reapply them on a clean checkout of the original commit, run
+Repository
+  Recovering from an interrupted repository update
+  ${message}
+  The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
+  To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
+  To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+× Sync failed · <time>
+  Sync stopped before any stages ran
+
+Next steps
+  1. Inspect the saved changes:
+
+git -C <directory>/domfiles stash show -p refs/domfiles-sync/<id>/saved
+
+  2. To restore them separately, switch to a clean worktree at \`refs/domfiles-sync/<id>/original\` and run this command there:
+
 git stash apply --index refs/domfiles-sync/<id>/saved
-To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
-To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+  3. Resolve the error, then retry the sync:
+
+domfiles sync install
+
 `;
 }
 
@@ -221,7 +235,7 @@ async function stopsRecoveryWithoutCause(row: IncompleteCheckCase) {
 
 	expect(result.status).toBe(1);
 	expect(result.stderr.replaceAll(PERMISSION_DENIED_LINE, '')).toBe(
-		'× Recovery stopped before changing the checkout. Nothing was discarded\n'
+		'  × Recovery stopped before changing the checkout. Nothing was discarded\n'
 	);
 	expect(result.stdout).toBe(formatStoppedRecovery(row.message));
 	expect(readCheckoutState(checkout)).toStrictEqual(interrupted);
@@ -276,35 +290,28 @@ test.each([
 
 		expect(result.status).toBe(0);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
-			$ domfiles sync --core
-			$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			"
 		`);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
 
-			· Updating the repository
-			✓ Repository updated
-			✓ Changes restored
-
-			· Restarting the sync after the update
-
-			· Syncing domfiles on <host>
-
-			· Fetching the latest changes
-			✓ Up to date
+			  ✓ Updated the repository
+			  ✓ Restored local changes
+			  Resuming with the updated checkout
 			stage core
+
+			✓ Sync complete · <time>
 			"
 		`);
 		await expect(injected.readFailures()).resolves.toStrictEqual([
@@ -348,27 +355,34 @@ test(
 
 		expect(result.status).toBe(0);
 		expect(result.stderr).toMatchInlineSnapshot(`
-			"$ git -C <directory>/domfiles fetch --quiet
-			$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
-			$ git -C <directory>/domfiles stash create
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+			"  $ git -C <directory>/domfiles fetch --quiet
+			  $ git -C <directory>/domfiles stash create
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree rebase --fork-point refs/remotes/origin/master
+
 			Rebasing (1/1)
 			Successfully rebased and updated detached HEAD.
-			$ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
-			× Failed to update the repository
+			  $ git -C ~/.local/state/domfiles/update-<id>.worktree stash apply --index --quiet <commit>
 			"
 		`);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync --core · <host>
 
-			· Fetching the latest changes
+			Repository
+			  Updating the repository
+			  The repository contains uncommitted changes
 
-			· Updating the repository
-			▴ The repository contains uncommitted changes
-
-			✓ Changes restored
+			  ▴ Failed to update the repository
+			  ✓ Restored local changes
 			stage core
+
+			▴ Sync complete with 1 warning · <time>
+
+			Next steps
+			  1. Check the repository, then retry the sync:
+
+			domfiles sync --core
+
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -402,8 +416,8 @@ test.each<IncompleteCheckCase>([
 	},
 	{
 		failure: { git: ['ls-files -v *'] },
-		label: 'Git cannot check the index flags for skipped files',
-		message: 'Sync could not check for files marked assume-unchanged',
+		label: 'Git cannot check for files marked `assume-unchanged`',
+		message: 'Sync could not check for files marked `assume-unchanged`',
 	},
 	{
 		failure: { git: ['temp-index write-tree'] },
@@ -528,13 +542,13 @@ test.each([
 		message: 'Git may still have an operation in progress in this checkout',
 	},
 	{
-		label: 'a tracked file is marked assume-unchanged',
+		label: 'a tracked file is marked `assume-unchanged`',
 		local: async (checkout: string) => {
 			await Promise.resolve();
 			runGit(checkout, ['update-index', '--assume-unchanged', 'bar']);
 		},
 		message:
-			'The repository contains skipped files. Unskip them before restoring the original state',
+			'Review files marked `assume-unchanged` and clear the flag before restoring the original state',
 	},
 	{
 		label: 'the index matches neither recorded tree',
@@ -601,7 +615,7 @@ test.each([
 
 		expect(result.status).toBe(1);
 		expect(result.stderr).toBe(
-			'× Recovery stopped before changing the checkout. Nothing was discarded\n'
+			'  × Recovery stopped before changing the checkout. Nothing was discarded\n'
 		);
 		expect(result.stdout).toBe(formatStoppedRecovery(row.message));
 		expect(readCheckoutState(checkout)).toStrictEqual(interrupted);
@@ -636,18 +650,18 @@ test.each(['xyzzy', 'waldo'])(
 		);
 
 		expect(result.status).toBe(0);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -692,18 +706,18 @@ test(
 
 		expect(interrupted.isFile()).toBe(true);
 		expect(result.status).toBe(0);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -743,18 +757,18 @@ test(
 		);
 
 		expect(result.status).toBe(0);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -796,20 +810,34 @@ test(
 
 		expect(result.status).toBe(1);
 		expect(result.stderr).toBe(
-			'× Recovery could not finish restoring the checkout. The saved state is intact\n'
+			'  × Failed to finish restoring the checkout. The saved state is intact\n'
 		);
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
-			In \`<directory>/domfiles\`, inspect the saved changes with
-			git stash show -p refs/domfiles-sync/<id>/saved
-			To reapply them on a clean checkout of the original commit, run
+			Repository
+			  Recovering from an interrupted repository update
+			  The original commit is at \`refs/domfiles-sync/<id>/original\` and the updated working tree is at \`refs/domfiles-sync/<id>/updated\`
+			  To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
+			  To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			× Sync failed · <time>
+			  Sync stopped before any stages ran
+
+			Next steps
+			  1. Inspect the saved changes:
+
+			git -C <directory>/domfiles stash show -p refs/domfiles-sync/<id>/saved
+
+			  2. To restore them separately, switch to a clean worktree at \`refs/domfiles-sync/<id>/original\` and run this command there:
+
 			git stash apply --index refs/domfiles-sync/<id>/saved
-			To finish recovery, move unexpected files aside or resolve the reported issue, then rerun your sync command
-			To keep the checkout as it is, remove \`~/.local/state/domfiles/update-<id>\` once you have verified your changes
+
+			  3. Resolve the error, then retry the sync:
+
+			domfiles sync install
+
 			"
 		`);
 		expect(parent.isSymbolicLink()).toBe(true);
@@ -867,20 +895,20 @@ test(
 		const result = await waiter.done;
 
 		expect(result.status).toBe(0);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
-			The previous sync left no result. Starting this run
+			domfiles sync install · <host>
+			  Waiting for another sync to finish
+			  The previous sync left no result. Starting this run
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -923,21 +951,21 @@ test(
 
 		expect(library).toContain('__fixture_helper_new');
 		expect(result.status).toBe(0);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
-			The previous sync left no result. Starting this run
+			domfiles sync install · <host>
+			  Waiting for another sync to finish
+			  The previous sync left no result. Starting this run
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			helper old
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -945,9 +973,11 @@ test(
 		expect(second.stderr).toBe('');
 		expect(second.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 			helper old
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 	}
@@ -992,11 +1022,14 @@ test(
 		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
+			domfiles sync install · <host>
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(readCheckoutState(checkout)).toStrictEqual(before);
@@ -1055,20 +1088,20 @@ test(
 		const events = await readLog(log);
 
 		expect(result.status).toBe(0);
-		expect(result.stderr).toBe('$ domfiles sync install\n');
+		expect(result.stderr).toBe('');
 		expect(result.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
-			The previous sync left no result. Starting this run
+			domfiles sync install · <host>
+			  Waiting for another sync to finish
+			  The previous sync left no result. Starting this run
 
-			· Recovering from an interrupted repository update
-			✓ Checkout restored to its state before the update
-
-			· Restarting the sync with the restored checkout
-
-			· Syncing domfiles on <host>
+			Repository
+			  Recovering from an interrupted repository update
+			  ✓ Checkout restored to its state before the update
+			  Resuming with the restored checkout
 			stage install
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(holders).toContain(holder);
@@ -1076,9 +1109,11 @@ test(
 		expect(thirdResult.stderr).toBe('');
 		expect(thirdResult.stdout).toMatchInlineSnapshot(`
 			"
-			· Syncing domfiles on <host>
-			▴ Waiting for another sync to finish
+			domfiles sync setup · <host>
+			  Waiting for another sync to finish
 			stage setup
+
+			✓ Sync complete · <time>
 			"
 		`);
 		expect(events).not.toContainEqual(expect.stringMatching(/^holder \S/));

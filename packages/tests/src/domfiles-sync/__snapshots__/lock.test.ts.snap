@@ -1,34 +1,59 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`passes the owner’s failure to an identical waiter without running it 1`] = `
+"
+domfiles sync --core · <host>
+
+Repository
+  – Skipped the repository update on a detached HEAD
+stage core
+
+× Sync failed · <time>
+
+Next steps
+  1. Resolve the error, then retry the sync:
+
+domfiles sync --core
+
+"
+`;
+
+exports[`passes the owner’s success to an identical waiter without running it 1`] = `
+"
+domfiles sync --core · <host>
+
+Repository
+  – Skipped the repository update on a detached HEAD
+stage core
+
+✓ Sync complete · <time>
+"
+`;
+
 exports[`runs \`domfiles sync install\` with the updated code after waiting for the lock 3`] = `
 "
-· Syncing domfiles on <host>
-▴ Waiting for another sync to finish
+domfiles sync install · <host>
+  Waiting for another sync to finish
 
-· Restarting the sync with the updated checkout
-
-· Syncing domfiles on <host>
+Repository
+  Resuming with the updated checkout
 helper
 stage install
+
+✓ Sync complete · <time>
 "
 `;
 
-exports[`runs \`domfiles sync install\` with the updated code after waiting for the lock 4`] = `
-"$ domfiles sync install
-"
-`;
+exports[`runs \`domfiles sync install\` with the updated code after waiting for the lock 4`] = `""`;
 
 exports[`runs \`domfiles sync\` with the updated code after waiting for the lock 3`] = `
 "
-· Syncing domfiles on <host>
-▴ Waiting for another sync to finish
+domfiles sync · <host>
+  Waiting for another sync to finish
 
-· Restarting the sync with the updated checkout
-
-· Syncing domfiles on <host>
-
-· Fetching the latest changes
-✓ Up to date
+Repository
+  Resuming with the updated checkout
+  ✓ Up to date
 stage migrate
 stage setup
 helper
@@ -37,15 +62,14 @@ stage macos
 stage update
 stage clean
 
-· Sync complete
-dependencies
+Environment
+  dependencies
 
+✓ Sync complete · <time>
 "
 `;
 
 exports[`runs \`domfiles sync\` with the updated code after waiting for the lock 4`] = `
-"$ domfiles sync
-$ git -C <directory>/domfiles fetch --quiet
-$ git -C <directory>/domfiles merge-base --is-ancestor '@{u}' HEAD
+"  $ git -C <directory>/domfiles fetch --quiet
 "
 `;

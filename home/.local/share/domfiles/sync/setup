@@ -2,7 +2,8 @@
 
 # Links domfiles, agent instructions, and agent skills into the home directory.
 link_domfiles() (
-  __print_heading 'Linking domfiles'
+  sync_select_section 'Home directory'
+  set --
 
   for source in \
     .claude/settings.json \
@@ -10,17 +11,13 @@ link_domfiles() (
     .curlrc \
     .local/bin \
     .vimrc; do
-    __symlink "$DOMFILES_HOME_DIR/$source" "$HOME/$source"
+    set -- "$@" "$DOMFILES_HOME_DIR/$source" "$HOME/$source"
   done
 
-  __print_heading_dimmed 'Linking agent instructions'
-
-  __symlink "$DOMFILES/.agents/GLOBAL.md" "$HOME/.agents/GLOBAL.md"
-  __symlink "$DOMFILES/.agents/GLOBAL.md" "$HOME/.claude/CLAUDE.md"
-  __symlink "$DOMFILES/.agents/GLOBAL.md" "$HOME/.codex/AGENTS.md"
-  __symlink "$DOMFILES/.agents/ANTIGRAVITY.md" "$HOME/.gemini/AGENTS.md"
-
-  __print_heading_dimmed 'Linking agent skills'
+  set -- "$@" "$DOMFILES/.agents/GLOBAL.md" "$HOME/.agents/GLOBAL.md"
+  set -- "$@" "$DOMFILES/.agents/GLOBAL.md" "$HOME/.claude/CLAUDE.md"
+  set -- "$@" "$DOMFILES/.agents/GLOBAL.md" "$HOME/.codex/AGENTS.md"
+  set -- "$@" "$DOMFILES/.agents/ANTIGRAVITY.md" "$HOME/.gemini/AGENTS.md"
 
   for source in \
     .dom-refine-agent-workflow \
@@ -54,45 +51,166 @@ link_domfiles() (
     name="${name#.}"
     path="$DOMFILES/skills/$source"
 
-    __suppress __symlink "$path" "$HOME/.agents/skills/$name"
-    __suppress __symlink "$path" "$HOME/.claude/skills/$name"
-    __suppress __symlink "$path" "$HOME/.gemini/config/skills/$name"
-    __print_confirmation "$source"
+    set -- "$@" \
+      "$path" "$HOME/.agents/skills/$name" \
+      "$path" "$HOME/.claude/skills/$name" \
+      "$path" "$HOME/.gemini/config/skills/$name"
   done
+
+  if links_are_current "$@"; then
+    return
+  fi
+
+  skill_links=0
+  while [ "$#" -gt 0 ]; do
+    if link_is_current "$1" "$2"; then
+      shift 2
+      continue
+    fi
+
+    action=Linked
+    if [ -e "$2" ] || [ -L "$2" ]; then
+      action=Relinked
+    fi
+
+    __suppress __symlink "$1" "$2"
+
+    case "$1" in
+      "$DOMFILES/skills/"*)
+        skill_links=$((skill_links + 1))
+        skill_destination="$2"
+        ;;
+      *)
+        sync_changed "$action $2"
+        ;;
+    esac
+
+    shift 2
+  done
+
+  if [ "$skill_links" -eq 1 ]; then
+    sync_changed "Linked $skill_destination"
+  elif [ "$skill_links" -gt 1 ]; then
+    sync_changed "Updated $skill_links skill links"
+  fi
+)
+
+# Command substitution would strip trailing newlines from the link target.
+link_is_current() (
+  [ -L "$2" ] && target="$(readlink -n -- "$2" && printf x)" && [ "${target%x}" = "$1" ]
+)
+
+# Checks links in one batch if each expected path fits on one line. An extra
+# newline in a stored target then always breaks the match. Callers fall back
+# to individual checks if the batch fails.
+links_are_current() (
+  newline='
+'
+  expected=''
+  remaining="$#"
+  suffix=''
+
+  # BSD readlink omits its separator when a target ends in a newline.
+  if __is_macos; then
+    suffix=.
+  fi
+
+  while [ "$remaining" -gt 0 ]; do
+    case "$1" in
+      *"$newline"*) return 1 ;;
+    esac
+
+    expected="$expected$1$suffix$newline"
+    set -- "$@" "$2"
+    shift 2
+    remaining=$((remaining - 2))
+  done
+
+  if [ -n "$suffix" ]; then
+    actual="$(stat -f '%Y.' "$@" 2> /dev/null && printf x)" || return
+  else
+    actual="$(readlink -- "$@" 2> /dev/null && printf x)" || return
+  fi
+
+  [ "$actual" = "${expected}x" ]
+)
+
+# Generates the file beside its destination so a failed command leaves the
+# old file intact. Reports a change only if the contents differ.
+sync_generate() (
+  destination="$1"
+  message="$2"
+  shift 2
+
+  if [ -d "$destination" ]; then
+    sync_error "Expected a file at $destination"
+    return 1
+  fi
+
+  temporary="$(mktemp "$destination.XXXXXXXX")" || return
+  trap 'rm -f -- "$temporary"' EXIT
+  trap 'exit 1' HUP INT TERM
+
+  status=0
+  "$@" > "$temporary" || status="$?"
+  if [ "$status" -ne 0 ]; then
+    sync_error "Failed to generate $destination"
+    return "$status"
+  fi
+
+  if grep -q '[^[:space:]]' "$temporary"; then
+    if [ -f "$destination" ] && cmp -s "$temporary" "$destination"; then
+      return 0
+    fi
+
+    mv -f -- "$temporary" "$destination" || return
+    sync_changed "$message"
+  else
+    sync_error "Refused to replace $(sync_path "$destination") with an empty file"
+    return 1
+  fi
 )
 
 # Links domfiles, provisions local files, and checks the SSH setup.
 sync_setup() (
+  sync_select_section 'Home directory'
   link_domfiles
 
-  __print_heading_dimmed 'Provisioning additional files'
+  for directory in "$DOMFILES_PROJECTS_DIR" "$DOMFILES_PROJECTS_DIR/.worktrees" "$HOME/.agents/tasks"; do
+    if [ -d "$directory" ]; then
+      __suppress __chmod "$directory"
+    else
+      __suppress __mkdir "$directory"
+      sync_changed "Created $directory"
+    fi
+  done
 
-  __mkdir "$DOMFILES_PROJECTS_DIR"
-  __mkdir "$DOMFILES_PROJECTS_DIR/.worktrees"
-  __mkdir "$HOME/.agents/tasks"
+  for file in \
+    "$DOMFILES_CONFIG_DIR/fish/local.fish" \
+    "$DOMFILES_CONFIG_DIR/git/allowed_signers" \
+    "$DOMFILES_CONFIG_DIR/npm/user.npmrc" \
+    "$HOME/.hushlogin"; do
+    if [ -f "$file" ]; then
+      __suppress __chmod "$file"
+    else
+      __suppress __touch "$file"
+      sync_changed "Created $file"
+    fi
+  done
 
-  __touch "$DOMFILES_CONFIG_DIR/fish/local.fish"
-  __touch "$DOMFILES_CONFIG_DIR/git/allowed_signers"
-  __touch "$DOMFILES_CONFIG_DIR/npm/user.npmrc"
-  __touch "$HOME/.hushlogin"
-
-  __print_heading_dimmed 'Ensuring proper permissions'
-
-  __chmod "$DOMFILES"
-  __chmod "$HOME/.ssh"
-
-  __print_heading_dimmed 'Verifying SSH setup'
+  __suppress __chmod "$DOMFILES"
+  __suppress __chmod "$HOME/.ssh"
 
   if ! __is_ssh_configured; then
-    __print_error "SSH setup requires a complete key pair at \`$DOMFILES_SSH_KEY\`"
+    sync_warning setup "SSH setup requires a complete key pair at $(sync_path "$DOMFILES_SSH_KEY")"
   else
-    __print_confirmation "$DOMFILES_SSH_KEY"
+    sync_checked 'SSH key pair present'
 
     # Set up allowed signers for `git`.
     signer="$(git config --global --get user.email 2> /dev/null || true)"
 
     if [ -z "$signer" ]; then
-      __print_error 'Failed to resolve `user.email` from `git config`'
+      sync_error 'Failed to resolve `user.email` from `git config`'
       return 1
     fi
 
@@ -101,13 +219,11 @@ sync_setup() (
     read -r type key _ < "$DOMFILES_SSH_KEY.pub" || true
 
     if [ -z "$key" ] || [ -z "$type" ]; then
-      __print_error "Failed to parse the public key at \`$DOMFILES_SSH_KEY.pub\`"
+      sync_error "Failed to parse the public key at $(sync_path "$DOMFILES_SSH_KEY.pub")"
       return 1
     fi
 
-    printf '%s namespaces="git" %s %s\n' "$signer" "$type" "$key" \
-      > "$DOMFILES_CONFIG_DIR/git/allowed_signers"
-
-    __print_confirmation "$DOMFILES_CONFIG_DIR/git/allowed_signers"
+    sync_generate "$DOMFILES_CONFIG_DIR/git/allowed_signers" 'Updated Git signers' \
+      printf '%s namespaces="git" %s %s\n' "$signer" "$type" "$key"
   fi
 )

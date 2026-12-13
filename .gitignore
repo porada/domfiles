@@ -11,6 +11,7 @@ home/.config/fish/local.fish
 home/.config/fish/themes
 home/.config/gh
 home/.config/git/allowed_signers
+home/.config/git/allowed_signers.????????
 home/.config/npm/user.npmrc
 home/.config/zed/prompts
 home/.config/zed/themes

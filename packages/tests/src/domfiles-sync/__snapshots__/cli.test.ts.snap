@@ -2,9 +2,19 @@
 
 exports[`stops \`domfiles sync --core\` at its first failing command 1`] = `
 "
-· Syncing domfiles on <host>
-Skipping repository update because \`HEAD\` does not reference a branch
+domfiles sync --core · <host>
+
+Repository
+  – Skipped the repository update on a detached HEAD
 stage core
+
+× Sync failed · <time>
+
+Next steps
+  1. Resolve the error, then retry the sync:
+
+domfiles sync --core
+
 "
 `;
 
@@ -18,8 +28,16 @@ git -C <directory>/domfiles symbolic-ref --quiet HEAD
 
 exports[`stops \`domfiles sync install\` at its first failing command 1`] = `
 "
-· Syncing domfiles on <host>
+domfiles sync install · <host>
 stage install
+
+× Sync failed · <time>
+
+Next steps
+  1. Resolve the error, then retry the sync:
+
+domfiles sync install
+
 "
 `;
 

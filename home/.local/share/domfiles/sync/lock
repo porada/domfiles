@@ -90,7 +90,7 @@ acquire_sync_lock() {
           waited_run_id="$sync_run_owner.$sync_run_holder"
         fi
 
-        __print_warning 'Waiting for another sync to finish'
+        sync_line 2 '' 'Waiting for another sync to finish'
         ;;
     esac
   done
@@ -101,28 +101,31 @@ acquire_sync_lock() {
     if read_sync_status && [ "$sync_status_id" != "$previous_status_id" ] \
       && [ "$sync_status_checkout" = "$DOMFILES" ] \
       && [ "$sync_status_request" = "$sync_request" ]; then
-      if [ "$sync_status_code" -eq 0 ]; then
-        __print_confirmation 'An identical sync succeeded. Skipping this run'
-      else
-        __print_error "An identical sync failed. Exiting with status $sync_status_code"
-      fi
-
+      sync_warnings="$sync_status_warnings"
+      sync_line 2 '' 'Reusing the result of the same sync command'
+      trap - EXIT
+      sync_finish "$sync_status_code" reused
       exit "$sync_status_code"
     fi
 
-    # Report a missing result only for the run that held the lock when the wait
-    # began, and only while no later run has held it.
+    # A later run may have replaced the result while this sync waited.
+    # Report a missing result only if the original run still owns the record.
     if [ -n "$waited_run_id" ] && read_sync_run \
       && [ "$sync_run_owner.$sync_run_holder" = "$waited_run_id" ] \
       && ! { read_sync_status && [ "$sync_status_id" = "$waited_run_id" ]; }; then
-      __print_info 'The previous sync left no result. Starting this run'
+      sync_line 2 '' 'The previous sync left no result. Starting this run'
     fi
+  fi
+
+  if [ -z "${sync_started-}" ]; then
+    sync_header
   fi
 
   sync_run_id="$$.$sync_lock_holder"
   printf '%s %s\n%s\n%s\n' "$$" "$sync_lock_holder" "$DOMFILES" "$sync_request" \
     > "$DOMFILES_STATE_DIR/run.$$"
   mv -f "$DOMFILES_STATE_DIR/run.$$" "$DOMFILES_STATE_DIR/run"
+  sync_event started "$sync_started"
   trap 'record_sync_status "$?"' EXIT
 }
 
@@ -143,6 +146,11 @@ adopt_sync_lock_holder() {
 
   sync_lock_holder="$holder"
   sync_run_id="$$.$holder"
+  sync_read_report
+  if [ -z "${sync_started-}" ]; then
+    sync_header
+    sync_event started "$sync_started"
+  fi
   trap 'record_sync_status "$?"' EXIT
 }
 
@@ -287,9 +295,9 @@ read_sync_run() {
   read -r sync_run_owner sync_run_holder < "$DOMFILES_STATE_DIR/run"
 }
 
-# Reads the last finished run into `sync_status_id`, `sync_status_code`,
-# `sync_status_checkout`, and `sync_status_request`. Returns failure unless all
-# four lines are readable and the exit status consists of decimal digits.
+# The first four lines identify the run, its exit status, the checkout, and
+# the arguments. Require all four and a numeric status. Older versions of
+# sync omitted the fifth line, which lists one code per warning.
 read_sync_status() {
   [ -f "$DOMFILES_STATE_DIR/status" ] || return 1
 
@@ -297,7 +305,8 @@ read_sync_status() {
     IFS= read -r sync_status_id \
       && IFS= read -r sync_status_code \
       && IFS= read -r sync_status_checkout \
-      && IFS= read -r sync_status_request
+      && IFS= read -r sync_status_request \
+      && { IFS= read -r sync_status_warnings || sync_status_warnings=''; }
   } < "$DOMFILES_STATE_DIR/status" || return
 
   case "$sync_status_code" in
@@ -311,9 +320,14 @@ read_sync_status() {
 # through 127. Other exits leave the previous status record in place.
 record_sync_status() {
   if [ "$sync_finished" = true ] || { [ "$1" -gt 0 ] && [ "$1" -lt 128 ]; }; then
-    printf '%s\n%s\n%s\n%s\n' "$sync_run_id" "$1" "$DOMFILES" "$sync_request" \
+    sync_read_report || :
+    printf '%s\n' "$sync_run_id" "$1" "$DOMFILES" "$sync_request" "$sync_warnings" \
       > "$DOMFILES_STATE_DIR/status.$$" \
       && mv -f "$DOMFILES_STATE_DIR/status.$$" "$DOMFILES_STATE_DIR/status" || :
+    sync_finish "$1"
+  elif [ "$1" -ne 0 ]; then
+    sync_read_report || :
+    sync_finish "$1"
   fi
 }
 

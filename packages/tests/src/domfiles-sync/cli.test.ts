@@ -66,8 +66,10 @@ test.each([
 	expect(result.status).toBe(0);
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
-		· Syncing domfiles on <host>
-		Skipping repository update because \`HEAD\` does not reference a branch
+		domfiles sync · <host>
+
+		Repository
+		  – Skipped the repository update on a detached HEAD
 		stage migrate
 		stage setup
 		stage install
@@ -75,9 +77,10 @@ test.each([
 		stage update
 		stage clean
 
-		· Sync complete
-		dependencies
+		Environment
+		  dependencies
 
+		✓ Sync complete · <time>
 		"
 	`);
 	expect(result.stderr).toBe('');
@@ -102,9 +105,13 @@ test('runs only core setup through `domfiles sync --core`', async () => {
 	expect(result.status).toBe(0);
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
-		· Syncing domfiles on <host>
-		Skipping repository update because \`HEAD\` does not reference a branch
+		domfiles sync --core · <host>
+
+		Repository
+		  – Skipped the repository update on a detached HEAD
 		stage core
+
+		✓ Sync complete · <time>
 		"
 	`);
 	expect(result.stderr).toBe('');
@@ -130,7 +137,7 @@ test.each(STAGES)(
 
 		expect(result.status).toBe(0);
 		expect(result.stdout).toBe(
-			`\n· Syncing domfiles on <host>\nstage ${stage}\n`
+			`\ndomfiles sync ${stage} · <host>\nstage ${stage}\n\n✓ Sync complete · <time>\n`
 		);
 		expect(result.stderr).toBe('');
 		expect(result.commands).toMatchInlineSnapshot(`
@@ -151,8 +158,10 @@ test('runs only the `setup` stage through `domfiles-sync`', async () => {
 	expect(result.status).toBe(0);
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
-		· Syncing domfiles on <host>
+		domfiles sync setup · <host>
 		stage setup
+
+		✓ Sync complete · <time>
 		"
 	`);
 	expect(result.stderr).toBe('');
@@ -177,16 +186,25 @@ test.each([
 
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
-			"Usage: domfiles sync [--core | --help | clean | install | macos | migrate | setup | update]
+			"Usage: domfiles sync [option | stage]
 
-			\`domfiles sync\` runs all stages.
+			Run all stages with no arguments.
 
-			\`domfiles sync --core\` refreshes links and installs missing packages.
+			  --core   Refresh links and install missing packages
+			  --help   Show this help
 
-			Both commands check for repository updates only when the checkout is on \`master\`.
+			  clean    Prune caches and stale files
+			  install  Upgrade packages and run setup hooks
+			  macos    Apply preferences and restart affected apps
+			  migrate  Remove retired packages and skill links
+			  setup    Link files and skills, set permissions, and check SSH
+			  update   Update global skills and Fish and Vim plugins
 
-			\`domfiles sync <stage>\` runs one stage without checking for new updates.
-			Sync handles an interrupted repository update before running any stage.
+			Only full and core syncs check for updates, and only on \`master\`.
+
+			Full, core, and install runs also use a frozen pnpm install when Node.js and pnpm are available and tracked files have no staged or unstaged changes.
+
+			Each mode recovers interrupted updates first. Warnings alone leave the exit status at zero.
 			"
 		`);
 		expect(result.stderr).toBe('');
@@ -251,10 +269,10 @@ test('skips the `macos` stage outside macOS', async () => {
 	expect(result.status).toBe(0);
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
-		· Syncing domfiles on <host>
+		domfiles sync macos · <host>
+		  – Skipped macOS settings on this system
 
-		· Configuring macOS
-		\`domfiles sync macos\` is a macOS-only command
+		✓ Sync complete · <time>
 		"
 	`);
 	expect(result.stderr).toBe('');
@@ -300,11 +318,22 @@ test('stops a full sync at its first failing stage', async () => {
 	expect(result.status).toBe(1);
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
-		· Syncing domfiles on <host>
-		Skipping repository update because \`HEAD\` does not reference a branch
+		domfiles sync · <host>
+
+		Repository
+		  – Skipped the repository update on a detached HEAD
 		stage migrate
 		stage setup
 		stage install
+
+		× Sync failed · <time>
+		  Sync stopped before macOS settings, updates, and cleanup
+
+		Next steps
+		  1. Resolve the error, then retry the sync:
+
+		domfiles sync
+
 		"
 	`);
 	expect(result.stderr).toBe('');

@@ -33,8 +33,6 @@ Formatting policy comes from domfiles, not target-side Prettier configuration, `
 
 `__is_brew_installed` intentionally combines the no-argument Homebrew installation check and the optional package check in one helper rather than separate predicates. Its adjacent source comment owns both contracts.
 
-The `__print_heading_dimmed` comment intentionally uses “heading, dimmed” to keep the same base description as `__print_heading`.
-
 The `__symlink` comment intentionally omits rejection of a destination that equals or contains the source. It describes the normal replacement contract, not the safety preconditions for performing it.
 
 ## FFmpeg Media Preset Compatibility
@@ -89,14 +87,14 @@ In dash, a subshell function called from a trap can return the status from befor
 
 ## Suppressed Command Output
 
-`DOMFILES_SUPPRESSED` affects only the `$ …` command echo, not command output, confirmations, errors, or headings. Its prefix avoids collisions with unrelated environment variables.
+`DOMFILES_SUPPRESSED` hides the `$ …` command echo. Before handing the terminal to an interactive program, `domfiles sync` replaces a suppressed echo with a short notice naming the program. Command output, confirmations, errors, and headings stay visible. The variable’s prefix avoids collisions with unrelated environment variables.
 
 `__is_ci` and `__domfiles_is_ci` override suppression so automated runs retain their complete diagnostic command trace. These runs have no interactive reader to benefit from suppression.
 
 `__suppress` exports the variable inside a subshell to limit suppression to one command. An assignment-prefixed function call is unsuitable because POSIX leaves assignment persistence unspecified and macOS `/bin/sh` retains it after the call.
 
-The subshell also explains why `__suppress` rejects `__domfiles_exec`: it would absorb the function’s `exec`, allowing the caller to resume and run the remaining synchronization twice. Omitting `__domfiles_exec`’s opt-in `--print` flag suppresses its echo instead.
+`__suppress` rejects `__domfiles_exec` because `exec` would replace only the subshell. The caller could then resume and run the remaining sync stages twice.
 
 Fish intentionally has no global initialization for this variable. The configuration’s usual `set -g` would not reach `domlib`, while exporting it would suppress every domfiles command in the session.
 
-The skill-linking loop suppresses individual link commands with `__suppress` and prints one confirmation per source skill. Destination removals remain visible in CI.
+Sync compares the stored targets of managed links on every run. When the batch differs or cannot be read, sync checks individual links and uses `__symlink` for replacements. It suppresses individual link commands with `__suppress` and reports only changes. Destination removals remain visible in CI.
