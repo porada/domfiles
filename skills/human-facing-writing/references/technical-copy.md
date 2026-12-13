@@ -22,7 +22,26 @@ Preserve exact literal tokens. Don’t retain a category term solely because a p
 
 Apply the [code token convention](../SKILL.md#technical-text) only when the prose refers to a value as a path, identifier, option, format, or another code token. A word that matches a symbol name does not require identifier formatting for that reason alone.
 
-Prefer concise wording that readers can understand directly. When a compact label hides who acts, what happens, or how its parts relate, express that meaning with a verb or clause. Keep established technical terms when they aid understanding or preserve a necessary distinction.
+Prefer concise wording that readers can understand directly. When a compact label hides who acts, what happens, or how its parts relate, express that meaning with a verb or clause.
+
+Watch for technical vocabulary that makes ordinary operations, values, and relationships seem more complex than they are. Check words such as “artifact,” “boundary,” “contract,” “guard,” “invariant,” “machinery,” “payload,” “probe,” “sentinel,” “shape,” and “surface” whether they appear as nouns or verbs. Other verbs worth checking include “hydrate,” “materialize,” “orchestrate,” “reconcile,” and “thread.”
+
+Ask what the term means here. Try naming the actual value, operation, condition, relationship, or consequence. Prefer the more direct wording when it preserves the full meaning and scope. Keep a term when it conveys a useful distinction, helps readers recognize a familiar concept, or gives them a name they can look up.
+
+When several abstractions obscure the point, start with what the reader needs to understand and write the sentence afresh. Replacing individual words with simpler synonyms can still leave readers guessing how the parts relate.
+
+These examples show how to revise a test title and several descriptions. Check that the evidence supports each added detail and that the revision still describes the full behavior.
+
+| First Draft | Revision |
+| --- | --- |
+| exercises the fallback contract when the probe fails | uses the default theme when reading the system preference fails |
+| Preserves the ordering invariant. | Keeps parents before their children. |
+| Probes the filesystem for the presence of a configuration artifact. | Checks whether the configuration file exists. |
+| Returns a sentinel value indicating an unsuccessful lookup. | Returns `MISSING` when the cache has no entry for the key. |
+| Surfaces errors encountered during the resolution process. | Reports errors that occur while resolving imports. |
+| Validates the shape of the incoming payload. | Checks that each record has a name and an ID. |
+
+In the cache example, callers need to know which value to check. A comment for maintainers can use “sentinel” to explain why `MISSING` is a symbol and what any replacement must guarantee. For example, “The cache accepts any JSON value, including `null`. We use a symbol as the sentinel because JSON can’t represent symbols.”
 
 Preserve causal framing, technical relationships, and the established tone. Instead of asserting importance, quality, or magnitude, state the mechanism, failure mode, boundary, or observable consequence that earns the claim. Ground claims about quality, maintenance, compatibility, performance, and testing in concrete evidence or careful qualifiers. Never overpromise.
 
@@ -38,7 +57,9 @@ When behavior changes, revise the complete affected passage or workflow into a c
 
 ### Validation
 
-After writing or inspecting the implementation, reread the copy from the reader’s perspective. Where does the wording assume knowledge you gained from the code? Name the concepts readers would otherwise have to reconstruct. Describe behavior in terms they can recognize. Even when a sentence is accurate and grammatically sound, consider whether you can express the idea more directly.
+After writing or inspecting the implementation, reread the copy from the reader’s perspective. Where does the wording assume knowledge you gained from the code? Name the concepts readers would otherwise have to reconstruct. Describe behavior in terms they can recognize.
+
+Does the explanation introduce a concept or distinction that the behavior itself doesn’t require? If so, try describing the operation without it. Even when a sentence is accurate and grammatically sound, consider whether you can express the idea more directly.
 
 After any applicable formatting, validate the final copy against the evidence, related wording, complete rendered output, and project formatting constraints. Search the authorized writing unit for stale variants and review every project-authored human-facing string in scope, including failure-only test diagnostics. For a code change, include every comment, docstring, test title, and runtime message it adds or edits.
 
