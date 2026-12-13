@@ -6,6 +6,14 @@ Put the public API test first, followed by the main formatting behavior. Next co
 
 Use `expectTypeOf(plugin).toExtend<Plugin>()` for the plugin object. Check each top-level runtime export in the plugin’s public contract with `toHaveProperty`, including `defaultOptions`, `languages`, `options`, `parsers`, and `printers` when part of that contract. Also check each expected parser and printer name within its map. Don’t replace these checks with a complete strict comparison of the plugin object.
 
+Test direct access to every map and entry the plugin guarantees, even when `Plugin` marks the map optional. Cover named parsers, printers, and the plugin’s own options. For `defaultOptions`, check only the keys the plugin’s public contract guarantees. Skip arbitrary keys and exports the plugin may omit.
+
+Run the typechecker on these tests with `strictNullChecks` and `noUncheckedIndexedAccess`. Use a separate run if needed. A guaranteed map or entry that can be `undefined` must cause a type error.
+
+For direct access, assignability is enough. Use the entry where a defined value is required or write a focused assertion such as `expectTypeOf(plugin.parsers.markdown).toExtend<Parser>()`. Don’t hide missing values with optional chaining, non-null assertions, or casts.
+
+If the plugin’s `PluginOptions` type lists exactly the guaranteed option names, a helper with a `key: keyof PluginOptions` parameter can check them all with `expectTypeOf(plugin.options[key]).toExtend<SupportOption>()`. Check the lookup itself. A `Record<string, SupportOption>` can satisfy `Record<keyof PluginOptions, SupportOption>` even when the lookup can return `undefined`.
+
 ## Formatting Contracts
 
 Apply the general [transformation and parity checks](../SKILL.md#transformation-and-parity-checks) to Prettier’s interfaces:
