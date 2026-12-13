@@ -90,7 +90,7 @@ acquire_sync_lock() {
           waited_run_id="$sync_run_owner.$sync_run_holder"
         fi
 
-        sync_line 2 '' 'Waiting for another sync to finish'
+        ui_line 2 '' 'Waiting for another sync to finish'
         ;;
     esac
   done
@@ -102,7 +102,7 @@ acquire_sync_lock() {
       && [ "$sync_status_checkout" = "$DOMFILES" ] \
       && [ "$sync_status_request" = "$sync_request" ]; then
       sync_warnings="$sync_status_warnings"
-      sync_line 2 '' 'Reusing the result of the same sync command'
+      ui_line 2 '' 'Reusing the result of the same sync command'
       trap - EXIT
       sync_finish "$sync_status_code" reused
       exit "$sync_status_code"
@@ -113,7 +113,7 @@ acquire_sync_lock() {
     if [ -n "$waited_run_id" ] && read_sync_run \
       && [ "$sync_run_owner.$sync_run_holder" = "$waited_run_id" ] \
       && ! { read_sync_status && [ "$sync_status_id" = "$waited_run_id" ]; }; then
-      sync_line 2 '' 'The previous sync left no result. Starting this run'
+      ui_line 2 '' 'The previous sync left no result. Starting this run'
     fi
   fi
 

@@ -5,7 +5,6 @@ core=false
 show_help=false
 stage=''
 usage_error=false
-usage='Usage: domfiles sync [--core | --help | clean | install | macos | migrate | setup | update]'
 
 case "$#:${1-}" in
   0:) ;;
@@ -41,6 +40,9 @@ if [ "$show_help" = true ]; then
   exit
 fi
 
+# A waiting sync may print repair steps as soon as it acquires the lock.
+# shellcheck source=../share/domfiles/managed
+. "$DOMFILES_BIN_DIR/../share/domfiles/managed"
 # shellcheck source=../share/domfiles/sync/lock
 . "$DOMFILES_BIN_DIR/../share/domfiles/sync/lock"
 # shellcheck source=../share/domfiles/sync/recovery
@@ -49,7 +51,11 @@ fi
 . "$DOMFILES_BIN_DIR/../share/domfiles/sync/repository"
 
 if [ "$usage_error" = true ]; then
-  __print_error_and_exit "$usage"
+  ui_measure
+  ui_header sync >&2
+  ui_usage 'domfiles sync [--core | <stage>]' 'See `domfiles sync --help` for options and stages' >&2
+  ui_error 'Expected no arguments, one option, or one stage'
+  exit 1
 fi
 
 sync_remaining='any stages ran'
@@ -160,5 +166,7 @@ sync_update
 sync_remaining=''
 sync_clean
 
+# shellcheck source=../share/domfiles/environment
+. "$DOMFILES_BIN_DIR/../share/domfiles/environment"
 sync_environment
 sync_finished=true

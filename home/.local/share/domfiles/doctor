@@ -1,0 +1,366 @@
+#!/bin/sh
+
+# Defers the Setup heading so it never appears without a result.
+doctor_setup() {
+  if [ "$setup_open" = false ]; then
+    ui_heading Setup
+    setup_open=true
+  fi
+}
+
+# Counts each problem separately, even when several share a remedy.
+doctor_record() {
+  case "$1" in
+    ×) doctor_errors=$((doctor_errors + 1)) ;;
+    ▴) doctor_warnings=$((doctor_warnings + 1)) ;;
+  esac
+  doctor_actions="$doctor_actions $2 "
+}
+
+doctor_error() {
+  doctor_record '×' "$1"
+  doctor_setup
+  ui_line '1;31' '×' "$2"
+}
+
+doctor_warning() {
+  doctor_record '▴' "$1"
+  doctor_setup
+  ui_line '1;33' '▴' "$2"
+}
+
+doctor_repository() {
+  branch=''
+  if ! revision="$(git -C "$DOMFILES" rev-parse --short HEAD 2> /dev/null)"; then
+    doctor_error repository "Failed to read the current commit in $DOMFILES"
+  elif branch="$(git -C "$DOMFILES" symbolic-ref --quiet HEAD 2> /dev/null)"; then
+    branch="${branch#refs/heads/}"
+  elif [ "$?" -eq 1 ]; then
+    branch='detached HEAD'
+  else
+    branch=''
+    doctor_error repository "Failed to identify the current branch in $DOMFILES"
+  fi
+  if [ -n "$branch" ]; then
+    checkout="$(ui_text "$DOMFILES")"
+    # shellcheck disable=SC2154
+    if [ "$ui_width" -gt 0 ] && [ "$((${#checkout} + ${#branch} + ${#revision} + 8))" -gt "$ui_width" ]; then
+      ui_line 2 '' "$checkout"
+      ui_line 2 '' "$branch · $revision"
+    else
+      ui_line 2 '' "$checkout · $branch · $revision"
+    fi
+  fi
+
+  # shellcheck disable=SC2154
+  if [ -e "$repository_update_marker" ] || [ -L "$repository_update_marker" ]; then
+    doctor_warning recovery 'A repository update is in progress or needs recovery'
+  fi
+  if [ -z "$branch" ]; then
+    return
+  elif [ "$branch" != master ]; then
+    doctor_setup
+    ui_line 2 '–' 'Sync updates the repository only on `master`'
+  elif ! git -C "$DOMFILES" remote get-url origin > /dev/null 2>&1; then
+    doctor_warning origin 'Sync cannot fetch updates without an `origin` remote'
+  fi
+
+  if skipped="$(__git_skipped_files "$DOMFILES" 2> /dev/null)"; then
+    if [ -n "$skipped" ]; then
+      doctor_warning skipped 'Files marked `assume-unchanged` prevent repository updates'
+    fi
+  else
+    doctor_error repository 'Failed to check for files marked `assume-unchanged`'
+  fi
+  if git -C "$DOMFILES" diff --quiet --no-ext-diff --diff-filter=U -- 2> /dev/null; then
+    :
+  elif [ "$?" -eq 1 ]; then
+    doctor_error repository 'Unresolved Git conflicts'
+    return
+  else
+    doctor_error repository 'Failed to check for Git conflicts'
+    return
+  fi
+  if __domfiles_is_clean 2> /dev/null; then
+    return
+  elif [ "$?" -eq 1 ]; then
+    doctor_setup
+    ui_line 2 '–' 'Sync skips `pnpm install` while tracked files have uncommitted changes'
+  else
+    doctor_error repository 'Failed to check for uncommitted changes'
+  fi
+}
+
+# A link can point to the expected path even if its target is missing.
+doctor_links() {
+  current=true
+  links_are_current "$@" || current=false
+  while [ "$#" -gt 0 ]; do
+    if [ ! -e "$1" ]; then
+      doctor_error repository "Missing link source at $1"
+    elif [ -e "$2" ] && { [ "$current" = true ] || link_is_current "$1" "$2" 2> /dev/null; }; then
+      shift 2
+      continue
+    elif [ -L "$2" ]; then
+      doctor_error links "Incorrect or broken link at $2"
+    elif [ -e "$2" ]; then
+      doctor_error conflict "A local file or directory occupies $2"
+      doctor_actions="$doctor_actions links "
+    else
+      doctor_error links "Missing link at $2"
+    fi
+    shift 2
+  done
+}
+
+doctor_directory() {
+  if [ ! -d "$1" ]; then
+    doctor_error setup "Missing directory at $1"
+  elif [ ! -r "$1" ] || [ ! -w "$1" ] || [ ! -x "$1" ]; then
+    doctor_error access "Cannot access $1"
+  else
+    doctor_mode "$1" 700
+  fi
+}
+
+doctor_file() {
+  if [ -L "$1" ]; then
+    doctor_error access "Unexpected symbolic link at $1"
+  elif [ ! -f "$1" ]; then
+    doctor_error setup "Missing file at $1"
+  elif [ ! -r "$1" ] || [ ! -w "$1" ]; then
+    doctor_error access "Cannot access $1"
+  else
+    doctor_mode "$1" 600
+  fi
+}
+
+doctor_mode() {
+  if [ "$macos" = true ]; then
+    mode="$(stat -Lf '%Lp' "$1" 2> /dev/null)" || mode=''
+  else
+    mode="$(stat -Lc '%a' "$1" 2> /dev/null)" || mode=''
+  fi
+  if [ -z "$mode" ]; then
+    doctor_error access "Failed to read permissions for $1"
+  elif [ "$mode" != "$2" ]; then
+    doctor_error setup "Expected mode $2 at $1 · Found $mode"
+  fi
+}
+
+doctor_home() {
+  managed_links doctor_links
+  managed_paths doctor_directory doctor_file
+  doctor_directory "$DOMFILES"
+  if [ -d "$HOME/.ssh" ]; then doctor_directory "$HOME/.ssh"; fi
+
+  signers="$DOMFILES_CONFIG_DIR/git/allowed_signers"
+  if ! __is_ssh_configured; then
+    if ! __is_ci; then doctor_error ssh 'Missing SSH key pair'; fi
+  elif [ -f "$signers" ] && [ ! -L "$signers" ] && [ -r "$signers" ]; then
+    if signer="$(managed_signer 2> /dev/null)"; then
+      if ! printf '%s\n' "$signer" | cmp -s - "$signers"; then
+        doctor_error setup 'Git signers are out of date'
+      fi
+    elif [ "$?" -eq 1 ]; then
+      doctor_error email 'Failed to read `user.email` from the global Git configuration'
+    else
+      doctor_error ssh 'Failed to read the SSH public key'
+    fi
+  fi
+}
+
+# Check the two service links even if Homebrew cannot list its installations.
+doctor_tailscale_paths() {
+  if link_repair="$(tailscale_link_repair "$brew_prefix" 2> /dev/null)"; then
+    doctor_error tailscale_links 'Homebrew cannot read the Tailscale links'
+  fi
+
+  # Inspect every installed version. An unreadable link may hide the active
+  # version, and an inaccessible older one can still block cleanup.
+  set --
+  for keg in "$brew_prefix"/Cellar/tailscale/*; do
+    if [ ! -d "$keg" ] || [ -L "$keg" ]; then continue; fi
+    bin="$keg/bin"
+    if [ ! -d "$bin" ] || { [ -r "$bin" ] && [ -x "$bin" ]; }; then continue; fi
+    action=brew_paths
+    if [ ! -L "$bin" ] && [ "$(stat -f '%Su:%Sg' "$bin" 2> /dev/null)" = root:admin ]; then
+      set -- "$@" "$bin"
+      action=tailscale_bin
+    fi
+    if [ "$bin" -ef "$brew_prefix/opt/tailscale/bin" ]; then
+      client_problem="$action"
+      client_bin="$bin"
+    else
+      doctor_error "$action" "Cannot access $bin"
+    fi
+  done
+  if [ "$#" -gt 0 ]; then
+    bin_repair="$(__quote_params sudo chmod -h g+rx "$@")"
+  fi
+}
+
+doctor_package() {
+  case " $* " in
+    *' --cask '*) inventory="$casks" ;;
+    *) inventory="$formulae" ;;
+  esac
+  case "$newline$inventory$newline" in
+    *"$newline$1$newline"*) ;;
+    *)
+      doctor_error packages "Missing Homebrew package \`$1\`"
+      return
+      ;;
+  esac
+  case " $* " in
+    *' --cask '*) return ;;
+  esac
+  if [ "$1" = tailscale ]; then
+    tailscale_installed=true
+    if [ -n "$link_repair" ] && ! readlink "$brew_prefix/opt/tailscale" > /dev/null 2>&1; then
+      if [ -z "$client_problem" ]; then tailscale_installed=false; fi
+      return
+    fi
+  fi
+
+  opt="$brew_prefix/opt/$1"
+  linked="$brew_prefix/var/homebrew/linked/$1"
+  if [ ! -L "$opt" ] || [ ! -d "$opt" ] || [ ! -r "$opt" ] || [ ! -x "$opt" ]; then
+    if [ "$1" = tailscale ]; then tailscale_installed=false; fi
+    doctor_error brew_paths "Missing or inaccessible Homebrew link at $opt"
+  elif { [ -L "$linked" ] || [ -e "$linked" ]; } \
+    && { [ ! -L "$linked" ] || [ ! -d "$linked" ] || [ ! "$linked" -ef "$opt" ]; }; then
+    doctor_error brew_paths "Broken or outdated Homebrew link at $linked"
+  elif [ -d "$opt/bin" ] && { [ ! -r "$opt/bin" ] || [ ! -x "$opt/bin" ]; }; then
+    if [ "$1" != tailscale ]; then doctor_error brew_paths "Cannot access $opt/bin"; fi
+  fi
+}
+
+doctor_packages() {
+  if [ -z "$brew_prefix" ]; then
+    doctor_error brew 'Failed to locate the Homebrew installation'
+    return
+  fi
+  if [ "$macos" = true ] && ! __is_ci; then doctor_tailscale_paths; fi
+  if ! formulae="$(brew list --formula 2> /dev/null)" || ! casks="$(brew list --cask 2> /dev/null)"; then
+    doctor_error inventory 'Failed to read the Homebrew package list'
+    return
+  fi
+  managed_packages doctor_package
+}
+
+doctor_summary() {
+  if [ "$doctor_errors" -gt 0 ] || [ "$doctor_warnings" -gt 0 ]; then
+    return
+  fi
+  doctor_setup
+  ui_line 2 '✓' 'Configuration and agent links'
+  ui_line 2 '✓' 'File permissions'
+  if ! __is_ci; then ui_line 2 '✓' 'SSH keys and Git signers'; fi
+  ui_line 2 '✓' 'Homebrew packages'
+}
+
+doctor_steps() {
+  ui_steps=0
+  # shellcheck disable=SC2034
+  ui_suggested='|'
+  for action in repository conflict access brew local_path path jq \
+    tailscale_links tailscale_bin inventory brew_paths origin skipped recovery email ssh setup links packages \
+    account shell service; do
+    case "$doctor_actions" in
+      *" $action "*) ;;
+      *) continue ;;
+    esac
+    case "$action" in
+      repository) ui_step 'Inspect the checkout and resolve any Git conflicts' "$(__quote_params git -C "$DOMFILES" status)" ;;
+      recovery) ui_step 'Wait for any active sync to finish, then rerun the interrupted sync command' ;;
+      conflict) ui_step 'Back up and move the conflicting files or directories before restoring links' ;;
+      access) ui_step 'Check ownership and access to the affected paths before running setup' ;;
+      email) ui_step 'Configure `user.email` in your global Git settings, then run setup' 'domfiles sync setup' ;;
+      ssh) ui_step 'Restore the key pair at `~/.ssh/id_ed25519`, then run setup' 'domfiles sync setup' ;;
+      brew) ui_step 'Check that Homebrew is on `$PATH` and `brew --prefix` prints its location' ;;
+      local_path) ui_step 'Add `~/.local/bin` to `$PATH` and start a new shell' ;;
+      path) ui_step 'Check the order of Homebrew and domfiles on `$PATH`, then start a new shell' ;;
+      jq) ui_step 'Install `jq` or restore it on `$PATH` before syncing' ;;
+      tailscale_links) ui_step 'Restore read access to the affected Tailscale links' "$link_repair" ;;
+      tailscale_bin) ui_step 'Restore access to the Tailscale binaries' "$bin_repair" ;;
+      inventory | brew_paths) ui_step 'Check the Homebrew installation and repair any broken links' 'brew doctor' ;;
+      origin) ui_step 'Restore the `origin` remote to enable repository updates' ;;
+      skipped) ui_step 'Review local changes before clearing the `assume-unchanged` flags' ;;
+      setup) ui_step 'Restore local files and permissions and refresh Git signers' 'domfiles sync setup' ;;
+      links)
+        case "$doctor_actions" in
+          *' setup '* | *' email '* | *' ssh '* | *' packages '*) continue ;;
+        esac
+        ui_step 'Restore configuration and agent links' 'domfiles sync setup'
+        ;;
+      packages) ui_step 'Refresh managed links and install missing packages' 'domfiles sync --core' ;;
+      account) ui_step 'Check the login shell in your account settings' ;;
+      shell | service)
+        case " $doctor_actions " in
+          *' shell '*' service '* | *' service '*' shell '*) remedy='Review the prompts to make Fish the default shell and restart Tailscale' ;;
+          *' shell '*) remedy='Make Fish the default shell' ;;
+          *) remedy='Review the Tailscale setup prompt' ;;
+        esac
+        ui_step "$remedy" 'domfiles sync install'
+        ;;
+    esac
+  done
+  if [ "$ui_steps" -gt 0 ]; then printf '\n'; fi
+}
+
+doctor_main() {
+  # Keep Git and package manager probes local to this machine.
+  export GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0 HOMEBREW_NO_ANALYTICS=1
+  export COREPACK_ENABLE_NETWORK=0 npm_config_offline=true
+
+  doctor_errors=0
+  doctor_warnings=0
+  doctor_actions=''
+  newline='
+'
+  link_repair=''
+  bin_repair=''
+  tailscale_installed=false
+  client_problem=''
+  setup_open=false
+  macos=false
+  if __is_macos; then macos=true; fi
+  ui_header doctor
+  doctor_repository
+  doctor_home
+  brew_prefix="$(brew --prefix 2> /dev/null)" || brew_prefix=''
+  case "$brew_prefix" in
+    /*) ;;
+    *) brew_prefix='' ;;
+  esac
+
+  doctor_packages
+  if [ -n "$client_problem" ] && [ "$tailscale_installed" = false ]; then
+    doctor_error "$client_problem" "Cannot access $client_bin"
+  fi
+  environment_checks doctor
+
+  printf '\n'
+  error_label=errors
+  warning_label=warnings
+  if [ "$doctor_errors" -eq 1 ]; then error_label=error; fi
+  if [ "$doctor_warnings" -eq 1 ]; then warning_label=warning; fi
+  if [ "$doctor_errors" -gt 0 ]; then
+    ui_paint '1;31' "× Health check failed with $doctor_errors $error_label"
+    if [ "$doctor_warnings" -gt 0 ]; then
+      printf '\n'
+      ui_line 2 '' "$doctor_warnings $warning_label"
+    else
+      printf '\n'
+    fi
+  elif [ "$doctor_warnings" -gt 0 ]; then
+    ui_paint '1;33' "▴ Health check complete with $doctor_warnings $warning_label"
+    printf '\n'
+  else
+    ui_paint '1;32' '✓ Health check passed'
+    printf '\n'
+  fi
+  doctor_steps
+  [ "$doctor_errors" -eq 0 ]
+}

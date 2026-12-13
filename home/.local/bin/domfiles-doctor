@@ -1,0 +1,31 @@
+#!/bin/sh
+
+# shellcheck source=../share/domlib
+. "$(dirname "$(realpath "$0")")/../share/domlib"
+
+# shellcheck source=../share/domfiles/ui
+. "$DOMFILES_BIN_DIR/../share/domfiles/ui"
+# shellcheck source=../share/domfiles/environment
+. "$DOMFILES_BIN_DIR/../share/domfiles/environment"
+
+ui_measure
+if [ "$#" -gt 0 ]; then
+  if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
+    ui_header 'doctor --help'
+    ui_usage 'domfiles doctor' 'Check the local setup without changing it'
+    exit
+  fi
+  ui_header doctor >&2
+  ui_usage 'domfiles doctor' >&2
+  ui_error 'Doctor takes no arguments'
+  exit 1
+fi
+
+# shellcheck source=../share/domfiles/managed
+. "$DOMFILES_BIN_DIR/../share/domfiles/managed"
+# shellcheck source=../share/domfiles/sync/recovery
+. "$DOMFILES_BIN_DIR/../share/domfiles/sync/recovery"
+# shellcheck source=../share/domfiles/doctor
+. "$DOMFILES_BIN_DIR/../share/domfiles/doctor"
+
+doctor_main

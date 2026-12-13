@@ -933,32 +933,38 @@ test(
 
 		expect(helpResult.status).toBe(0);
 		expect(helpResult.stdout).toMatchInlineSnapshot(`
-			"Usage: domfiles sync [option | stage]
+			"
+			domfiles sync --help
 
-			Run all stages with no arguments.
+			Usage
+			  domfiles sync [--core | <stage>]
+			  Run all stages by default
 
+			Options
 			  --core   Refresh links and install missing packages
 			  --help   Show this help
 
+			Stages
 			  clean    Prune caches and stale files
 			  install  Upgrade packages and run setup hooks
 			  macos    Apply preferences and restart affected apps
-			  migrate  Remove retired packages and skill links
-			  setup    Link files and skills, set permissions, and check SSH
-			  update   Update global skills and Fish and Vim plugins
-
-			Only full and core syncs check for updates, and only on \`master\`.
-
-			Full, core, and install runs also use a frozen pnpm install when Node.js and pnpm are available and tracked files have no staged or unstaged changes.
-
-			Each mode recovers interrupted updates first. Warnings alone leave the exit status at zero.
+			  migrate  Remove retired packages and links
+			  setup    Set up home files, skills, and SSH
+			  update   Update skills and plugins
 			"
 		`);
 		expect(helpResult.stderr).toBe('');
 		expect(usageResult.status).toBe(1);
 		expect(usageResult.stdout).toBe('');
 		expect(usageResult.stderr).toMatchInlineSnapshot(`
-			"× Usage: domfiles sync [--core | --help | clean | install | macos | migrate | setup | update]
+			"
+			domfiles sync · <host>
+
+			Usage
+			  domfiles sync [--core | <stage>]
+			  See \`domfiles sync --help\` for options and stages
+
+			× Expected no arguments, one option, or one stage
 			"
 		`);
 		expect(ownerResult.status).toBe(0);

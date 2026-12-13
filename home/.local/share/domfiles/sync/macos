@@ -4,7 +4,7 @@
 sync_macos() (
   if ! __is_macos; then
     if [ "${stage-}" = macos ]; then
-      sync_line 2 '–' 'Skipped macOS settings on this system'
+      ui_line 2 '–' 'Skipped macOS settings on this system'
     fi
     return 0
   fi

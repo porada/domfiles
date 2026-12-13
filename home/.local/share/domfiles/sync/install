@@ -63,6 +63,7 @@ install_packages() (
 
   # Keep the helper in this subshell so other code can call the system’s
   # `install` command.
+  # shellcheck disable=SC2329
   install() {
     package_kind=--formula
     for option in "$@"; do
@@ -113,42 +114,7 @@ install_packages() (
     fi
   }
 
-  # Install primary dependencies.
-  install fish
-  install fisher
-  install git
-  install node
-  install pnpm
-
-  # Install development dependencies.
-  if ! __is_ci; then
-    install actionlint
-    install claude-code@latest --cask
-    install cmark-gfm
-    install codex --cask
-    install coreutils
-    install fd
-    install gh
-    install jq
-    install pandoc
-    install ripgrep
-    install shellcheck
-    install vim
-    install yarn
-    install yq
-    install zizmor
-
-    if __is_macos; then
-      install google-chrome --adopt --cask
-      install just
-      install mole
-      install rust
-      install tailscale
-      install vercel --cask
-      install zed --adopt --cask
-    fi
-  fi
-
+  managed_packages install
   sync_checked 'All required packages are present'
 )
 
@@ -270,7 +236,13 @@ restart_tailscale_service() (
   cellar="$(brew --cellar tailscale)" || return
   cellar="$(realpath "$cellar")" || return
   prefix="$(brew --prefix tailscale)" || return
-  current_keg="$(realpath "$prefix")" || return
+  if ! current_keg="$(realpath "$prefix")"; then
+    if tailscale_link_repair > /dev/null; then
+      sync_warning tailscale-setup "Failed to read the Tailscale link at $(sync_path "$prefix")"
+      return 0
+    fi
+    return 1
+  fi
 
   if [ "$(dirname "$current_keg")" != "$cellar" ]; then
     sync_detail 'The Tailscale link points to an unexpected Homebrew directory'
@@ -299,8 +271,7 @@ restart_tailscale_service() (
       if [ -f "/Library/LaunchDaemons/$service_name.plist" ] \
         && launchctl print "system/$service_name" > /dev/null 2>&1; then
         if version_info="$("$prefix/bin/tailscale" version --daemon --json 2> /dev/null)"; then
-          if printf '%s\n' "$version_info" | jq --exit-status \
-            '(.long | type == "string") and (.long != "") and (.long == .daemonLong)' > /dev/null; then
+          if tailscale_versions_match "$version_info"; then
             return 0
           fi
         fi
@@ -323,32 +294,15 @@ restart_tailscale_service() (
 
   sync_begin
   printf '\n'
-  sync_line '' '' 'The Tailscale service needs a restart'
-  sync_line 2 '' 'Setup uses `sudo` and briefly interrupts the connection'
+  ui_line '' '' 'The Tailscale service needs a restart'
+  ui_line 2 '' 'Setup uses `sudo` and briefly interrupts the connection'
   if [ "$#" -gt 0 ]; then
-    sync_line 2 '' 'Setup also returns ownership of old Tailscale versions to your account'
+    ui_line 2 '' 'Setup also returns ownership of old Tailscale versions to your account'
   fi
-  printf '\n'
-  sync_paint 1 'Restart Tailscale?'
-  printf '\n'
-  while :; do
-    sync_paint 2 'y/n › '
-    if ! read -r answer; then
-      printf '\n'
-      sync_skipped 'Skipped Tailscale setup'
-      return 0
-    fi
-
-    printf '\n'
-    case "$answer" in
-      Y | y) break ;;
-      N | n)
-        sync_skipped 'Skipped Tailscale setup'
-        return 0
-        ;;
-      *) printf 'Enter y or n\n' ;;
-    esac
-  done
+  if ! ui_confirm 'Restart Tailscale?'; then
+    sync_skipped 'Skipped Tailscale setup'
+    return 0
+  fi
 
   brew_prefix="$(brew --prefix)" || return
 

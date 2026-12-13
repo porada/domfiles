@@ -3,23 +3,38 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
-# Run the available `domfiles` command or list all available commands.
-if [ $# -gt 0 ]; then
-  command="$1"
-  shift
-
-  if __domfiles_is_callable "$command"; then
-    __domfiles_exec "$command" "$@"
-  fi
-
-  __print_error "Unknown command: \`$command\`"
-
-  # Narrow down the list to `domfiles` commands.
-  __print_heading 'Available Commands'
-  __domfiles_ls_bin 'domfiles-*'
-  exit 1
+# Dispatch before loading the UI so each subcommand measures its own terminal.
+if [ "$#" -gt 0 ] && __domfiles_is_callable "$1"; then
+  __domfiles_exec "$@"
 fi
 
-# List all available commands that come with domfiles.
-__print_heading 'Available Commands'
-__domfiles_ls_bin
+# shellcheck source=../share/domfiles/ui
+. "$DOMFILES_BIN_DIR/../share/domfiles/ui"
+
+# Keep usage text on stderr when it accompanies an error.
+if [ "$#" -gt 0 ] && { [ "$#" -ne 1 ] || [ "$1" != --help ]; }; then
+  exec >&2
+fi
+
+ui_measure
+if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
+  ui_header --help
+else
+  ui_header ''
+fi
+ui_usage 'domfiles [<command> [<argument>…]]' 'Run without arguments to list installed executables'
+ui_heading Commands
+ui_line '' 'doctor ' 'Check the local setup without changing it'
+ui_line '' 'format ' 'Format selected files with Prettier'
+ui_line '' 'sync   ' 'Update the checkout and apply settings'
+
+if [ "$#" -eq 0 ]; then
+  ui_heading 'Installed executables'
+  __domfiles_ls_bin | sed 's/^/  /'
+elif [ "$1" != --help ]; then
+  ui_error "Unknown command: \`$1\`"
+  exit 1
+elif [ "$#" -ne 1 ]; then
+  ui_error 'Use `domfiles <command> --help` for command help'
+  exit 1
+fi

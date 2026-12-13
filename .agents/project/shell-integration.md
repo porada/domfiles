@@ -13,9 +13,11 @@ Accepted shell-specific contract differences between paired `domlib` and Fish he
 
 ## Dependency Status Labels
 
-`domfiles dependencies` is a user-facing readiness check for the synchronized dotfiles environment, not an inventory of every managed or installed tool. The [shell script policy](../skills/shell-integration/SKILL.md#check-supported-environment-compatibility) owns the row inclusion rule.
+`domfiles doctor` is a user-facing readiness check for the synchronized dotfiles environment, not an inventory of every managed or installed tool. The [shell script policy](../skills/shell-integration/SKILL.md#check-supported-environment-compatibility) owns the row inclusion rule.
 
-`domfiles dependencies` intentionally uses compact checklist labels shared by success and error output. The `ssh` row reports whether the expected SSH key pair is configured, not whether the `ssh` executable is available. The concise `ssh` label is retained for consistency with the adjacent dependency rows.
+`domfiles doctor` and a full `domfiles sync` show tool versions in the Environment section. Outside CI, the Fish check includes the default shell. On macOS, the Tailscale check compares the installed client with the running Homebrew service. If a tool check finds a problem, the report lists one tool per row. The diagnosis appears beside the version or below it when space is limited. Both commands report a missing `~/.local/bin` entry on `$PATH`, an unavailable `jq`, or a missing SSH key pair separately. When another executable takes precedence on `$PATH`, doctor shows the unexpected path with the tool’s version. If the tool has no row or its row already shows a problem, doctor puts the warning under Setup.
+
+Doctor checks the local checkout, managed links, permissions, Git signers, Homebrew packages, and command resolution. It uses [the same declarations as sync](../../home/.local/share/domfiles/managed) and leaves repairs to the user. It inspects the checkout without fetching or attempting recovery. Errors cause a nonzero exit status. Warnings alone leave it at zero. The environment checks at the end of sync are advisory.
 
 ## Development Lint Wrapper Architecture
 

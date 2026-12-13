@@ -1,5 +1,25 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`omits Tailscale advice for a path ending in \`tailscale-other\` 1`] = `
+"
+domfiles sync clean · <host>
+
+Maintenance
+
+Error: Permission denied @ rb_readlink - <directory>/brew prefix/opt/tailscale-other
+
+  ▴ Failed to finish Homebrew cleanup
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Resolve the cleanup issue, then retry:
+
+domfiles sync clean
+
+"
+`;
+
 exports[`reports a cleanup warning for another package and continues pruning 1`] = `
 "
 domfiles sync clean · <host>
@@ -42,6 +62,87 @@ Next steps
 domfiles sync install
 
   2. Retry cleanup after setup succeeds:
+
+domfiles sync clean
+
+"
+`;
+
+exports[`suggests checking access without \`sudo\` for a user-owned Tailscale link 1`] = `
+"
+domfiles sync clean · <host>
+
+Maintenance
+
+Error: Permission denied @ rb_readlink - <directory>/brew prefix/opt/tailscale
+
+  ▴ Failed to read a Tailscale link during Homebrew cleanup
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Check read access to Homebrew’s Tailscale links
+
+  2. Retry cleanup:
+
+domfiles sync clean
+
+"
+`;
+
+exports[`suggests one command to repair both unreadable Tailscale links 1`] = `
+"
+domfiles sync clean · <host>
+
+Maintenance
+
+Error: Permission denied @ rb_readlink - <directory>/brew prefix/opt/tailscale
+
+  ▴ Failed to read a Tailscale link during Homebrew cleanup
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Let administrators read the affected Tailscale links:
+
+sudo chmod -h g+r '<directory>/brew prefix/opt/tailscale' '<directory>/brew prefix/var/homebrew/linked/tailscale'
+
+  2. Retry cleanup:
+
+domfiles sync clean
+
+"
+`;
+
+exports[`suggests repairing only the unreadable Tailscale link during a full sync 1`] = `
+"
+domfiles sync · <host>
+
+Repository
+  – Skipped the repository update on a detached HEAD
+stage migrate
+stage setup
+stage install
+stage macos
+stage update
+
+Maintenance
+
+Error: Permission denied @ rb_readlink - <directory>/brew prefix/var/homebrew/linked/tailscale
+
+  ▴ Failed to read a Tailscale link during Homebrew cleanup
+
+Environment
+  dependencies
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Let administrators read the affected Tailscale links:
+
+sudo chmod -h g+r '<directory>/brew prefix/var/homebrew/linked/tailscale'
+
+  2. Retry cleanup:
 
 domfiles sync clean
 

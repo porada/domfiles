@@ -14,9 +14,11 @@ import {
 import { join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
+	CASKS,
 	createFixture,
 	createTestDirectory,
 	fixturePath,
+	FORMULAS,
 	GIT_ENV,
 	REPOSITORY,
 	runCommand,
@@ -47,6 +49,7 @@ case "$*" in
   --version) printf 'Homebrew 0.0.0\\n' ;;
   --prefix) printf '%s\\n' "$FAKE_PREFIX" ;;
   '--cellar '*) printf '%s/Cellar/%s\\n' "$FAKE_PREFIX" "$2" ;;
+  '--prefix tailscale') printf '%s\\n' "\${TAILSCALE_PREFIX:-$FAKE_PREFIX/tailscale}" ;;
   '--prefix '*) printf '%s/%s\\n' "$FAKE_PREFIX" "$2" ;;
   'info --json=v2 --installed')
     if [ "$BREW_INFO_FAIL" = 1 ]; then exit 1; fi
@@ -75,33 +78,6 @@ case "$*" in
   'list --formula --versions '*) has "$BREW_FORMULAS" "$4" ;;
 esac
 `;
-
-const CASKS = ['claude-code@latest', 'codex', 'google-chrome', 'vercel', 'zed'];
-
-const FORMULAS = [
-	'actionlint',
-	'cmark-gfm',
-	'coreutils',
-	'fd',
-	'fish',
-	'fisher',
-	'gh',
-	'git',
-	'jq',
-	'just',
-	'mole',
-	'node',
-	'pandoc',
-	'pnpm',
-	'ripgrep',
-	'rust',
-	'shellcheck',
-	'tailscale',
-	'vim',
-	'yarn',
-	'yq',
-	'zizmor',
-];
 
 const PACKAGE_TEST_TIMEOUT = 20_000;
 
@@ -514,7 +490,7 @@ test(
 		const { checkout, env } = await createPackageFixture(directory.path);
 
 		await appendFile(
-			join(checkout, 'home/.local/bin/domfiles-dependencies'),
+			join(checkout, 'home/.local/bin/domfiles-doctor'),
 			'\n'
 		);
 
@@ -1068,5 +1044,76 @@ test(
 		);
 		expect(result.commands).not.toContain('brew tab');
 		expect(result.stdout).not.toContain('Marked `tailscale`');
+	}
+);
+
+test(
+	'suggests a repair when Homebrew’s Tailscale link is unreadable',
+	{ timeout: PACKAGE_TEST_TIMEOUT },
+	async () => {
+		await using directory = await createTestDirectory();
+		const { env } = await createPackageFixture(directory.path);
+		const stubs = join(directory.path, 'stubs');
+		const link = join(directory.path, 'prefix/opt/tailscale');
+		await createTailscaleKeg(directory.path);
+		await mkdir(join(directory.path, 'prefix/opt'));
+		await symlink('../tailscale', link);
+
+		for (const command of ['readlink', 'realpath']) {
+			await writeExecutable(
+				join(stubs, command),
+				`#!/bin/sh
+if [ "$1" = "$TAILSCALE_PREFIX" ]; then exit 1; fi
+command -p ${command} "$@"
+`
+			);
+		}
+
+		await writeExecutable(
+			join(stubs, 'stat'),
+			`#!/bin/sh
+if [ "$3" = "$TAILSCALE_PREFIX" ]; then printf 'root:admin:lrwx-----T\\n'; else command -p stat "$@"; fi
+`
+		);
+
+		const result = await runCommand(
+			directory.path,
+			'domfiles',
+			['sync', 'install'],
+			{
+				...env,
+				BREW_CASKS: CASKS.join(' '),
+				BREW_FORMULAS: FORMULAS.join(' '),
+				TAILSCALE_PREFIX: link,
+			}
+		);
+
+		expect(result.status).toBe(0);
+		expect(result.stdout).toMatchInlineSnapshot(`
+			"
+			domfiles sync install · <host>
+
+			Packages
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+			  ✓ Updated pnpm completions for Fish
+			  ✓ Installed \`vim-plug\`
+			  ▴ Failed to read the Tailscale link at \`<directory>/prefix/opt/tailscale\`
+			  ✓ All required packages are present
+			  – Skipped changing the login shell in this non-interactive run
+
+			▴ Sync complete with 1 warning · <time>
+
+			Next steps
+			  1. Let administrators read the affected Tailscale links:
+
+			sudo chmod -h g+r <directory>/prefix/opt/tailscale
+
+			  2. Retry Tailscale setup:
+
+			domfiles sync install
+
+			"
+		`);
+		expect(result.commands).not.toContain('sudo');
 	}
 );

@@ -1,0 +1,215 @@
+#!/bin/sh
+
+# Show the unexpected path beside the version when possible. Use Setup if
+# there’s no version row or a warning would hide another problem.
+environment_executable() {
+  case "$1" in
+    fisher | tailscale) return ;;
+    domfiles) expected="$DOMFILES_BIN_DIR/domfiles" ;;
+    *)
+      if [ -z "$brew_prefix" ]; then return; fi
+      expected="$brew_prefix/bin/$1"
+      ;;
+  esac
+
+  # Use a fresh shell to ignore the brew wrapper provided by domlib.
+  actual="$(sh -c 'command -v "$1"' sh "$1" 2> /dev/null)" || actual=''
+  if [ -z "$actual" ]; then
+    if [ "$1" = domfiles ] && ! __string_contains ":$PATH:" ":$HOME/.local/bin:"; then return; fi
+    if [ "$1" = domfiles ] || [ "$1" = brew ]; then
+      doctor_error path "Cannot find \`$1\` on \`\$PATH\`"
+    fi
+  elif [ ! "$expected" -ef "$actual" ]; then
+    mismatch="Expected $expected · Found $actual"
+    if [ "${2-}" = '✓' ]; then
+      mark='▴'
+      action=path
+      detail="$mismatch"
+    else
+      doctor_warning path "$mismatch"
+    fi
+  fi
+}
+
+# The current shell can keep running after the account’s default shell changes.
+environment_fish() {
+  if __is_ci; then return; fi
+  if [ -z "$brew_prefix" ]; then
+    mark='▴'
+    action=brew
+    detail='Cannot check the default shell without the Homebrew prefix'
+    return
+  fi
+  if ! login_shell="$(__login_shell 2> /dev/null)"; then
+    mark='▴'
+    action=account
+    detail='Failed to determine the default shell'
+  elif [ "$login_shell" != "$brew_prefix/bin/fish" ]; then
+    mark='▴'
+    action=shell
+    case "$login_shell" in
+      */bash) detail='Bash is the default shell' ;;
+      */zsh) detail='Zsh is the default shell' ;;
+      *) detail="Default shell is $login_shell" ;;
+    esac
+  fi
+}
+
+# Query the managed client, even when another copy comes first on PATH.
+environment_tailscale() {
+  if [ -n "$client_problem" ]; then
+    mark='×'
+    action="$client_problem"
+    # shellcheck disable=SC2154
+    detail="Cannot access $client_bin"
+    return
+  fi
+
+  client="$brew_prefix/opt/tailscale/bin/tailscale"
+  if [ ! -x "$client" ]; then
+    mark='×'
+    action=brew_paths
+    detail="Cannot run $client"
+    return
+  fi
+
+  for service in homebrew.mxcl.tailscale sh.brew.tailscale; do
+    if launchctl print "system/$service" 2> /dev/null \
+      | awk '$1 == "state" && $2 == "=" { if (!seen++) running = ($3 == "running") } END { exit !running }'; then
+      if info="$("$client" version --daemon --json 2> /dev/null)" \
+        && versions="$(printf '%s\n' "$info" | jq -er '
+          select([.long, .daemonLong] | all(type == "string" and length > 0)) |
+          [.long, .daemonLong] | @tsv
+        ' 2> /dev/null)"; then
+        tab="$(printf '\t')"
+        installed="${versions%%"$tab"*}"
+        running="${versions#*"$tab"}"
+        version="${installed%%-*}"
+        if [ "$installed" != "$running" ]; then
+          mark='▴'
+          action=service
+          if [ "$version" = "${running%%-*}" ]; then
+            detail='Running a different build'
+          else
+            detail="Running ${running%%-*}"
+          fi
+        fi
+        return
+      fi
+      detail='Failed to verify the running version'
+      break
+    fi
+  done
+
+  mark='▴'
+  action=service
+  detail="${detail:-Service is not running}"
+  version="$("$client" version 2> /dev/null)" || version=''
+  version="${version%%"$newline"*}"
+}
+
+# Missing prerequisites count as errors in doctor and warnings in sync.
+environment_issue() {
+  if [ "$report" = doctor ]; then
+    doctor_error "$1" "$2"
+  else
+    sync_warning environment "$2"
+  fi
+}
+
+# Checks versions from the home directory to avoid project-specific overrides.
+environment_checks() {
+  report="$1"
+  shift
+  newline='
+'
+  if ! CDPATH='' cd "$HOME" 2> /dev/null; then
+    environment_issue access 'Failed to enter the home directory'
+    return 0
+  fi
+  if ! __string_contains ":$PATH:" ":$HOME/.local/bin:"; then
+    environment_issue local_path 'Missing `~/.local/bin` on `$PATH`'
+  fi
+  if [ "$report" = doctor ]; then
+    if ! __is_ci; then
+      environment_executable domfiles
+      environment_executable jq
+    fi
+  else
+    brew_prefix="$(brew --prefix 2> /dev/null)" || brew_prefix=''
+    client_problem=''
+    tailscale_installed=false
+    case "$brew_prefix" in
+      /*) if __is_macos && ! __is_ci; then tailscale_installed=true; fi ;;
+      *) brew_prefix='' ;;
+    esac
+  fi
+  if ! jq --version > /dev/null 2>&1; then
+    environment_issue jq 'Failed to run `jq --version`'
+  fi
+
+  expanded=false
+  for name in brew fish fisher git node pnpm tailscale; do
+    action=packages
+    detail=''
+    mark='✓'
+    version=''
+    case "$name" in
+      brew)
+        action=brew
+        version="$(brew --version 2> /dev/null)" || mark='×'
+        ;;
+      fisher)
+        if [ "$report" = doctor ]; then
+          # Find Fisher without running the user’s Fish startup files.
+          version="$(fish --no-config --command 'set --prepend fish_function_path $argv; fisher --version' \
+            "$HOME/.config/fish/functions" "${brew_prefix:+$brew_prefix/share/fish/vendor_functions.d}" \
+            2> /dev/null)" || mark='×'
+        else
+          version="$(fish --command 'fisher --version' 2> /dev/null)" || mark='×'
+        fi
+        ;;
+      tailscale)
+        if [ "$tailscale_installed" = false ]; then continue; fi
+        environment_tailscale
+        ;;
+      *)
+        if __is_callable "$name"; then
+          version="$("$name" --version 2> /dev/null)" || version=''
+          if [ "$name" = fish ]; then environment_fish; fi
+        else
+          mark='×'
+        fi
+        ;;
+    esac
+
+    if [ "$report" = doctor ] && ! __is_ci; then
+      environment_executable "$name" "$mark"
+    fi
+    version="${version%%"$newline"*}"
+    number="${version##* }"
+    case "${number#v}" in
+      [0-9]*) version="${number#v}" ;;
+    esac
+    if [ "$mark" != '✓' ]; then
+      expanded=true
+      if [ -z "$detail" ]; then
+        detail="Cannot run $name"
+        version=''
+      fi
+      if [ "$report" = doctor ]; then
+        doctor_record "$mark" "$action"
+      else
+        sync_event warning environment
+        mark='▴'
+      fi
+    fi
+    set -- "$@" "$mark" "$name" "$version" "$detail"
+  done
+
+  if [ "$report" = doctor ]; then
+    doctor_summary
+    ui_heading Environment
+  fi
+  ui_environment "$expanded" "$@"
+}

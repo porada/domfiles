@@ -1,0 +1,298 @@
+#!/bin/sh
+
+# A pipe can end with a valid answer and no trailing newline.
+ui_confirm() (
+  printf '\n'
+  ui_paint 1 "$1"
+  printf '\n'
+  while :; do
+    ui_paint 2 'y/n ›'
+    if __is_stdin_tty; then
+      printf ' '
+    fi
+    answer=''
+    status=0
+    read -r answer || status=$?
+    if [ "$status" -gt 1 ] || { [ "$status" -eq 1 ] && [ -z "$answer" ]; }; then
+      printf '\n'
+      return 1
+    fi
+
+    printf '\n'
+    case "$answer" in
+      Y | y) return 0 ;;
+      N | n) return 1 ;;
+      *) printf 'Enter y or n\n' ;;
+    esac
+  done
+)
+
+# Includes check marks and spacing when deciding how many columns fit.
+ui_versions() (
+  while [ "$#" -gt 0 ]; do
+    printf '%s%s\n' "$2" "${3:+ $3}"
+    shift 4
+  done | awk -v width="$ui_width" '
+    function fits(columns,    i, col, used, size) {
+      for (i = 0; i < columns; i++) span[i] = 0
+      for (i = 1; i <= NR; i++) {
+        col = (i - 1) % columns
+        size = length(label[i]) + 2
+        if (col + 1 < columns && i < NR) size += 4
+        if (size > span[col]) span[col] = size
+      }
+      used = 2
+      for (i = 0; i < columns; i++) used += span[i]
+      return !width || used <= width
+    }
+    { label[NR] = $0 }
+    END {
+      columns = 4
+      if (!fits(4)) {
+        columns = 2
+        if (!fits(2)) columns = 1
+      }
+      for (i = 1; i <= NR; i++) {
+        col = (i - 1) % columns
+        if (!col) printf "  "
+        printf "✓ %s", label[i]
+        if (i == NR || col + 1 == columns) print ""
+        else printf "%*s", span[col] - length(label[i]) - 2, ""
+      }
+    }
+  ' | while IFS= read -r row; do
+    ui_paint 2 "$row"
+    printf '\n'
+  done
+)
+
+# Align details after the versions or beneath the tool names on small screens.
+ui_environment() (
+  expanded="$1"
+  shift
+  if [ "$expanded" = false ]; then
+    ui_versions "$@"
+    return
+  fi
+
+  version_width=7
+  remaining="$#"
+  while [ "$remaining" -gt 0 ]; do
+    if [ "${#3}" -gt "$version_width" ]; then version_width="${#3}"; fi
+    set -- "$@" "$1" "$2" "$3" "$4"
+    shift 4
+    remaining=$((remaining - 4))
+  done
+
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      ✓) style=2 ;;
+      ▴) style='1;33' ;;
+      ×) style='1;31' ;;
+    esac
+    label="$(printf '  %s %-9s  %s' "$1" "$2" "${3:-—}")"
+    ui_paint "$style" "$label"
+    if [ -z "$4" ]; then
+      printf '\n'
+    else
+      detail="$(ui_text "$4")"
+      indent=$((17 + version_width))
+      if [ "$ui_width" -gt 0 ] && {
+        [ "$ui_width" -lt 60 ] || [ "$((indent + ${#detail}))" -gt "$ui_width" ]
+      }; then
+        printf '\n    '
+        ui_paint "$style" "$(ui_wrap 4 "$detail")"
+      else
+        size="${#3}"
+        if [ "$size" -eq 0 ]; then size=1; fi
+        printf '%*s' "$((version_width + 2 - size))" ''
+        ui_paint "$style" "$detail"
+      fi
+      printf '\n'
+    fi
+    shift 4
+  done
+)
+
+ui_error() (
+  message="$(ui_text "$1")"
+  printf '\n'
+  ui_paint '1;31' "× $(ui_wrap 2 "$message")"
+  printf '\n'
+) >&2
+
+ui_header() (
+  ui_machine=''
+  case "$1" in
+    *--help) ;;
+    *) ui_machine="$(__pretty_hostname 2> /dev/null || uname -n)" ;;
+  esac
+  ui_name=domfiles
+  if [ -t 1 ] && [ -z "${NO_COLOR-}" ] && [ "${TERM-}" != dumb ]; then
+    ui_name=' domfiles '
+  fi
+
+  printf '\n'
+  ui_paint '1;7' "$ui_name"
+  ui_verb="$1"
+  if [ -n "$ui_verb" ]; then
+    printf ' '
+    ui_paint 1 "$ui_verb"
+  fi
+  if [ -z "$ui_machine" ]; then
+    printf '\n'
+  elif [ "$ui_width" -gt 0 ] && [ "$((${#ui_name} + ${#ui_verb} + ${#ui_machine} + 4))" -gt "$ui_width" ]; then
+    printf '\n'
+    ui_line '' on "$ui_machine"
+  else
+    printf ' · %s\n' "$ui_machine"
+  fi
+)
+
+ui_usage() {
+  ui_heading Usage
+  ui_line '' '' "$1"
+  if [ -n "${2-}" ]; then
+    ui_line 2 '' "$2"
+  fi
+}
+
+ui_heading() {
+  printf '\n'
+  ui_paint 1 "$1"
+  printf '\n'
+}
+
+# Balances prose inside the available width, keeping paths and URLs whole.
+# Arguments are text style, mark, message, and an optional separate mark style.
+ui_line() (
+  message="$(ui_text "$3")"
+  prefix="$2"
+  if [ -n "$prefix" ]; then
+    prefix="$prefix "
+  fi
+
+  # In the C locale the shell counts UTF-8 bytes for the one-column marks.
+  case "$2" in
+    ✓ | × | ▴ | –) indent=4 ;;
+    *) indent=$((2 + ${#prefix})) ;;
+  esac
+  if [ "$ui_width" -gt 0 ]; then
+    message="$(ui_wrap "$indent" "$message")"
+  fi
+
+  printf '  '
+  if [ "$#" -eq 4 ]; then
+    ui_paint "$4" "$prefix"
+    ui_paint "$1" "$message"
+  else
+    ui_paint "$1" "$prefix$message"
+  fi
+  printf '\n'
+)
+
+# Leave prose unwrapped when the terminal size is unknown.
+ui_measure() {
+  ui_width=0
+  if [ -t 1 ] && { size="$(__terminal_get_available_size 0)"; } <&1; then
+    ui_width="${size##* }"
+    if [ "$ui_width" -lt 40 ]; then
+      ui_width=40
+    fi
+  fi
+}
+
+ui_paint() {
+  if [ -n "$1" ] && [ -t 1 ] && [ -z "${NO_COLOR-}" ] && [ "${TERM-}" != dumb ]; then
+    printf '\033[%sm%s\033[0m' "$1" "$2"
+  else
+    printf '%s' "$2"
+  fi
+}
+
+# Prints each suggested command once, in the order the reader should run it.
+ui_step() {
+  ui_action="${2-$1}"
+  case "$ui_suggested" in
+    *"|$ui_action|"*) return 0 ;;
+  esac
+
+  if [ "$ui_steps" -eq 0 ]; then
+    ui_heading 'Next steps'
+  else
+    printf '\n'
+  fi
+  ui_suggested="$ui_suggested$ui_action|"
+  ui_steps=$((ui_steps + 1))
+  if [ "$#" -eq 1 ]; then
+    ui_line '' "$ui_steps." "$1"
+  else
+    ui_line '' "$ui_steps." "$1:"
+    printf '\n'
+    ui_paint '1;36' "$2"
+    printf '\n'
+  fi
+}
+
+# Uses the same home directory abbreviation as other domfiles commands.
+ui_text() {
+  case "$1" in
+    *"$HOME"*) __print_styled '' '%s' -- "$1" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# Balances lines by finding the narrowest width that adds no extra lines.
+ui_wrap() (
+  indent="$1"
+  message="$2"
+  if [ "$ui_width" -gt 0 ] && [ "$((indent + ${#message}))" -gt "$ui_width" ]; then
+    printf '%s\n' "$message" | awk -v room="$((ui_width - indent))" -v indent="$indent" '
+      function wrap(width, emit,    i, line, count) {
+        count = 1
+        for (i = 1; i <= n; i++) {
+          if (length(line) && length(line) + length(word[i]) + 1 > width) {
+            if (emit) printf "%s\n%*s", line, indent, ""
+            line = ""
+            count++
+          }
+          line = line (length(line) ? " " : "") word[i]
+        }
+        if (emit) print line
+        return count
+      }
+      {
+        # Keep quoted paths and trailing file names together, including spaces.
+        n = 0
+        text = $0
+        sub(/^ +/, "", text)
+        while (match(text, /^(~?\/.*|[^ ]+)/)) {
+          size = RLENGTH
+          if (match(text, /^`+/)) {
+            fence = substr(text, 1, RLENGTH)
+            end = index(substr(text, RLENGTH + 1), fence)
+            if (end) {
+              size = length(fence) * 2 + end - 1
+              match(substr(text, size + 1), /^[^ ]*/)
+              size += RLENGTH
+            }
+          }
+          word[++n] = substr(text, 1, size)
+          text = substr(text, size + 1)
+          sub(/^ +/, "", text)
+        }
+        lines = wrap(room, 0)
+        low = 1
+        high = room
+        while (low < high) {
+          mid = int((low + high) / 2)
+          if (wrap(mid, 0) > lines) low = mid + 1
+          else high = mid
+        }
+        wrap(low, 1)
+      }
+    '
+  else
+    printf '%s\n' "$message"
+  fi
+)

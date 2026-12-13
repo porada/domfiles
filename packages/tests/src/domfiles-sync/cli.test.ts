@@ -1,10 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { copyFile } from 'node:fs/promises';
+import { copyFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
 	createFixture,
 	createTestDirectory,
+	fixturePath,
+	normalizeOutput,
 	REPOSITORY,
 	runCommand,
 	STAGES,
@@ -173,6 +175,31 @@ test('runs only the `setup` stage through `domfiles-sync`', async () => {
 	`);
 });
 
+test('lists common commands with `domfiles --help` without starting sync', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+
+	const result = await runCommand(directory.path, 'domfiles', ['--help']);
+
+	expect(result.status).toBe(0);
+	expect(result.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles --help
+
+		Usage
+		  domfiles [<command> [<argument>…]]
+		  Run without arguments to list installed executables
+
+		Commands
+		  doctor  Check the local setup without changing it
+		  format  Format selected files with Prettier
+		  sync    Update the checkout and apply settings
+		"
+	`);
+	expect(result.stderr).toBe('');
+	expect(result.commands).toBe('');
+});
+
 test.each([
 	['domfiles', ['sync', '--help']],
 	['domfiles-sync', ['--help']],
@@ -186,25 +213,24 @@ test.each([
 
 		expect(result.status).toBe(0);
 		expect(result.stdout).toMatchInlineSnapshot(`
-			"Usage: domfiles sync [option | stage]
+			"
+			domfiles sync --help
 
-			Run all stages with no arguments.
+			Usage
+			  domfiles sync [--core | <stage>]
+			  Run all stages by default
 
+			Options
 			  --core   Refresh links and install missing packages
 			  --help   Show this help
 
+			Stages
 			  clean    Prune caches and stale files
 			  install  Upgrade packages and run setup hooks
 			  macos    Apply preferences and restart affected apps
-			  migrate  Remove retired packages and skill links
-			  setup    Link files and skills, set permissions, and check SSH
-			  update   Update global skills and Fish and Vim plugins
-
-			Only full and core syncs check for updates, and only on \`master\`.
-
-			Full, core, and install runs also use a frozen pnpm install when Node.js and pnpm are available and tracked files have no staged or unstaged changes.
-
-			Each mode recovers interrupted updates first. Warnings alone leave the exit status at zero.
+			  migrate  Remove retired packages and links
+			  setup    Set up home files, skills, and SSH
+			  update   Update skills and plugins
 			"
 		`);
 		expect(result.stderr).toBe('');
@@ -235,7 +261,14 @@ test.each([
 	expect(result.status).toBe(1);
 	expect(result.stdout).toBe('');
 	expect(result.stderr).toMatchInlineSnapshot(`
-		"× Usage: domfiles sync [--core | --help | clean | install | macos | migrate | setup | update]
+		"
+		domfiles sync · <host>
+
+		Usage
+		  domfiles sync [--core | <stage>]
+		  See \`domfiles sync --help\` for options and stages
+
+		× Expected no arguments, one option, or one stage
 		"
 	`);
 	expect(result.commands).toBe('');
@@ -344,4 +377,150 @@ test('stops a full sync at its first failing stage', async () => {
 		git -C <directory>/domfiles symbolic-ref --quiet HEAD
 		"
 	`);
+});
+
+test.each(['doctor', 'format'])(
+	'shows help for `%s` without running the command',
+	async (command) => {
+		await using directory = await createTestDirectory();
+		await createFixture(directory.path);
+
+		const result = await runCommand(directory.path, 'domfiles', [
+			command,
+			'--help',
+		]);
+
+		expect(result.status).toBe(0);
+		expect(result.stdout).toMatchSnapshot();
+		expect(result.stderr).toBe('');
+		expect(result.commands).toBe('');
+	}
+);
+
+test('rejects the retired `dependencies` command', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+
+	const result = await runCommand(directory.path, 'domfiles', [
+		'dependencies',
+	]);
+
+	expect(result.status).toBe(1);
+	expect(result.stdout).toBe('');
+	expect(result.stderr).toMatchInlineSnapshot(`
+		"
+		domfiles · <host>
+
+		Usage
+		  domfiles [<command> [<argument>…]]
+		  Run without arguments to list installed executables
+
+		Commands
+		  doctor  Check the local setup without changing it
+		  format  Format selected files with Prettier
+		  sync    Update the checkout and apply settings
+
+		× Unknown command: \`dependencies\`
+		"
+	`);
+	expect(result.commands).toBe('');
+});
+
+test.each([
+	{
+		answer: 'n\n',
+		check: 0,
+		label: 'lists the file once and skips formatting when the user declines',
+		status: 0,
+		write: 0,
+	},
+	{
+		answer: '',
+		check: 0,
+		label: 'lists the file once and skips formatting on empty input',
+		status: 0,
+		write: 0,
+	},
+	{
+		answer: ' y ',
+		check: 1,
+		label: 'lists the file once and formats it after confirmation',
+		status: 0,
+		write: 0,
+	},
+	{
+		answer: 'y\n',
+		check: 2,
+		label: 'skips the write when Prettier cannot check the file',
+		status: 2,
+		write: 0,
+	},
+	{
+		answer: 'y\n',
+		check: 0,
+		label: 'reports a failed write after the formatting check passes',
+		status: 1,
+		write: 1,
+	},
+])('$label', async ({ answer, check, status, write }) => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	const file = join(directory.path, 'a file.ts');
+	await writeFile(file, '');
+	await writeExecutable(
+		join(directory.path, 'stubs/pnpm'),
+		`#!/bin/sh
+case "$*" in
+  *' --check '*) printf 'check\\n' >&2; exit ${check} ;;
+  *' --write '*) printf 'write\\n'; exit ${write} ;;
+  *) exit 99 ;;
+esac
+`
+	);
+
+	const result = spawnSync(
+		join(directory.path, 'domfiles/home/.local/bin/domfiles'),
+		['format', file, file],
+		{
+			cwd: directory.path,
+			encoding: 'utf8',
+			env: {
+				HOME: join(directory.path, 'home'),
+				PATH: fixturePath(directory.path),
+			},
+			input: answer,
+		}
+	);
+
+	expect(result.status).toBe(status);
+	expect(normalizeOutput(result.stdout, directory.path)).toMatchSnapshot();
+	expect(normalizeOutput(result.stderr, directory.path)).toMatchSnapshot();
+});
+
+test.each([
+	{
+		label: 'prints usage and an error on stderr for an unknown `doctor` option',
+		params: ['doctor', '--invalid'],
+		status: 1,
+	},
+	{
+		label: 'reports a missing file on stderr without asking for confirmation',
+		params: ['format', 'missing'],
+		status: 1,
+	},
+	{
+		label: 'lists available commands when `domfiles` runs without arguments',
+		params: [],
+		status: 0,
+	},
+])('$label', async ({ params, status }) => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+
+	const result = await runCommand(directory.path, 'domfiles', params);
+
+	expect(result.status).toBe(status);
+	expect(result.stdout).toMatchSnapshot();
+	expect(result.stderr).toMatchSnapshot();
+	expect(result.commands).toBe('');
 });

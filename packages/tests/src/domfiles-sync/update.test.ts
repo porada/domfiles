@@ -1497,7 +1497,7 @@ test(
 
 		await appendFile(
 			join(checkout, 'home/.local/share/domfiles/sync/report'),
-			'\nsync_measure() { sync_width=40; }\n'
+			'\nui_measure() { ui_width=40; }\n'
 		);
 		await writeFile(
 			join(update, 'corge with spaces and a quote"'),

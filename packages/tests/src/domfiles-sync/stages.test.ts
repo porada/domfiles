@@ -3,6 +3,7 @@ import {
 	copyFile,
 	mkdir,
 	readFile,
+	symlink,
 	writeFile,
 } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -624,7 +625,7 @@ test('balances wrapped lines without splitting commands or paths', async () => {
 	await appendFile(
 		join(directory.path, 'domfiles/home/.local/share/domfiles/sync/setup'),
 		`
-sync_width=40
+ui_width=40
 sync_setup() (
   sync_select_section 'Home directory'
   sync_skipped 'Skipped Tailscale setup in this non-interactive run'
@@ -674,13 +675,20 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
 	await createFixture(directory.path);
 	await appendFile(
 		join(directory.path, 'domfiles/home/.local/share/domfiles/sync/update'),
-		'\nsync_width=40\n'
+		'\nui_width=40\n'
 	);
-	await writeExecutable(
-		join(directory.path, 'domfiles/home/.local/bin/domfiles-dependencies'),
-		`#!/bin/sh
-printf '%s\\n' '✓ $PATH' '✓ brew Homebrew 5.1.0' '✓ fish fish, version 4.5.0' '✓ fisher fisher version 4.4.5' '✓ git git version 2.54.0' '✓ node v26.4.0' '× pnpm' '✓ ssh'
-exit 1
+	await writeFile(
+		join(directory.path, 'domfiles/home/.local/share/domfiles/environment'),
+		`environment_checks() {
+  ui_environment false \\
+    '✓' brew 5.1.0 '' \\
+    '✓' fish 4.5.0 '' \\
+    '✓' fisher 4.4.5 '' \\
+    '✓' git 2.54.0 '' \\
+    '✓' node 26.4.0 '' \\
+    '✓' pnpm 11.0.0 '' \\
+    '✓' tailscale 1.106.5 ''
+}
 `
 	);
 
@@ -701,20 +709,12 @@ exit 1
 		stage clean
 
 		Environment
-		  ✓ $PATH             ✓ brew 5.1.0
-		  ✓ fish 4.5.0        ✓ fisher 4.4.5
-		  ✓ git 2.54.0        ✓ node 26.4.0
-		  × pnpm
-		  ✓ ssh
-		  ▴ Some dependencies need attention
+		  ✓ brew 5.1.0       ✓ fish 4.5.0
+		  ✓ fisher 4.4.5     ✓ git 2.54.0
+		  ✓ node 26.4.0      ✓ pnpm 11.0.0
+		  ✓ tailscale 1.106.5
 
-		▴ Sync complete with 1 warning · <time>
-
-		Next steps
-		  1. Check the affected dependencies:
-
-		domfiles dependencies
-
+		✓ Sync complete · <time>
 		"
 	`);
 	expect(result.stderr).toBe('');
@@ -820,6 +820,175 @@ test('treats a busy checkout lock as an error during required recovery', async (
 
 		domfiles sync install
 
+		"
+	`);
+});
+
+test.each([
+	{
+		label: 'suggests one command to repair both unreadable Tailscale links',
+		mode: 'both',
+		path: 'opt/tailscale',
+		stage: ['clean'],
+	},
+	{
+		label: 'suggests repairing only the unreadable Tailscale link during a full sync',
+		mode: 'one',
+		path: 'var/homebrew/linked/tailscale',
+		stage: [],
+	},
+	{
+		label: 'suggests checking access without `sudo` for a user-owned Tailscale link',
+		mode: 'owner',
+		path: 'opt/tailscale',
+		stage: ['clean'],
+	},
+	{
+		label: 'omits Tailscale advice for a path ending in `tailscale-other`',
+		mode: 'other',
+		path: 'opt/tailscale',
+		stage: ['clean'],
+	},
+])('$label', { timeout: 20_000 }, async ({ mode, path, stage }) => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await useStage(directory.path, 'clean');
+	const stubs = join(directory.path, 'stubs');
+	const prefix = join(directory.path, 'brew prefix');
+	const release = join(directory.path, 'release');
+
+	for (const folder of ['opt', 'var/homebrew/linked']) {
+		await mkdir(join(prefix, folder), { recursive: true });
+		await symlink('target', join(prefix, folder, 'tailscale'));
+	}
+
+	await writeExecutable(
+		join(stubs, 'brew'),
+		`#!/bin/sh
+case "$1" in
+  --prefix) printf '%s\\n' "$PREFIX" ;;
+  cleanup)
+    printf 'Error: Permission denied @ rb_readlink - %s/%s' "$PREFIX" "$LINK" >&2
+    until [ -e "$RELEASE" ]; do sleep 0.05; done
+    if [ "$MODE" = other ]; then printf -- '-other' >&2; fi
+    printf '\\n' >&2
+    exit 1
+    ;;
+esac
+`
+	);
+	await writeExecutable(
+		join(stubs, 'stat'),
+		`#!/bin/sh
+if [ "$2" = '%Su:%Sg:%Sp' ]; then
+  if [ "$MODE" = owner ]; then printf 'user:admin:lrwx-----T\\n'; else printf 'root:admin:lrwx-----T\\n'; fi
+else
+  command -p stat "$@"
+fi
+`
+	);
+	await writeExecutable(
+		join(stubs, 'readlink'),
+		`#!/bin/sh
+case "$1" in
+  "$PREFIX"/opt/tailscale) [ "$MODE" = one ] || exit 1 ;;
+  "$PREFIX"/var/homebrew/linked/tailscale) exit 1 ;;
+esac
+command -p readlink "$@"
+`
+	);
+	await writeExecutable(
+		join(stubs, 'uname'),
+		"#!/bin/sh\nprintf 'Darwin\\n'\n"
+	);
+	await writeExecutable(join(stubs, 'xcodebuild'), '#!/bin/sh\nexit 1\n');
+	await writeExecutable(join(stubs, 'pnpm'), '#!/bin/sh\nexit 0\n');
+	await writeExecutable(
+		join(stubs, 'sudo'),
+		'#!/bin/sh\nprintf "sudo\\n" >> "$COMMAND_LOG"\nexit 1\n'
+	);
+	const start = () =>
+		startCommand(directory.path, 'domfiles', ['sync', ...stage], {
+			LINK: path,
+			MODE: mode,
+			PREFIX: prefix,
+			RELEASE: release,
+		});
+	const owner = start();
+	await waitForOutput(owner, '/tailscale');
+	const waiter = start();
+	await waitForOutput(waiter, LOCK_WAITING_MESSAGE);
+	await writeFile(release, '');
+	const first = await owner.done;
+	const second = await waiter.done;
+
+	expect(first.status).toBe(0);
+	expect(first.stdout).toMatchSnapshot();
+	expect(first.commands).not.toContain('sudo');
+	expect(second.status).toBe(0);
+	expect(second.stderr).toBe('');
+	expect(second.stdout).toContain(
+		'Reusing the result of the same sync command'
+	);
+	expect(second.stdout.slice(second.stdout.indexOf('▴ Sync'))).toBe(
+		first.stdout.slice(first.stdout.indexOf('▴ Sync'))
+	);
+});
+
+test('prints a blank line between service commands on a terminal', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await writeFile(
+		join(
+			directory.path,
+			'domfiles/home/.local/share/domfiles/sync/install'
+		),
+		`
+__is_stdout_tty() { return 0; }
+sync_install() (
+  sync_select_section Packages
+  sync_run brew upgrade --overwrite
+  sync_select_section Tailscale
+  sync_run sudo /test/bin/brew services stop tailscale
+  sync_run sudo /test/bin/brew services start tailscale
+  sync_changed 'Restarted Tailscale'
+)
+`
+	);
+	await writeExecutable(
+		join(directory.path, 'stubs/sudo'),
+		`#!/bin/sh
+printf 'Service %s\\n' "$3"
+`
+	);
+	const result = await runCommand(directory.path, 'domfiles', [
+		'sync',
+		'install',
+	]);
+
+	expect(result.status).toBe(0);
+	expect(result.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync install · <host>
+
+		Packages
+
+		Tailscale
+
+		Service stop
+
+
+		Service start
+
+		  ✓ Restarted Tailscale
+
+		✓ Sync complete · <time>
+		"
+	`);
+	expect(result.stderr).toMatchInlineSnapshot(`
+		"  $ brew upgrade --overwrite
+		  $ sudo /test/bin/brew services stop tailscale
+		  $ sudo /test/bin/brew services start tailscale
 		"
 	`);
 });

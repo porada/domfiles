@@ -3,6 +3,9 @@
 # shellcheck source=../share/domlib
 . "$(dirname "$(realpath "$0")")/../share/domlib"
 
+# shellcheck source=../share/domfiles/ui
+. "$DOMFILES_BIN_DIR/../share/domfiles/ui"
+
 # Formats selected files with domfiles’ Prettier configuration.
 format() {
   pnpm --config.verify-deps-before-run=error exec prettier \
@@ -12,19 +15,29 @@ format() {
     "$@"
 }
 
+ui_measure
+if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
+  ui_header 'format --help'
+  ui_usage 'domfiles format [--] <file>…' 'Review the file list before formatting with Prettier'
+  exit
+fi
+
+ui_header format
 if [ "${1-}" = '--' ]; then
   shift
 fi
 
 if [ $# -eq 0 ]; then
-  __print_info_and_exit 'Usage: domfiles format [--] <file> [<file> …]'
+  ui_usage 'domfiles format [--] <file>…'
+  exit
 fi
 
 for param; do
   shift
 
   if [ ! -f "$param" ]; then
-    __print_error_and_exit "Expected \`$param\` to be a file path"
+    ui_error "Expected a regular file at \`$param\`"
+    exit 1
   fi
 
   # Preserve trailing newlines in symlink destinations until validation.
@@ -35,12 +48,14 @@ for param; do
   # Keep each confirmation entry on one unambiguous line.
   case "$file" in
     *[[:cntrl:]]*)
-      __print_error_and_exit 'File paths containing control characters are not supported'
+      ui_error 'File paths containing control characters are not supported'
+      exit 1
       ;;
   esac
 
   if [ ! -r "$file" ] || [ ! -w "$file" ]; then
-    __print_error_and_exit "Failed to format \`$file\`. It must be readable and writable"
+    ui_error "Failed to format \`$file\`. It must be readable and writable"
+    exit 1
   fi
 
   set -- "$@" "$file"
@@ -58,15 +73,11 @@ for file; do
 done
 
 index=0
-
-echo
-
+ui_heading Files
 for file; do
-  index="$((index + 1))"
-  __print_styled '' '%s\n' -- "$index. $file"
+  index=$((index + 1))
+  ui_line '' "$index." "$file"
 done
-
-echo
 
 if [ $# -eq 1 ]; then
   question='Format 1 file?'
@@ -74,11 +85,10 @@ else
   question="Format $# files?"
 fi
 
-if ! __confirm "$question"; then
-  exit
+if ! ui_confirm "$question"; then
+  ui_line 2 '–' 'Skipped formatting'
+  exit 0
 fi
-
-echo
 
 # Resolve plugins and native formatter configuration from domfiles.
 __domfiles_cd_root
@@ -86,6 +96,20 @@ __domfiles_cd_root
 # Catch formatting errors across the complete selection before writing.
 status=0
 format --check --log-level=error -- "$@" > /dev/null || status=$?
-[ "$status" -le 1 ] || exit "$status"
+if [ "$status" -le 1 ]; then
+  if format --write -- "$@"; then
+    status=0
+  else
+    status="$?"
+  fi
+fi
 
-format --write -- "$@"
+printf '\n'
+if [ "$status" -eq 0 ]; then
+  ui_paint '1;32' '✓ Formatting complete'
+  printf '\n'
+else
+  ui_paint '1;31' '× Formatting failed' >&2
+  printf '\n' >&2
+  exit "$status"
+fi

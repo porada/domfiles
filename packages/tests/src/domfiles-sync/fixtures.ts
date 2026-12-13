@@ -89,6 +89,14 @@ export type UpstreamFixture = {
 	upstream: string;
 };
 
+export const CASKS = [
+	'claude-code@latest',
+	'codex',
+	'google-chrome',
+	'vercel',
+	'zed',
+];
+
 // Log all Git commands. Only the commit lookup that every sync makes succeeds.
 const FIXTURE_GIT_STUB = `#!/bin/sh
 printf 'git %s\\n' "$*" >> "$COMMAND_LOG"
@@ -102,6 +110,31 @@ esac
 
 exit 1
 `;
+
+export const FORMULAS = [
+	'actionlint',
+	'cmark-gfm',
+	'coreutils',
+	'fd',
+	'fish',
+	'fisher',
+	'gh',
+	'git',
+	'jq',
+	'just',
+	'mole',
+	'node',
+	'pandoc',
+	'pnpm',
+	'ripgrep',
+	'rust',
+	'shellcheck',
+	'tailscale',
+	'vim',
+	'yarn',
+	'yq',
+	'zizmor',
+];
 
 export const GIT_ENV = {
 	GIT_AUTHOR_EMAIL: 'foo@example.com',
@@ -308,7 +341,12 @@ export async function createFixture(directory: string): Promise<void> {
 
 	await mkdir(join(directory, 'home'));
 
-	for (const command of ['domfiles', 'domfiles-sync']) {
+	for (const command of [
+		'domfiles',
+		'domfiles-doctor',
+		'domfiles-format',
+		'domfiles-sync',
+	]) {
 		await copyFile(
 			join(REPOSITORY, 'home/.local/bin', command),
 			join(bin, command)
@@ -337,9 +375,16 @@ export async function createFixture(directory: string): Promise<void> {
 
 	await writeExecutable(join(stubs, 'stage-gate'), STAGE_GATE_STUB);
 
-	await writeExecutable(
-		join(bin, 'domfiles-dependencies'),
-		"#!/bin/sh\nprintf 'dependencies\\n'\n"
+	for (const module of ['doctor', 'managed', 'ui']) {
+		await copyFile(
+			join(REPOSITORY, 'home/.local/share/domfiles', module),
+			join(share, 'domfiles', module)
+		);
+	}
+
+	await writeFile(
+		join(share, 'domfiles/environment'),
+		"environment_checks() { printf '  dependencies\\n'; }\n"
 	);
 	await writeExecutable(
 		join(stubs, 'brew'),
@@ -362,9 +407,9 @@ export function normalizeOutput(output: string, directory: string): string {
 		.replaceAll(directory, '<directory>')
 		.replaceAll(/(?<=refs\/domfiles-sync\/|update-)\d+-\d+/g, '<id>')
 		.replaceAll(/\b[\da-f]{40}\b/g, '<commit>')
-		.replaceAll(/^(domfiles sync(?: [a-z-]+)? · ).+$/gm, '$1<host>')
+		.replaceAll(/^(domfiles(?: [a-z-]+){0,2} · ).+$/gm, '$1<host>')
 		.replaceAll(
-			/(?<=^[×✓▴] Sync .+ · )(?:\d+ min )?\d+(?:\.\d+)? s$/gm,
+			/(?<=^[×✓▴] Sync .+(?: · |\n {2}))(?:\d+ min )?\d+(?:\.\d+)? s$/gm,
 			'<time>'
 		)
 		.replaceAll(/^hint:.*\n/gm, '');

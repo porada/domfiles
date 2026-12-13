@@ -1,5 +1,162 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`lists available commands when \`domfiles\` runs without arguments 1`] = `
+"
+domfiles · <host>
+
+Usage
+  domfiles [<command> [<argument>…]]
+  Run without arguments to list installed executables
+
+Commands
+  doctor  Check the local setup without changing it
+  format  Format selected files with Prettier
+  sync    Update the checkout and apply settings
+
+Installed executables
+  domfiles
+  domfiles-doctor
+  domfiles-format
+  domfiles-sync
+"
+`;
+
+exports[`lists available commands when \`domfiles\` runs without arguments 2`] = `""`;
+
+exports[`lists the file once and formats it after confirmation 1`] = `
+"
+domfiles format · <host>
+
+Files
+  1. <directory>/a file.ts
+
+Format 1 file?
+y/n ›
+write
+
+✓ Formatting complete
+"
+`;
+
+exports[`lists the file once and formats it after confirmation 2`] = `
+"check
+"
+`;
+
+exports[`lists the file once and skips formatting on empty input 1`] = `
+"
+domfiles format · <host>
+
+Files
+  1. <directory>/a file.ts
+
+Format 1 file?
+y/n ›
+  – Skipped formatting
+"
+`;
+
+exports[`lists the file once and skips formatting on empty input 2`] = `""`;
+
+exports[`lists the file once and skips formatting when the user declines 1`] = `
+"
+domfiles format · <host>
+
+Files
+  1. <directory>/a file.ts
+
+Format 1 file?
+y/n ›
+  – Skipped formatting
+"
+`;
+
+exports[`lists the file once and skips formatting when the user declines 2`] = `""`;
+
+exports[`prints usage and an error on stderr for an unknown \`doctor\` option 1`] = `""`;
+
+exports[`prints usage and an error on stderr for an unknown \`doctor\` option 2`] = `
+"
+domfiles doctor · <host>
+
+Usage
+  domfiles doctor
+
+× Doctor takes no arguments
+"
+`;
+
+exports[`reports a failed write after the formatting check passes 1`] = `
+"
+domfiles format · <host>
+
+Files
+  1. <directory>/a file.ts
+
+Format 1 file?
+y/n ›
+write
+
+"
+`;
+
+exports[`reports a failed write after the formatting check passes 2`] = `
+"check
+× Formatting failed
+"
+`;
+
+exports[`reports a missing file on stderr without asking for confirmation 1`] = `
+"
+domfiles format · <host>
+"
+`;
+
+exports[`reports a missing file on stderr without asking for confirmation 2`] = `
+"
+× Expected a regular file at \`missing\`
+"
+`;
+
+exports[`shows help for \`doctor\` without running the command 1`] = `
+"
+domfiles doctor --help
+
+Usage
+  domfiles doctor
+  Check the local setup without changing it
+"
+`;
+
+exports[`shows help for \`format\` without running the command 1`] = `
+"
+domfiles format --help
+
+Usage
+  domfiles format [--] <file>…
+  Review the file list before formatting with Prettier
+"
+`;
+
+exports[`skips the write when Prettier cannot check the file 1`] = `
+"
+domfiles format · <host>
+
+Files
+  1. <directory>/a file.ts
+
+Format 1 file?
+y/n ›
+
+"
+`;
+
+exports[`skips the write when Prettier cannot check the file 2`] = `
+"check
+× Formatting failed
+"
+`;
+
 exports[`stops \`domfiles sync --core\` at its first failing command 1`] = `
 "
 domfiles sync --core · <host>

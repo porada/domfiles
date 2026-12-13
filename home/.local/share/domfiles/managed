@@ -1,0 +1,192 @@
+#!/bin/sh
+
+# Command substitution would strip trailing newlines from the link target.
+link_is_current() (
+  [ -L "$2" ] && target="$(readlink -n -- "$2" && printf x)" && [ "${target%x}" = "$1" ]
+)
+
+# Checks links in one batch if each expected path fits on one line. An extra
+# newline in a stored target then always breaks the match. Callers fall back
+# to individual checks if the batch fails.
+links_are_current() (
+  newline='
+'
+  expected=''
+  remaining="$#"
+  suffix=''
+
+  # BSD readlink omits its separator when a target ends in a newline.
+  if __is_macos; then
+    suffix=.
+  fi
+
+  while [ "$remaining" -gt 0 ]; do
+    case "$1" in
+      *"$newline"*) return 1 ;;
+    esac
+
+    expected="$expected$1$suffix$newline"
+    set -- "$@" "$2"
+    shift 2
+    remaining=$((remaining - 2))
+  done
+
+  if [ -n "$suffix" ]; then
+    actual="$(stat -f '%Y.' "$@" 2> /dev/null && printf x)" || return
+  else
+    actual="$(readlink -- "$@" 2> /dev/null && printf x)" || return
+  fi
+
+  [ "$actual" = "${expected}x" ]
+)
+
+# Pass all source and destination pairs to one callback for a batched check.
+managed_links() {
+  for source in \
+    .claude/settings.json \
+    .config \
+    .curlrc \
+    .local/bin \
+    .vimrc; do
+    set -- "$@" "$DOMFILES_HOME_DIR/$source" "$HOME/$source"
+  done
+
+  set -- "$@" "$DOMFILES/.agents/GLOBAL.md" "$HOME/.agents/GLOBAL.md"
+  set -- "$@" "$DOMFILES/.agents/GLOBAL.md" "$HOME/.claude/CLAUDE.md"
+  set -- "$@" "$DOMFILES/.agents/GLOBAL.md" "$HOME/.codex/AGENTS.md"
+  set -- "$@" "$DOMFILES/.agents/ANTIGRAVITY.md" "$HOME/.gemini/AGENTS.md"
+
+  for source in \
+    .dom-refine-agent-workflow \
+    .dom-release-notes-for-humans \
+    .dom-sensible-commit-flow \
+    .dom-sensible-contribution-flow \
+    .domfiles-agent-documentation \
+    .domfiles-audit \
+    .domfiles-cli-design \
+    .domfiles-cold-review \
+    .domfiles-prepush \
+    .domfiles-skill-development \
+    .domfiles-super-flow \
+    .domfiles-super-push \
+    .domfiles-super-review \
+    .domfiles-vitest-conventions \
+    agent-task-directories \
+    agent-task-relay \
+    fish-shell-scripting \
+    human-facing-writing \
+    intentional-dependency-choice \
+    posix-shell-scripting \
+    refine-agent-workflow \
+    release-notes-for-humans \
+    sensible-commit-flow \
+    sensible-contribution-flow \
+    simple-github-cli \
+    subagent-review-flow \
+    verify-findings; do
+    name="${source#.domfiles-}"
+    name="${name#.}"
+    path="$DOMFILES/skills/$source"
+
+    set -- "$@" \
+      "$path" "$HOME/.agents/skills/$name" \
+      "$path" "$HOME/.claude/skills/$name" \
+      "$path" "$HOME/.gemini/config/skills/$name"
+  done
+
+  "$@"
+}
+
+# Lists the packages for this platform in the order sync installs them.
+managed_packages() {
+  # Primary dependencies.
+  "$1" fish
+  "$1" fisher
+  "$1" git
+  "$1" node
+  "$1" pnpm
+
+  # Development dependencies.
+  if ! __is_ci; then
+    "$1" actionlint
+    "$1" claude-code@latest --cask
+    "$1" cmark-gfm
+    "$1" codex --cask
+    "$1" coreutils
+    "$1" fd
+    "$1" gh
+    "$1" jq
+    "$1" pandoc
+    "$1" ripgrep
+    "$1" shellcheck
+    "$1" vim
+    "$1" yarn
+    "$1" yq
+    "$1" zizmor
+
+    if __is_macos; then
+      "$1" google-chrome --adopt --cask
+      "$1" just
+      "$1" mole
+      "$1" rust
+      "$1" tailscale
+      "$1" vercel --cask
+      "$1" zed --adopt --cask
+    fi
+  fi
+}
+
+# Visit the directories and local files that setup creates.
+managed_paths() {
+  for directory in "$DOMFILES_PROJECTS_DIR" "$DOMFILES_PROJECTS_DIR/.worktrees" "$HOME/.agents/tasks"; do
+    "$1" "$directory"
+  done
+
+  for file in \
+    "$DOMFILES_CONFIG_DIR/fish/local.fish" \
+    "$DOMFILES_CONFIG_DIR/git/allowed_signers" \
+    "$DOMFILES_CONFIG_DIR/npm/user.npmrc" \
+    "$HOME/.hushlogin"; do
+    "$2" "$file"
+  done
+}
+
+# Print the signer that setup generates, without reading the private key.
+managed_signer() (
+  signer="$(git config --global --get user.email 2> /dev/null)" || return 1
+  [ -n "$signer" ] || return 1
+
+  key=''
+  type=''
+  read -r type key _ < "$DOMFILES_SSH_KEY.pub" || true
+  [ -n "$key" ] && [ -n "$type" ] || return 2
+  printf '%s namespaces="git" %s %s\n' "$signer" "$type" "$key"
+)
+
+# Builds the suggested `sudo` command from the Homebrew prefix. Never copy
+# paths from cleanup errors into the command.
+tailscale_link_repair() (
+  __is_macos || return 1
+  prefix="${1-}"
+  if [ -z "$prefix" ]; then prefix="$(brew --prefix)" || return 1; fi
+  case "$prefix" in
+    /*) ;;
+    *) return 1 ;;
+  esac
+  set --
+  for link in "$prefix/opt/tailscale" "$prefix/var/homebrew/linked/tailscale"; do
+    if [ -L "$link" ] && ! readlink "$link" > /dev/null 2>&1; then
+      case "$(stat -f '%Su:%Sg:%Sp' "$link" 2> /dev/null)" in
+        root:admin:l???-?????) set -- "$@" "$link" ;;
+      esac
+    fi
+  done
+  [ "$#" -gt 0 ] || return 1
+  __quote_params sudo chmod -h g+r "$@"
+)
+
+# Compare full build IDs because different builds can share a version number.
+tailscale_versions_match() (
+  printf '%s\n' "$1" | jq --exit-status \
+    '(.long | type == "string") and (.long != "") and (.long == .daemonLong)' > /dev/null
+)

@@ -1,0 +1,527 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`counts an inaccessible Tailscale directory once without suggesting \`sudo\` 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  × tailscale  —        Cannot access <directory>/prefix/Cellar/tailscale/1/bin
+
+× Health check failed with 1 error
+
+Next steps
+  1. Check the Homebrew installation and repair any broken links:
+
+brew doctor
+
+"
+`;
+
+exports[`explains why sync would skip the repository update and \`pnpm install\` 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · work · 0123456
+
+Setup
+  – Sync updates the repository only on \`master\`
+  – Sync skips \`pnpm install\` while tracked files have uncommitted changes
+  ✓ Configuration and agent links
+  ✓ File permissions
+  ✓ SSH keys and Git signers
+  ✓ Homebrew packages
+
+Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+✓ Health check passed
+"
+`;
+
+exports[`fails \`doctor\` but only warns in \`sync\` when the SSH key pair is missing 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  × Missing SSH key pair
+
+Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+× Health check failed with 1 error
+
+Next steps
+  1. Restore the key pair at \`~/.ssh/id_ed25519\`, then run setup:
+
+domfiles sync setup
+
+"
+`;
+
+exports[`fails \`doctor\` but only warns in \`sync\` when the SSH key pair is missing 2`] = `
+"Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+▴ Sync complete with 1 warning · <time>
+
+Next steps
+  1. Check the SSH configuration, then retry setup:
+
+domfiles sync setup
+
+"
+`;
+
+exports[`passes when Tailscale is running the installed build 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  ✓ Configuration and agent links
+  ✓ File permissions
+  ✓ SSH keys and Git signers
+  ✓ Homebrew packages
+
+Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0     ✓ fisher 4.4.5     ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0    ✓ tailscale 1.106.5
+
+✓ Health check passed
+"
+`;
+
+exports[`reports Git conflicts and a missing email address separately 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  × Unresolved Git conflicts
+  × Failed to read \`user.email\` from the global Git configuration
+
+Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+× Health check failed with 2 errors
+
+Next steps
+  1. Inspect the checkout and resolve any Git conflicts:
+
+git -C <directory>/domfiles status
+
+  2. Configure \`user.email\` in your global Git settings, then run setup:
+
+domfiles sync setup
+
+"
+`;
+
+exports[`reports a failed conflict check and a missing email address separately 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  × Failed to check for Git conflicts
+  × Failed to read \`user.email\` from the global Git configuration
+
+Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+× Health check failed with 2 errors
+
+Next steps
+  1. Inspect the checkout and resolve any Git conflicts:
+
+git -C <directory>/domfiles status
+
+  2. Configure \`user.email\` in your global Git settings, then run setup:
+
+domfiles sync setup
+
+"
+`;
+
+exports[`reports a missing \`~/.local/bin\` entry, Fisher, and SSH keys in both commands 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  × Missing SSH key pair
+  × Missing \`~/.local/bin\` on \`$PATH\`
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  × fisher     —        Cannot run fisher
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+
+× Health check failed with 3 errors
+
+Next steps
+  1. Add \`~/.local/bin\` to \`$PATH\` and start a new shell
+
+  2. Restore the key pair at \`~/.ssh/id_ed25519\`, then run setup:
+
+domfiles sync setup
+
+  3. Refresh managed links and install missing packages:
+
+domfiles sync --core
+
+"
+`;
+
+exports[`reports a missing \`~/.local/bin\` entry, Fisher, and SSH keys in both commands 2`] = `
+"Environment
+  ▴ Missing \`~/.local/bin\` on \`$PATH\`
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ▴ fisher     —        Cannot run fisher
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+
+▴ Sync complete with 3 warnings · <time>
+
+Next steps
+  1. Check the SSH configuration, then retry setup:
+
+domfiles sync setup
+
+  2. Check the affected dependencies:
+
+domfiles doctor
+
+"
+`;
+
+exports[`shows one version per line when two columns would overflow 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles
+  master · 0123456
+
+Setup
+  ✓ Configuration and agent links
+  ✓ File permissions
+  ✓ SSH keys and Git signers
+  ✓ Homebrew packages
+
+Environment
+  ✓ brew 5.1.0
+  ✓ fish 4.5.0
+  ✓ fisher 4.4.5
+  ✓ git 2.54.0
+  ✓ node 26.4.0
+  ✓ pnpm 11.0.0-beta.20261213
+
+✓ Health check passed
+"
+`;
+
+exports[`shows shell and service warnings alongside the versions with a single remedy 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ▴ fish       4.5.0    Zsh is the default shell
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5  Running 1.106.4
+
+▴ Health check complete with 2 warnings
+
+Next steps
+  1. Review the prompts to make Fish the default shell and restart Tailscale:
+
+domfiles sync install
+
+"
+`;
+
+exports[`shows shell and service warnings alongside the versions with a single remedy 2`] = `
+"Environment
+  ✓ brew       5.1.0
+  ▴ fish       4.5.0    Zsh is the default shell
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5  Running 1.106.4
+
+▴ Sync complete with 2 warnings · <time>
+
+Next steps
+  1. Check the affected dependencies:
+
+domfiles doctor
+
+"
+`;
+
+exports[`shows shell and service warnings beneath the versions with a single remedy 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles
+  master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ▴ fish       4.5.0
+    Zsh is the default shell
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5
+    Running 1.106.4
+
+▴ Health check complete with 2 warnings
+
+Next steps
+  1. Review the prompts to make
+     Fish the default shell and
+     restart Tailscale:
+
+domfiles sync install
+
+"
+`;
+
+exports[`shows shell and service warnings beneath the versions with a single remedy 2`] = `
+"Environment
+  ✓ brew       5.1.0
+  ▴ fish       4.5.0
+    Zsh is the default shell
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5
+    Running 1.106.4
+
+▴ Sync complete with 2 warnings
+  <time>
+
+Next steps
+  1. Check the affected dependencies:
+
+domfiles doctor
+
+"
+`;
+
+exports[`shows the installed and running Tailscale versions when the service is outdated 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5  Running 1.106.4
+
+▴ Health check complete with 1 warning
+
+Next steps
+  1. Review the Tailscale setup prompt:
+
+domfiles sync install
+
+"
+`;
+
+exports[`shows the same tool versions in \`doctor\` and \`sync\` when all checks pass 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  ✓ Configuration and agent links
+  ✓ File permissions
+  ✓ SSH keys and Git signers
+  ✓ Homebrew packages
+
+Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+✓ Health check passed
+"
+`;
+
+exports[`shows the same tool versions in \`doctor\` and \`sync\` when all checks pass 2`] = `
+"Environment
+  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
+  ✓ node 26.4.0    ✓ pnpm 11.0.0
+
+✓ Sync complete · <time>
+"
+`;
+
+exports[`warns that the default shell check needs the Homebrew prefix 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Setup
+  × Failed to locate the Homebrew installation
+
+Environment
+  ✓ brew       5.1.0
+  ▴ fish       4.5.0    Cannot check the default shell without the Homebrew prefix
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+
+× Health check failed with 1 error
+  1 warning
+
+Next steps
+  1. Check that Homebrew is on \`$PATH\` and \`brew --prefix\` prints its location
+
+"
+`;
+
+exports[`warns when Tailscale is running a different build of the same version 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5  Running a different build
+
+▴ Health check complete with 1 warning
+
+Next steps
+  1. Review the Tailscale setup prompt:
+
+domfiles sync install
+
+"
+`;
+
+exports[`warns when another \`node\` comes before Homebrew’s on \`$PATH\` 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · work · 0123456
+
+Setup
+  – Sync updates the repository only on \`master\`
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ▴ node       22.1.0   Expected <directory>/prefix/bin/node · Found <directory>/other/node
+  ✓ pnpm       11.0.0
+
+▴ Health check complete with 1 warning
+
+Next steps
+  1. Check the order of Homebrew and domfiles on \`$PATH\`, then start a new shell
+
+"
+`;
+
+exports[`warns when the Tailscale service is stopped 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5  Service is not running
+
+▴ Health check complete with 1 warning
+
+Next steps
+  1. Review the Tailscale setup prompt:
+
+domfiles sync install
+
+"
+`;
+
+exports[`warns when the account lookup cannot identify the default shell 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ▴ fish       4.5.0    Failed to determine the default shell
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+
+▴ Health check complete with 1 warning
+
+Next steps
+  1. Check the login shell in your account settings
+
+"
+`;
+
+exports[`warns when the running Tailscale version is unknown 1`] = `
+"
+domfiles doctor · <host>
+  <directory>/domfiles · master · 0123456
+
+Environment
+  ✓ brew       5.1.0
+  ✓ fish       4.5.0
+  ✓ fisher     4.4.5
+  ✓ git        2.54.0
+  ✓ node       26.4.0
+  ✓ pnpm       11.0.0
+  ▴ tailscale  1.106.5  Failed to verify the running version
+
+▴ Health check complete with 1 warning
+
+Next steps
+  1. Review the Tailscale setup prompt:
+
+domfiles sync install
+
+"
+`;
