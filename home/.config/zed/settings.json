@@ -207,7 +207,7 @@
 		"expand_terminal_card": false,
 		"favorite_models": [
 			{
-				"model": "gpt-6.2-astra",
+				"model": "gpt-6.3-astra",
 				"provider": "openai-subscribed",
 				"effort": "xhigh",
 				"enable_thinking": true
