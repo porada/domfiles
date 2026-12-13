@@ -325,7 +325,12 @@ export function fixturePath(directory: string): string {
 export async function createFixture(directory: string): Promise<void> {
 	const bin = join(directory, 'domfiles/home/.local/bin');
 	const share = join(directory, 'domfiles/home/.local/share');
+	const shell = process.env.DOMFILES_TEST_SHELL ?? 'sh';
 	const stubs = join(directory, 'stubs');
+
+	if (shell !== 'dash' && shell !== 'sh') {
+		throw new Error('Expected DOMFILES_TEST_SHELL to be dash or sh');
+	}
 
 	await mkdir(join(share, 'domfiles/sync'), { recursive: true });
 	await mkdir(bin, { recursive: true });
@@ -347,11 +352,19 @@ export async function createFixture(directory: string): Promise<void> {
 		'domfiles-format',
 		'domfiles-sync',
 	]) {
-		await copyFile(
+		const script = await readFile(
 			join(REPOSITORY, 'home/.local/bin', command),
-			join(bin, command)
+			'utf8'
 		);
-		await chmod(join(bin, command), 0o755);
+
+		if (!script.startsWith('#!/bin/sh\n')) {
+			throw new Error(`Expected ${command} to start with #!/bin/sh`);
+		}
+
+		await writeExecutable(
+			join(bin, command),
+			script.replace('#!/bin/sh', `#!/bin/${shell}`)
+		);
 	}
 
 	await copyFile(

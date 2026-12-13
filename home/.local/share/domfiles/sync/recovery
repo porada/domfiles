@@ -1079,10 +1079,7 @@ rebase_repository_update() {
       || write_repository_update_ref saved "$repository_update_saved"; } \
     && run_update_git -C "$DOMFILES" -c worktree.useRelativePaths=false worktree add --quiet --detach \
       "$repository_update_worktree" "$repository_update_r0" \
-    && sync_command git -C "$repository_update_worktree" rebase "$repository_update_fork_point" \
-      "$repository_update_upstream" \
-    && sync_relay run_update_git -C "$repository_update_worktree" rebase "$repository_update_fork_point" \
-      "$repository_update_upstream" >&2; then
+    && relay_worktree_git rebase "$repository_update_fork_point" "$repository_update_upstream"; then
     :
   else
     sync_warning repository 'Failed to update the repository'
@@ -1092,10 +1089,7 @@ rebase_repository_update() {
   fi
 
   if [ -n "$repository_update_saved" ]; then
-    sync_command git -C "$repository_update_worktree" stash apply --index --quiet "$repository_update_saved"
-
-    if ! sync_relay run_update_git -C "$repository_update_worktree" stash apply --index --quiet \
-      "$repository_update_saved" >&2; then
+    if ! relay_worktree_git stash apply --index --quiet "$repository_update_saved"; then
       sync_warning repository 'Failed to reapply the saved changes in the private worktree'
       sync_detail 'Discarding the unsuccessful update'
       restore_repository_update quiet || return "$?"
@@ -1227,6 +1221,13 @@ recover_repository_update() (
   sync_detail 'Recovering from an interrupted repository update'
   lock_repository_update recover || return "$?"
   restore_repository_update recover
+)
+
+# Redirect Git output in a subshell. Otherwise dash can run the parent’s
+# signal trap while stdout still points to stderr.
+relay_worktree_git() (
+  sync_command git -C "$repository_update_worktree" "$@" || return
+  sync_relay run_update_git -C "$repository_update_worktree" "$@" >&2
 )
 
 # Sync can skip a new update if the lock is busy. Recovery must finish
