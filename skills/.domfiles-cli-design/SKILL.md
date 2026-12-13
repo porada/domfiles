@@ -17,7 +17,15 @@ Use `human-facing-writing` for the wording of messages. Apply the relevant scrip
 
 ## Write the Transcript
 
-Identify the tool at the start of a run report and in any view that can be displayed on its own. Keep prompts, progress, and narration off a stream whose output is data. Preserve documented quiet behavior. For a long step, a short line naming the work as it begins explains the wait. Append results as they become available so progress stays legible live and in the log without spinners or redrawing.
+Identify the tool at the start of a run report and in any view that can be displayed on its own. Keep prompts, progress, and narration off a stream whose output is data. Preserve documented quiet behavior. Append results as they become available so progress stays legible live and in the log without spinners or redrawing.
+
+If a report can show more than one section, use sentence case for the headings even when only one appears. Print each heading just before the first visible item in its section. An empty section leaves no heading or extra space. Announce a slow step as it starts. The announcement itself can open the section, before any output from that step. Keep routine checks visible when they explain a wait or confirm something the reader needs to know.
+
+When relaying another program’s output, separate it from the tool’s narration with a blank line on each side. Print the first blank line only when output arrives. Pass the text through unchanged and without delay. A silent program leaves no extra space.
+
+When another program writes directly to the terminal, use the same spacing if the tool knows there will be output, including a prompt. If the tool can’t tell whether the program will print anything, mark the handoff and return in the narration without reserving space for output.
+
+Wrap all prose the tool writes in as few lines as the available width allows. If the width is unknown, leave the prose unwrapped. Align continuations under the first word, past any leading symbol or number. Allow for that indent when counting lines, then balance their lengths without adding any. Keep related words together where possible. Leave unbroken paths and URLs intact. Let the terminal wrap echoed commands, commands for the reader to copy, and output from other programs.
 
 Start with the plain text a reader would see in a log. Default to plain text for pipes and logs. Use it whenever the reader disables styling or the destination cannot render it. Add styling to make the same facts quicker to find. If a symbol becomes ambiguous once its color or weight disappears, spell out its meaning in the plain form. Put details that never vary in help when they inform the choice of command. Reserve space during the run for facts about this invocation.
 
@@ -33,23 +41,31 @@ Use color consistently to convey state. Give colored labels enough weight to sta
 
 ## Make Consent Specific
 
-Before asking for a decision, show what was checked, the exact change proposed, and which items or destinations it affects. Make the question the focal point. Keep the input hint and any visible typed response secondary. If another program will ask the next question, introduce it by name and say what it needs. Leave a blank line between its exchange and the tool’s resumed output so the reader can tell who is speaking.
+Before asking for a decision, show what was checked, the exact change proposed, and which items or destinations it affects. Make the question the focal point. Keep the input hint and any visible typed response secondary. If another program will ask the next question, introduce it by name and say what it needs.
 
 Use the command’s authorization rules to decide whether confirmation is required. When someone confirms a displayed proposal, bind the answer to those effects and targets. If an agent can apply it later, give the agent a way to identify that approved proposal. Honor existing authorization within its scope. When proposed effects exceed it, show the difference and obtain a new decision. A run without a terminal supplies no consent. On refusal or when required approval is unavailable, skip the change and say why.
 
 ## Close the Run and Hand Over the Next Step
 
-End each human-facing run report with a verdict that accounts for what happened, what did not happen, and what remains. After a failure, distinguish completed changes from items known to be untouched. For example, a photo organizer might report “Moved 8 photos. The ninth move failed. The last 3 photos are still in the inbox.” Claim an item’s final state only when the tool can establish it. Describe the overall outcome consistently with the command’s documented exit status.
+In each human-facing run report, close the results with a verdict that accounts for what happened, what did not happen, and what remains. After a failure, distinguish completed changes from items known to be untouched. For example, a photo organizer might report “Moved 8 photos. The ninth move failed. The last 3 photos are still in the inbox.” Claim an item’s final state only when the tool can establish it. Describe the overall outcome consistently with the command’s documented exit status.
 
-Make the verdict easy to pick out even when the next sentence adds detail. In a closing list, lead with entries that have consequences for the reader and give those entries the stronger treatment. Let entries kept for the record recede.
+Make the overall verdict easy to spot even when details follow. In reports with repeated items or columns, give the verdict a line of its own outside that layout. Align any supporting lines under the verdict’s first word, past any leading symbol.
 
-When the reader has work to do, give the instruction a place outside the surrounding results so the handoff is visible. A change in alignment, a blank line, or an explicit action label can mark that boundary, depending on the layout. Address the reader directly, put steps in execution order, and open each with the action. Give commands meant to be copied a treatment distinct from headings and from commands the tool ran. Print each on a line the reader can select in full and paste as written. Keep prompt signs, indentation, and enclosing quotation marks off that line. Preserve quoting the command itself needs, and use names and paths that resolve where the reader will paste it.
+When summarizing results in a list, lead with entries that have consequences for the reader and give those entries the stronger treatment. Let entries kept for the record recede.
+
+When the reader has work to do, set the instructions apart after the verdict and put them in execution order. In a report with sections, number the steps in one final section, even if there’s only one step. In a report without sections, a change in alignment, a blank line, or an action label can make the handoff clear.
+
+Address the reader directly and start each step with the action. End an instruction that introduces a command with a colon. Give commands meant to be copied a treatment distinct from headings and from commands the tool ran. Print each on a line the reader can select in full and paste as written, with a blank line on either side. Keep prompt signs, indentation, and enclosing quotation marks off that line. Preserve quoting the command itself needs, and use names and paths that resolve where the reader will paste it.
 
 ## Try the Design in the Reader’s Terminal
 
 Use realistic wording and simulated outcomes to exercise the affected paths without changing real state. For a new design, cover success, warning, failure, confirmation, and refusal wherever the tool supports them. Read the plain transcript in order. Find the first item that needs attention and identify the scope of any proposed change.
 
-Check line breaks at the reader’s usual width and again in a narrow window. At either width, aim for even lines that keep related words together. If a short explanation leaves one word stranded on the next line, try wording that fits on one line.
+As the report scrolls, check that neighboring headings are short and parallel. For slow steps, check that the announcement appears at the start and output reaches the reader as it arrives. Look for stray headings or blank lines when a section is empty or another program stays silent.
+
+Check line breaks at the reader’s usual width and again in a narrow window. If a short explanation leaves one word stranded on the next line, try wording that fits on one line. Check that commands, unbroken paths, and URLs wider than the window stay intact in the plain transcript.
+
+For reports that offer next steps, try runs with zero, one, and several steps where possible. At both widths, can the reader still tell which command goes with each wrapped instruction?
 
 For a new or substantially revised layout or consent flow, try the affected scenes in the reader’s terminal. Inspect both light and dark themes and select a command as if about to paste it. If the terminal is unavailable, distinguish the transcript checks you completed from any visual or selection checks that still need a reader.
 
