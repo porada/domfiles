@@ -35,7 +35,11 @@ Keep enough detail to account for the work, even when results arrive quickly. In
 
 Choose the emphasis of each line by what it asks of the reader. Findings that need attention, changes awaiting consent, the verdict, and the next action should stand out among routine details. In a design that uses contrast for emphasis, reserve full contrast for those lines. Where all text needs the same contrast for legibility, use weight, spacing, or explicit labels to establish that priority. Leave space between groups so a finding stays close to its supporting lines. Keep the finding prominent and its cause quieter. Preserve the writing conventions within an error or warning message. Place separate supporting evidence beneath the finding, including a command the tool ran when showing it helps explain the result and its text is safe to display.
 
+Make clear what each check’s status covers. Mark a check as passing only when every required condition holds. If one fails, keep useful observed values visible and explain the problem beside or beneath the affected item. Keep the results of independent checks distinct.
+
 Give comparable results a consistent alignment across sections. Use columns when readers compare values down a list. If long names crowd those values at the available width, stack the details under each result with a common left edge. An unexplained shift suggests a difference between otherwise similar results. Consistency makes a deliberate break recognizable when the reader’s role changes.
+
+When spacing is enough to set columns apart, omit marks that serve only as separators. Keep placeholders that tell readers a value is unavailable. In running text, separators can help readers distinguish one fact from another.
 
 Use color consistently to convey state. Give colored labels enough weight to stay legible on both light and dark backgrounds. Keep routine states recognizable at a glance while giving exceptions the greater emphasis. Repeated passing checks can take a compact mark when its meaning is clear. Name warnings and failures in words so readers know which rows to read. Give failure an additional cue strong enough to outrank a warning on both light and dark themes. Distinguish a successful check from a successful change. In a file list, for example, “Up to date” tells the reader what a check found. “Updated” tells them this run changed the file.
 
@@ -59,11 +63,15 @@ Address the reader directly and start each step with the action. End an instruct
 
 ## Try the Design in the Reader’s Terminal
 
-Use realistic wording and simulated outcomes to exercise the affected paths without changing real state. For a new design, cover success, warning, failure, confirmation, and refusal wherever the tool supports them. Read the plain transcript in order. Find the first item that needs attention and identify the scope of any proposed change.
+Use realistic wording and simulated outcomes to exercise the affected paths without changing real state. For a new design, cover success, warning, failure, confirmation, and refusal wherever the tool supports them. Preview the output at the reader’s usual width and again in a narrow window.
+
+For a substantial new report or a substantially revised layout, run a prototype of the whole report before implementation. Simulate representative outcomes at both widths to see what stands out first and which details repeat needlessly.
+
+Read the plain transcript in order. Find the first item that needs attention and identify the scope of any proposed change.
 
 As the report scrolls, check that neighboring headings are short and parallel. For slow steps, check that the announcement appears at the start and output reaches the reader as it arrives. Look for stray headings or blank lines when a section is empty or another program stays silent.
 
-Check line breaks at the reader’s usual width and again in a narrow window. If a short explanation leaves one word stranded on the next line, try wording that fits on one line. Check that commands, unbroken paths, and URLs wider than the window stay intact in the plain transcript.
+Check line breaks at both widths. If a short explanation leaves one word stranded on the next line, try wording that fits on one line. Check that commands, unbroken paths, and URLs wider than the window stay intact in the plain transcript.
 
 For reports that offer next steps, try runs with zero, one, and several steps where possible. At both widths, can the reader still tell which command goes with each wrapped instruction?
 
