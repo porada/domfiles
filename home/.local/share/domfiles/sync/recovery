@@ -1111,8 +1111,8 @@ rebase_repository_update() {
     return 0
   fi
 
-  # Wait for any changes already in progress to reach the index. Another
-  # writer can still take the lock before sync writes its own changes.
+  # Wait for any changes already in progress to reach the index. Another writer
+  # can still take the lock before sync writes its own changes.
   if ! repository_update_index_lock="$(git -C "$DOMFILES" rev-parse --path-format=absolute \
     --git-path index.lock)" \
     || ! wait_for_git_lock_file "$repository_update_index_lock"; then
@@ -1122,8 +1122,8 @@ rebase_repository_update() {
     return 0
   fi
 
-  # Skip the switch if verification fails. Report a change only when the
-  # check confirms one.
+  # Skip the switch if verification fails. Report a change only when the check
+  # confirms one.
   repository_update_unchanged_status=0
   is_repository_unchanged || repository_update_unchanged_status="$?"
 
@@ -1223,15 +1223,15 @@ recover_repository_update() (
   restore_repository_update recover
 )
 
-# Redirect Git output in a subshell. Otherwise dash can run the parent’s
-# signal trap while stdout still points to stderr.
+# Without the subshell, dash can run the signal trap before restoring stdout,
+# sending recovery messages to stderr.
 relay_worktree_git() (
   sync_command git -C "$repository_update_worktree" "$@" || return
   sync_relay run_update_git -C "$repository_update_worktree" "$@" >&2
 )
 
-# Sync can skip a new update if the lock is busy. Recovery must finish
-# before any stage can run.
+# Sync can skip a new update if the lock is busy. Recovery must finish before
+# any stage can run.
 report_lock_failure() {
   if [ "$1" = recover ]; then
     sync_error "$2"

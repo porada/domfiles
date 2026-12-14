@@ -63,8 +63,8 @@ list_descendant_processes() (
 )
 
 # Runs Git in the checkout for up to a minute. Only the fetch appears in the
-# report because the access check includes the remote URL. Maps Git’s own
-# status 124 to 1 so that 124 always means a timeout.
+# report because the access check includes the remote URL. Maps Git’s own status
+# 124 to 1 so that 124 always means a timeout.
 run_git_with_limit() (
   helper_pid="$(exec sh -c 'printf "%s\n" "$PPID"')" || return
 

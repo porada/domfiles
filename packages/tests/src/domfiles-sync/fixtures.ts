@@ -329,7 +329,7 @@ export async function createFixture(directory: string): Promise<void> {
 	const stubs = join(directory, 'stubs');
 
 	if (shell !== 'dash' && shell !== 'sh') {
-		throw new Error('Expected DOMFILES_TEST_SHELL to be dash or sh');
+		throw new Error('Set `DOMFILES_TEST_SHELL` to `dash` or `sh`');
 	}
 
 	await mkdir(join(share, 'domfiles/sync'), { recursive: true });
@@ -358,7 +358,9 @@ export async function createFixture(directory: string): Promise<void> {
 		);
 
 		if (!script.startsWith('#!/bin/sh\n')) {
-			throw new Error(`Expected ${command} to start with #!/bin/sh`);
+			throw new Error(
+				`Expected the first line of \`${command}\` to be \`#!/bin/sh\``
+			);
 		}
 
 		await writeExecutable(
