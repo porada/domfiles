@@ -3,7 +3,8 @@ import { mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { format, formatWithCursor, getFileInfo } from 'prettier';
-import { expect, expectTypeOf, test, vi } from 'vite-plus/test';
+import { exec, NonZeroExitError } from 'tinyexec';
+import { assert, expect, expectTypeOf, test, vi } from 'vite-plus/test';
 import * as pluginFish from './index.ts';
 
 test('exposes correct public API', () => {
@@ -40,6 +41,25 @@ end
 echo "$name" > /dev/null 2>&1
 `;
 
+async function getFormattingError(path: string) {
+	vi.stubEnv('PATH', path);
+
+	try {
+		const result = await format('# foo\n', {
+			filepath: 'foo/bar.fish',
+			parser: 'fish',
+			plugins: [pluginFish],
+		}).catch((error: unknown) => error);
+
+		assert.instanceOf(result, Error);
+		assert.instanceOf(result.cause, Error);
+
+		return { cause: result.cause, message: result.message };
+	} finally {
+		vi.unstubAllEnvs();
+	}
+}
+
 test('formats Fish files', async () => {
 	const options = {
 		parser: 'fish' as const,
@@ -50,92 +70,6 @@ test('formats Fish files', async () => {
 
 	expect(output).toMatchSnapshot();
 	await expect(format(output, options)).resolves.toBe(output);
-});
-
-test('infers Fish from the shebang', async () => {
-	await using directory = await mkdtempDisposable(
-		join(tmpdir(), 'prettier-plugin-fish-')
-	);
-
-	const scriptPath = join(directory.path, 'foo');
-	const plainTextPath = join(directory.path, 'bar');
-
-	const options = { plugins: [pluginFish] };
-
-	await Promise.all([
-		writeFile(scriptPath, '#!/usr/bin/env fish\n'),
-		writeFile(plainTextPath, 'not Fish\n'),
-	]);
-
-	await expect(getFileInfo(scriptPath, options)).resolves.toMatchObject({
-		inferredParser: 'fish',
-	});
-	await expect(
-		getFileInfo(plainTextPath, options)
-	).resolves.not.toMatchObject({
-		inferredParser: 'fish',
-	});
-});
-
-test.each([
-	{
-		input: '#!/usr/bin/env fish\necho    foo\n',
-		label: 'a command',
-		output: '#!/usr/bin/env fish\n\necho foo\n',
-	},
-	{
-		input: '#!/usr/bin/env fish\n# Comment\necho foo\n',
-		label: 'a comment',
-		output: '#!/usr/bin/env fish\n\n# Comment\necho foo\n',
-	},
-])(
-	'adds an empty line between a shebang and $label',
-	async ({ input, output: expectedOutput }) => {
-		const options = {
-			parser: 'fish' as const,
-			plugins: [pluginFish],
-		};
-
-		const output = await format(input, options);
-
-		expect(output).toBe(expectedOutput);
-		await expect(format(output, options)).resolves.toBe(output);
-	}
-);
-
-test.each([
-	{
-		input: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\njq --version\n',
-		output: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\n\njq --version\n',
-	},
-	{
-		input: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\n# foo   bar\njq --version\n',
-		output: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\n\n# foo bar\njq --version\n',
-	},
-])(
-	'keeps `#!` lines below a shebang together',
-	async ({ input, output: expectedOutput }) => {
-		const options = {
-			parser: 'fish' as const,
-			plugins: [pluginFish],
-		};
-
-		const output = await format(input, options);
-
-		expect(output).toBe(expectedOutput);
-		await expect(format(output, options)).resolves.toBe(output);
-	}
-);
-
-test('preserves escaped trailing whitespace from `fish_indent`', async () => {
-	const input = "printf '<%s>\\n' foo\\ \n";
-
-	const output = await format(input, {
-		parser: 'fish',
-		plugins: [pluginFish],
-	});
-
-	expect(output).toBe(input);
 });
 
 test.each(['@noformat', '@noprettier'])(
@@ -154,7 +88,7 @@ test.each(['@noformat', '@noprettier'])(
 	}
 );
 
-test('respects `cursorOffset` at the end of the input', async () => {
+test('respects `cursorOffset` when `fish_indent` removes extra spaces', async () => {
 	const input = 'echo    foo\n';
 	const expectedOutput = 'echo foo\n';
 
@@ -246,7 +180,7 @@ test('respects `printWidth`', async () => {
 	await expect(format(output, options)).resolves.toBe(output);
 });
 
-test('leaves input unchanged for partial ranges', async () => {
+test('leaves LF input unchanged for partial ranges', async () => {
 	const input = 'echo    foo\necho    bar\necho    baz\n';
 	const options = {
 		parser: 'fish' as const,
@@ -277,6 +211,21 @@ test('formats without a pragma when `requirePragma` is enabled', async () => {
 	await expect(format(output, options)).resolves.toBe(output);
 });
 
+test('respects `tabWidth` when wrapping comments', async () => {
+	const input = '# foo `bar\tbaz` qux\n';
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+		printWidth: 20,
+		tabWidth: 8,
+	};
+
+	const output = await format(input, options);
+
+	expect(output).toBe('# foo `bar\tbaz`\n# qux\n');
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
 test('keeps native indentation regardless of `tabWidth` and `useTabs`', async () => {
 	const options = {
 		parser: 'fish' as const,
@@ -292,6 +241,114 @@ test('keeps native indentation regardless of `tabWidth` and `useTabs`', async ()
 	const output = await format(TEST_FISH, options);
 
 	expect(output).toBe(expectedOutput);
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
+test('infers Fish from the shebang', async () => {
+	await using directory = await mkdtempDisposable(
+		join(tmpdir(), 'prettier-plugin-fish-')
+	);
+
+	const scriptPath = join(directory.path, 'foo');
+	const plainTextPath = join(directory.path, 'bar');
+
+	const options = { plugins: [pluginFish] };
+
+	await Promise.all([
+		writeFile(scriptPath, '#!/usr/bin/env fish\n'),
+		writeFile(plainTextPath, 'not Fish\n'),
+	]);
+
+	await expect(getFileInfo(scriptPath, options)).resolves.toMatchObject({
+		inferredParser: 'fish',
+	});
+	await expect(
+		getFileInfo(plainTextPath, options)
+	).resolves.not.toMatchObject({
+		inferredParser: 'fish',
+	});
+});
+
+test.each([
+	{
+		input: '#!/usr/bin/env fish\necho    foo\n',
+		label: 'a shebang and a command',
+		output: '#!/usr/bin/env fish\n\necho foo\n',
+	},
+	{
+		input: '#!/usr/bin/env fish\n# Comment\necho foo\n',
+		label: 'a shebang and a comment',
+		output: '#!/usr/bin/env fish\n\n# Comment\necho foo\n',
+	},
+	{
+		input: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\njq --version\n',
+		label: 'two `#!` lines and a command',
+		output: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\n\njq --version\n',
+	},
+	{
+		input: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\n# foo   bar\njq --version\n',
+		label: 'two `#!` lines and a comment',
+		output: '#! /usr/bin/env nix-shell\n#! nix-shell -i fish -p jq\n\n# foo bar\njq --version\n',
+	},
+	{
+		input: '#!foo\n#!bar\n#!baz\n# foo   bar\n',
+		label: 'three `#!` lines and a comment',
+		output: '#!foo\n#!bar\n#!baz\n\n# foo bar\n',
+	},
+])(
+	'adds an empty line between $label',
+	async ({ input, output: expectedOutput }) => {
+		const options = {
+			parser: 'fish' as const,
+			plugins: [pluginFish],
+		};
+
+		const output = await format(input, options);
+
+		expect(output).toBe(expectedOutput);
+		await expect(format(output, options)).resolves.toBe(output);
+	}
+);
+
+test('preserves escaped trailing whitespace from `fish_indent`', async () => {
+	const input = "printf '<%s>\\n' foo\\ \n";
+
+	const output = await format(input, {
+		parser: 'fish',
+		plugins: [pluginFish],
+	});
+
+	expect(output).toBe(input);
+});
+
+test('preserves trailing comments from `fish_indent`', async () => {
+	const input = 'echo    foo # bar   baz\n';
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+	};
+
+	const { stdout: expectedOutput } = await exec('fish_indent', [], {
+		nodePath: false,
+		stdin: input,
+		throwOnError: true,
+	});
+	const output = await format(input, options);
+
+	expect(output).toBe(expectedOutput);
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
+test('wraps comments that `fish_indent` moves to their own line', async () => {
+	const input = 'echo foo; # bar   baz\n';
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+	};
+
+	const output = await format(input, options);
+
+	expect(output).toBe('echo foo\n# bar baz\n');
 	await expect(format(output, options)).resolves.toBe(output);
 });
 
@@ -319,27 +376,40 @@ test('preserves comment-only files', async () => {
 	expect(output).toBe(input);
 });
 
-test('reports formatting errors', async () => {
-	const input = 'echo foo\n';
-	const options = {
-		filepath: 'foo/bar.fish',
-		parser: 'fish' as const,
-		plugins: [pluginFish],
-	};
+test('reports a missing `fish_indent` executable', async () => {
+	const { cause, message } = await getFormattingError('');
 
-	vi.stubEnv('PATH', '');
+	expect(message).toBe(
+		`[prettier-plugin-fish] Failed to format Fish code:\n\n${cause.message}`
+	);
+});
 
-	try {
-		const result = (await format(input, options).catch(
-			(error: unknown) => error
-		)) as Error;
+test.each([
+	{ label: 'formatting', param: '' },
+	{ label: 'comment tokenization', param: '--pygments' },
+])('reports `fish_indent` failures during $label', async ({ param }) => {
+	await using directory = await mkdtempDisposable(
+		join(tmpdir(), 'prettier-plugin-fish-')
+	);
+	await writeFile(
+		join(directory.path, 'fish_indent'),
+		`#!/bin/sh
+IFS= read -r line
+if [ "$1" = '${param}' ]; then
+  printf 'diagnostic\\n' >&2
+  exit 23
+fi
+printf '%s\\n' "$line"
+`,
+		{ mode: 0o700 }
+	);
 
-		expect(result).toBeInstanceOf(Error);
-		expect(result.cause).toBeInstanceOf(Error);
-		expect(result.message).toBe(
-			`[prettier-plugin-fish] Failed to format Fish code:\n\n${(result.cause as Error).message}`
-		);
-	} finally {
-		vi.unstubAllEnvs();
-	}
+	const { cause, message } = await getFormattingError(directory.path);
+
+	assert.instanceOf(cause, NonZeroExitError);
+
+	expect(cause.exitCode).toBe(23);
+	expect(message).toBe(
+		`[prettier-plugin-fish] Failed to format Fish code:\n\n${cause.message}\n\ndiagnostic\n`
+	);
 });

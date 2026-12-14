@@ -18,7 +18,7 @@ const LIST_MARKER_PATTERN = /^([*+-]|\d+[).])(?:[ \t]+|$)/;
  */
 export default async function wrapComments(
 	text: string,
-	options: WrapOptions
+	{ printWidth, tabWidth }: WrapOptions
 ): Promise<string> {
 	const lines = text.split('\n');
 
@@ -59,8 +59,9 @@ export default async function wrapComments(
 		}
 
 		for (const commentLine of formatCommentBlock(block, {
-			...options,
 			indentation,
+			printWidth,
+			tabWidth,
 		})) {
 			outputLines.push(indentation + commentLine);
 		}
