@@ -1,0 +1,47 @@
+---
+name: prettier-plugins
+description: |-
+    Use when maintaining, debugging, reviewing, or auditing my Prettier plugins, including the custom plugins in `porada/domfiles` and `standard-config/prettier`.
+
+    Don’t use merely to configure Prettier or format files with it.
+
+metadata:
+    internal: true
+---
+
+# Prettier Plugins
+
+Start with the project’s formatting contract. Identify which transformations the plugin owns, which it delegates to a parser, printer, or formatter, and what must stay unchanged. Follow any existing specification that applies.
+
+Define the contract in the project’s existing documentation. Describe user-facing behavior alongside the relevant options and examples. Keep maintenance rules in agent instructions and record rationale and accepted limitations in project documentation. Add a separate specification only at the maintainer’s explicit request.
+
+An explicit change request takes precedence over review or audit wording. Standalone audits and reviews are read-only, subject to **Test defect corrections** for reviews.
+
+## Isolate Formatting Defects
+
+Before reporting a defect, show what the plugin changes. Reproduce the behavior with the original input, parser, effective options, and plugin order. Choose a baseline that isolates the plugin’s effect. Compare the output or diagnostic with plain Prettier, the same parser with the feature disabled, or the underlying formatter, such as `fish_indent`. If other plugins participate, repeat with only the required plugins.
+
+For whole-file wrappers, a native formatter without a cursor API establishes only the expected text. To isolate a cursor discrepancy, you can replace the wrapper with a minimal whole-file plugin that never calls the native formatter. Preserve the root node’s source span and have the printer return the wrapper’s formatted text. Rerun `formatWithCursor` with the same input, cursor offset, and effective options. Confirm that the text matches before comparing offsets. Matching offsets show that Prettier alone can reproduce the discrepancy.
+
+Look for unintended changes in meaning, edits to protected or fallback text, unstable output, and failures on supported input that the baseline formats. Apply the project’s defect criteria, documented limits, and remedies.
+
+- For changes in meaning, compare the input and both outputs with the same parser, renderer, or other tool that interprets the text. Apply the project’s comparison settings to every input and output document. If the parser can recover, rule out parse errors before using parsed values as evidence of equivalence. Check each document and any separate diagnostics, even if the parser returns no documents.
+- For instability, run successive passes with identical settings on each side. Feed each formatter its own output and compare the affected text across corresponding passes.
+
+A constructed example can prove a broken guarantee. Prefer a real document or user report before extending a guarantee or adding special handling.
+
+## Check Plugin Integration
+
+When testing a plugin transformation through standalone Prettier or another integration, choose input and options so skipping the transformation would change the asserted result. Check the formatting change alongside any cursor or range behavior. Preserve tests for unchanged output and for parity with plain Prettier or the underlying formatter. For embedded code, verify which parser the host invokes before claiming coverage.
+
+If the plugin affects embedded formatting and supports custom printers, test a custom printer whose callback combines the affected embed with an unrelated fragment. Verify that the fragment is formatted as expected and that the surrounding document retains its data.
+
+When a plugin delegates parsing or uses lazy parser registrations, follow [Check Parser Delegation](references/parser-delegation.md).
+
+The JSON/JSONC, TypeScript, and YAML plugins have related implementations. Check whether each needs the same fix under its own contract. Similarity alone doesn’t justify a shared dependency.
+
+When the plugin itself maps another parser’s source locations, put `😀` before a node, preferably on the same line. Compare the node’s `locStart` and `locEnd` results directly with its expected indices in the string passed to the plugin’s `parse` hook. JavaScript counts these offsets in UTF-16 code units. Correct formatting can hide a mismatch.
+
+Keep guaranteed parser, printer, and option keys directly accessible to TypeScript consumers. Check standalone behavior where supported. Follow `vitest-conventions` for Vitest assertions and fixtures.
+
+Keep documentation comments in public type declarations and omit them from published JavaScript. Preserve legal notices and required annotations.

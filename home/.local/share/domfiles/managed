@@ -66,6 +66,7 @@ managed_links() {
     .domfiles-cli-design \
     .domfiles-cold-review \
     .domfiles-prepush \
+    .domfiles-prettier-plugins \
     .domfiles-skill-development \
     .domfiles-subagent-delegation \
     .domfiles-super-flow \

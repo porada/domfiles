@@ -228,7 +228,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 84 skill links
+			  ✓ Updated 87 skill links
 
 			Packages
 			  ✓ All required packages are present
@@ -370,7 +370,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 84 skill links
+			  ✓ Updated 87 skill links
 
 			Packages
 			  ✓ Installed \`git\`
@@ -522,7 +522,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 84 skill links
+			  ✓ Updated 87 skill links
 
 			Packages
 			  ✓ All required packages are present
@@ -583,7 +583,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 84 skill links
+			  ✓ Updated 87 skill links
 
 			Packages
 

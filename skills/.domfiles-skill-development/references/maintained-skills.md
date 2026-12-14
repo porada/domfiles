@@ -17,6 +17,7 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `intentional-dependency-choice`
 - `posix-shell-scripting`
 - `prepush`: Prepare commits for publication.
+- `prettier-plugins`
 - `refine-agent-workflow`: Recommend improvements to agent instructions and workflows.
 - `release-notes-for-humans`: Write or review package release notes and changelog entries.
 - `sensible-commit-flow`
