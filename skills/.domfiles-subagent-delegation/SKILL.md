@@ -1,7 +1,7 @@
 ---
 name: subagent-delegation
 description: |-
-    Use before gathering evidence across multiple steps, considering parallel implementation, or assigning work to a subagent.
+    If you’re a subagent, skip this skill. Otherwise, use it before gathering evidence across multiple steps, considering parallel implementation, or assigning work to a subagent.
 
     Use this skill alone for evidence-gathering briefs to subagents, even when `agent-task-relay` would otherwise apply.
 
@@ -25,7 +25,9 @@ Follow the host’s routing rules. Outside T3 Code, use only native subagents fo
 
 Run at most two subagents at once per parent unless the user changes the limit. Queue the rest. Count subagents launched under the standing delegation request. Exclude only approved parallel implementers, subagents the user specifically requests for the current task, and those an invoked workflow requires.
 
-In the brief, state the purpose, limits on actions and disclosure, and security exclusions. Tell the subagent to gather evidence without disturbing ongoing work, leave implementation to you, and return further leads to you without delegating. Let it choose how to obtain the evidence within those limits. Request the result and enough detail to verify what it examined, such as paths, revisions, commands, or URLs.
+In the brief, state the purpose, limits on actions and disclosure, and security exclusions. If the evidence is outside your current checkout, specify where to find it. Tell the subagent to gather evidence without disturbing ongoing work, leave implementation to you, and return further leads to you without delegating. Let it choose how to obtain the evidence within those limits. Request the result and enough detail to verify what it examined, such as paths, revisions, commands, or URLs.
+
+While the subagent works, continue with any parts of the task that don’t depend on its result. Don’t gather the same evidence in parallel.
 
 ## Split Implementation
 

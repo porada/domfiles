@@ -8,6 +8,8 @@ You may delegate bounded checks when both the assignment and the execution inter
 
 Identify the revision or working-tree state your report covers. When reviewing named commits, distinguish their content and integration boundaries from later commits and working-tree changes. Don’t attribute unrelated concurrent changes to the target. Validation performed against another state doesn’t establish the reviewed result.
 
+If `agent-task-directories` is installed, consult its guidance on sharing dependencies with the source checkout before you or a helper run checks in a disposable repository copy.
+
 ## Report Findings
 
 Report every evidence-backed finding within scope. Give each a stable identifier, precise location, supporting evidence, consequences, material uncertainty, and relevant validation limitations. When a finding is one instance of a broader class of defect, name the class and identify any unchecked contexts where it could also occur.
