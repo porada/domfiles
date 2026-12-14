@@ -1,5 +1,29 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`logs cleanup commands and hides their output on success 1`] = `
+{
+  "commands": "git -C <directory>/domfiles/home/.local/bin/../../.. rev-parse HEAD
+brew --version
+git -C <directory>/domfiles rev-parse HEAD
+brew cleanup --prune=all
+pnpm --dir <directory>/domfiles store prune
+xcrun simctl delete unavailable
+",
+  "status": 0,
+  "stderr": "  $ brew cleanup --prune=all
+  $ pnpm --dir <directory>/domfiles store prune
+  $ xcrun simctl delete unavailable
+",
+  "stdout": "
+domfiles sync clean · <host>
+
+Maintenance
+
+✓ Sync complete · <time>
+",
+}
+`;
+
 exports[`omits Tailscale advice for a path ending in \`tailscale-other\` 1`] = `
 "
 domfiles sync clean · <host>
@@ -20,7 +44,7 @@ domfiles sync clean
 "
 `;
 
-exports[`reports a cleanup warning for another package and continues pruning 1`] = `
+exports[`reports a cleanup warning for another package and continues pruning 2`] = `
 "
 domfiles sync clean · <host>
 
@@ -29,8 +53,6 @@ Maintenance
 Error: Permission denied @ apply2files - /opt/homebrew/Cellar/foo/1.0
 
   ▴ Failed to finish Homebrew cleanup
-
-pruned
 
 ▴ Sync complete with 1 warning · <time>
 
@@ -42,7 +64,7 @@ domfiles sync clean
 "
 `;
 
-exports[`reports a cleanup warning for the old Tailscale keg and continues pruning 1`] = `
+exports[`reports a cleanup warning for the old Tailscale keg and continues pruning 2`] = `
 "
 domfiles sync clean · <host>
 
@@ -51,8 +73,6 @@ Maintenance
 Error: Permission denied @ apply2files - /opt/homebrew/Cellar/tailscale/1.82.0
 
   ▴ Failed to remove the old Tailscale installation during Homebrew cleanup
-
-pruned
 
 ▴ Sync complete with 1 warning · <time>
 
@@ -66,6 +86,70 @@ domfiles sync install
 domfiles sync clean
 
 "
+`;
+
+exports[`shows both streams when \`pnpm store prune\` fails 1`] = `
+{
+  "commands": "git -C <directory>/domfiles/home/.local/bin/../../.. rev-parse HEAD
+brew --version
+git -C <directory>/domfiles rev-parse HEAD
+brew cleanup --prune=all
+pnpm --dir <directory>/domfiles store prune
+",
+  "status": 7,
+  "stderr": "  $ brew cleanup --prune=all
+  $ pnpm --dir <directory>/domfiles store prune
+",
+  "stdout": "
+domfiles sync clean · <host>
+
+Maintenance
+
+pnpm output
+pnpm diagnostic
+
+× Sync failed · <time>
+
+Next steps
+  1. Resolve the error, then retry the sync:
+
+domfiles sync clean
+
+",
+}
+`;
+
+exports[`shows both streams when simulator cleanup fails 1`] = `
+{
+  "commands": "git -C <directory>/domfiles/home/.local/bin/../../.. rev-parse HEAD
+brew --version
+git -C <directory>/domfiles rev-parse HEAD
+brew cleanup --prune=all
+pnpm --dir <directory>/domfiles store prune
+xcrun simctl delete unavailable
+",
+  "status": 7,
+  "stderr": "  $ brew cleanup --prune=all
+  $ pnpm --dir <directory>/domfiles store prune
+  $ xcrun simctl delete unavailable
+",
+  "stdout": "
+domfiles sync clean · <host>
+
+Maintenance
+
+xcrun output
+xcrun diagnostic
+
+× Sync failed · <time>
+
+Next steps
+  1. Resolve the error, then retry the sync:
+
+domfiles sync clean
+
+",
+}
 `;
 
 exports[`suggests checking access without \`sudo\` for a user-owned Tailscale link 1`] = `

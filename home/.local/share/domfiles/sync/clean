@@ -1,26 +1,32 @@
 #!/bin/sh
 
+# Show output only on failure. Leave it in cleanup_output so the caller can
+# distinguish Homebrew errors that need different repairs.
+run_cleanup() {
+  cleanup_output=''
+  sync_command "$@" || return
+  cleanup_output="$("$@" 2>&1)" && return
+  cleanup_status="$?"
+  if [ -n "$cleanup_output" ]; then
+    printf '%s\n' "$cleanup_output" | sync_stream
+  fi
+  return "$cleanup_status"
+}
+
 # Removes stale files from the home directory. Outside CI, it also prunes
 # Homebrew and pnpm caches and deletes unavailable simulator devices.
 sync_clean() (
   sync_select_section Maintenance
 
   if ! __is_ci; then
-    if ! sync_run brew cleanup --prune=all; then
-      if grep -Fqx 'tailscale links' "$DOMFILES_STATE_DIR/run"; then
-        sync_warning tailscale-links 'Failed to read a Tailscale link during Homebrew cleanup'
-      elif grep -Fqx 'tailscale true' "$DOMFILES_STATE_DIR/run"; then
-        sync_warning tailscale 'Failed to remove the old Tailscale installation during Homebrew cleanup'
-      else
-        sync_warning clean 'Failed to finish Homebrew cleanup'
-      fi
-    fi
+    run_cleanup brew cleanup --prune=all || warn_homebrew_cleanup "$cleanup_output"
 
     if __is_callable pnpm; then
-      sync_run pnpm --dir "$DOMFILES" store prune
+      run_cleanup pnpm --dir "$DOMFILES" store prune
     fi
+
     if __is_xcode_installed; then
-      sync_run xcrun simctl delete unavailable
+      run_cleanup xcrun simctl delete unavailable
     fi
   fi
 
@@ -34,4 +40,23 @@ sync_clean() (
       sync_changed "Removed $file"
     fi
   done
+)
+
+# Match the error and path on the same line.
+warn_homebrew_cleanup() (
+  while IFS= read -r line; do
+    case "$line" in
+      *'Permission denied'*'/opt/tailscale' | *'Permission denied'*'/var/homebrew/linked/tailscale')
+        sync_warning tailscale-links 'Failed to read a Tailscale link during Homebrew cleanup'
+        return
+        ;;
+      *'Permission denied'*'/Cellar/tailscale/'*)
+        sync_warning tailscale 'Failed to remove the old Tailscale installation during Homebrew cleanup'
+        return
+        ;;
+    esac
+  done << EOF
+$1
+EOF
+  sync_warning clean 'Failed to finish Homebrew cleanup'
 )

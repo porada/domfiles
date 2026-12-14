@@ -19,6 +19,7 @@ import {
 	REPOSITORY,
 	runCommand,
 	startCommand,
+	waitForLine,
 	waitForOutput,
 	writeExecutable,
 } from './fixtures.ts';
@@ -485,6 +486,44 @@ test(
 );
 
 test.each([
+	{
+		fail: '',
+		label: 'logs cleanup commands and hides their output on success',
+	},
+	{ fail: 'pnpm', label: 'shows both streams when `pnpm store prune` fails' },
+	{ fail: 'xcrun', label: 'shows both streams when simulator cleanup fails' },
+])('$label', async ({ fail }) => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await useStage(directory.path, 'clean');
+	const stubs = join(directory.path, 'stubs');
+	await writeExecutable(join(stubs, 'xcodebuild'), '#!/bin/sh\nexit 0\n');
+
+	for (const command of ['brew', 'pnpm', 'xcrun']) {
+		await writeExecutable(
+			join(stubs, command),
+			`#!/bin/sh
+printf '${command} %s\\n' "$*" >> "$COMMAND_LOG"
+printf '${command} output\\n'
+printf '${command} diagnostic' >&2
+if [ "$FAIL" = "${command}" ]; then exit 7; fi
+`
+		);
+	}
+
+	const result = await runCommand(
+		directory.path,
+		'domfiles',
+		['sync', 'clean'],
+		{
+			FAIL: fail,
+		}
+	);
+
+	expect(result).toMatchSnapshot();
+});
+
+test.each([
 	['the old Tailscale keg', '/opt/homebrew/Cellar/tailscale/1.82.0'],
 	['another package', '/opt/homebrew/Cellar/foo/1.0'],
 ])(
@@ -502,6 +541,7 @@ test.each([
 			`#!/bin/sh
 if [ "$1" = cleanup ]; then
   printf 'Error: Permission den' >&2
+  printf 'cleanup started\\n' >> "$COMMAND_LOG"
   until [ -e "$RELEASE" ]; do sleep 0.05; done
   printf 'ied @ apply2files - %s' "$KEG" >&2
   exit 1
@@ -521,7 +561,20 @@ fi
 			{ KEG: path, RELEASE: release }
 		);
 
-		await waitForOutput(run, 'Permission den');
+		await waitForLine(
+			join(directory.path, 'commands.log'),
+			'cleanup started'
+		);
+
+		expect(run.stderr()).toBe('  $ brew cleanup --prune=all\n');
+		expect(run.stdout()).toMatchInlineSnapshot(`
+			"
+			domfiles sync clean · <host>
+
+			Maintenance
+			"
+		`);
+
 		await writeFile(release, '');
 		const result = await run.done;
 
@@ -949,6 +1002,7 @@ case "$1" in
   --prefix) printf '%s\\n' "$PREFIX" ;;
   cleanup)
     printf 'Error: Permission denied @ rb_readlink - %s/%s' "$PREFIX" "$LINK" >&2
+    printf 'cleanup started\\n' >> "$COMMAND_LOG"
     until [ -e "$RELEASE" ]; do sleep 0.05; done
     if [ "$MODE" = other ]; then printf -- '-other' >&2; fi
     printf '\\n' >&2
@@ -995,7 +1049,7 @@ command -p readlink "$@"
 			RELEASE: release,
 		});
 	const owner = start();
-	await waitForOutput(owner, '/tailscale');
+	await waitForLine(join(directory.path, 'commands.log'), 'cleanup started');
 	const waiter = start();
 	await waitForOutput(waiter, LOCK_WAITING_MESSAGE);
 	await writeFile(release, '');
@@ -1013,6 +1067,78 @@ command -p readlink "$@"
 	expect(second.stdout.slice(second.stdout.indexOf('▴ Sync'))).toBe(
 		first.stdout.slice(first.stdout.indexOf('▴ Sync'))
 	);
+});
+
+test('keeps terminal output next to each command and hides silent sections', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	const checkout = join(directory.path, 'domfiles');
+	await writeExecutable(
+		join(checkout, 'home/.local/bin/terminal'),
+		`#!/bin/sh
+if [ "$(uname -s)" = Darwin ]; then
+  exec script -q /dev/null domfiles/home/.local/bin/domfiles sync install
+fi
+exec script -qec 'exec domfiles/home/.local/bin/domfiles sync install' /dev/null
+`
+	);
+	await writeFile(
+		join(checkout, 'home/.local/share/domfiles/sync/install'),
+		`sync_install() (
+  sync_select_section Packages
+  sync_run brew update --quiet
+  sync_run brew upgrade --overwrite
+  sync_run true
+  sync_run foo "bar baz" || [ "$?" -eq 7 ]
+  DOMFILES_SUPPRESSED=true
+  sync_select_section Maintenance
+  sync_run true
+)
+`
+	);
+	await writeExecutable(
+		join(directory.path, 'stubs/brew'),
+		`#!/bin/sh
+if [ "$1" = update ]; then exec 1>&2; fi
+if [ -t 1 ]; then printf '\\033[32m==>\\033[0m '; fi
+printf '%s\\n' "$1"
+`
+	);
+	await writeExecutable(
+		join(directory.path, 'stubs/foo'),
+		`#!/bin/sh
+if [ -t 1 ] && [ -t 2 ]; then printf '%s\\n' "$1"; fi
+exit 7
+`
+	);
+
+	const result = await runCommand(directory.path, 'terminal', [], {
+		TERM: 'dumb',
+	});
+
+	// macOS echoes EOF from the fixture’s closed stdin as a backspaced ^D.
+	const output = result.stdout
+		.replace('^D\b\b', '')
+		.replaceAll(/\r+\n/g, '\n');
+
+	expect(result.status).toBe(0);
+	expect(result.stderr).toBe('');
+	expect(output).toMatchInlineSnapshot(`
+		"
+		domfiles sync install · <host>
+
+		Packages
+		  $ brew update --quiet
+		==> update
+		  $ brew upgrade --overwrite
+		==> upgrade
+		  $ true
+		  $ foo 'bar baz'
+		bar baz
+
+		✓ Sync complete · <time>
+		"
+	`);
 });
 
 test('prints a blank line between service commands on a terminal', async () => {

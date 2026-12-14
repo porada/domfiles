@@ -89,7 +89,9 @@ In dash, a subshell function called from a trap can return the status from befor
 
 ## Suppressed Command Output
 
-`DOMFILES_SUPPRESSED` hides the `$ …` command echo. Before handing the terminal to an interactive program, `domfiles sync` replaces a suppressed echo with a short notice naming the program. Command output, confirmations, errors, and headings stay visible. The variable’s prefix avoids collisions with unrelated environment variables.
+`DOMFILES_SUPPRESSED` hides the `$ …` command echo. Before handing the terminal to an interactive program, `domfiles sync` replaces a suppressed echo with a short notice naming the program. The variable leaves command output, confirmations, errors, and headings visible. Its prefix avoids collisions with unrelated environment variables.
+
+Regardless of that setting, the Maintenance stage shows combined standard output and standard error from Homebrew cleanup, pnpm store pruning, and simulator cleanup only when the command fails. Sync checks Homebrew errors to decide which Tailscale repairs to suggest.
 
 `__is_ci` and `__domfiles_is_ci` override suppression so automated runs retain their complete diagnostic command trace. These runs have no interactive reader to benefit from suppression.
 

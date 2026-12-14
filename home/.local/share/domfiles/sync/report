@@ -267,11 +267,27 @@ sync_read_report() {
   } < "$DOMFILES_STATE_DIR/run"
 }
 
-# Keeps interactive commands on the terminal. For piped output, captures only
-# the exit status so the reader sees the output as it arrives.
+# Captures only the exit status so the reader sees output as it arrives.
 sync_relay() (
-  # Redirecting either stream can hide prompts or disrupt full-screen programs.
+  exec 3>&1
+  result="$(
+    {
+      {
+        status=0
+        # A detached child such as Git maintenance must not hold either pipe open.
+        "$@" 2>&1 3>&- 5>&- || status="$?"
+        printf '%s' "$status" >&5
+      } | sync_stream >&3
+    } 5>&1
+  )" || return
+  return "${result:-1}"
+)
+
+sync_run() (
+  sync_command "$@" || return
+
   case "$*" in
+    # Keep prompts visible even when the caller redirects one stream.
     'brew install '* | 'brew upgrade '* | 'chsh '* | 'pnpm '*' exec skills update '* | 'sudo '*)
       if __is_stdout_tty || [ -t 2 ]; then
         if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
@@ -295,26 +311,18 @@ sync_relay() (
         return "$status"
       fi
       ;;
+    *)
+      # Keep colors and live progress on the original terminal. When command
+      # echoes are hidden, wait for output before opening the section.
+      if __is_stdout_tty && [ -t 2 ] && { [ "$DOMFILES_SUPPRESSED" = false ] || __is_ci; }; then
+        "$@"
+        return "$?"
+      fi
+      ;;
   esac
 
-  exec 3>&1
-  result="$(
-    {
-      {
-        status=0
-        # A detached child such as Git maintenance must not hold either pipe open.
-        "$@" 2>&1 3>&- 5>&- || status="$?"
-        printf '%s' "$status" >&5
-      } | sync_stream "$@" >&3
-    } 5>&1
-  )" || return
-  return "${result:-1}"
-)
-
-sync_run() {
-  sync_command "$@" || return
   sync_relay "$@"
-}
+)
 
 # Defers the heading until the first item so empty sections stay hidden.
 sync_select_section() {
@@ -327,57 +335,24 @@ sync_skipped() {
 }
 
 # Surrounds external output with space only if the command writes something.
-# Distinguish unreadable Homebrew links from a failure to remove an old keg.
 sync_stream() (
   # One read per block passes even a partial line through immediately.
   # Preserve newlines so an unterminated last line gets its own separator.
   first=true
-  found=false
-  partial=''
   newline='
 '
   while :; do
     block="$(dd bs=16384 count=1 2> /dev/null && printf x)" || return
-    if [ "$block" = x ]; then
-      # Classify an unterminated error only once its path is complete.
-      [ -n "$partial" ] || break
-      partial="$partial$newline"
-    else
-      if [ "$first" = true ]; then
-        if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
-          sync_begin
-        fi
-        printf '\n'
-        first=false
+    [ "$block" != x ] || break
+    if [ "$first" = true ]; then
+      if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
+        sync_begin
       fi
-      last="${block%x}"
-      printf '%s' "$last" || return
-      if [ "$*" != 'brew cleanup --prune=all' ] || [ "$found" = true ]; then
-        continue
-      fi
-      partial="$partial$last"
+      printf '\n'
+      first=false
     fi
-
-    # Inspect cleanup output only after forwarding it. Match a single line
-    # even when the error and the path arrive in different blocks.
-    while [ "${partial#*"$newline"}" != "$partial" ]; do
-      case "${partial%%"$newline"*}" in
-        *'Permission denied'*'/opt/tailscale' | *'Permission denied'*'/var/homebrew/linked/tailscale')
-          sync_event tailscale links
-          found=true
-          break
-          ;;
-        *'Permission denied'*'/Cellar/tailscale/'*)
-          sync_event tailscale true
-          found=true
-          break
-          ;;
-      esac
-      partial="${partial#*"$newline"}"
-    done
-    if [ "$found" = true ]; then
-      partial=''
-    fi
+    last="${block%x}"
+    printf '%s' "$last" || return
   done
 
   if [ "$first" = false ]; then
