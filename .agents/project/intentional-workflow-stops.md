@@ -88,6 +88,10 @@ Keeping eligible human review markers outside automatic commits avoids cleanup c
 
 The POSIX shell workflow’s [language boundary](../../skills/posix-shell-scripting/SKILL.md#keep-posix-targets-in-posix-shell) preserves the user’s architectural choice. An implementation difficulty does not itself authorize a different language or interpreter, even when the alternative runtime is already installed.
 
+### Parallel Implementation
+
+The [**Subagent delegation** policy](../GLOBAL.md#working-with-other-agents) preserves the user’s choice of who implements a change. Approving a split lets the user weigh the benefit of parallel work against the extra sessions and worktrees. The parent can keep working while the decision is pending.
+
 ### Prepush History Plan
 
 The [`prepush` proposal checkpoint](../../skills/.domfiles-prepush/references/prepush.md) gives the user a chance to judge grouping, messages, and the placement of pending changes before history is rewritten. It applies to every direct invocation and to routed use unless the calling workflow carries the user’s explicit waiver. Publication remains a separate decision.

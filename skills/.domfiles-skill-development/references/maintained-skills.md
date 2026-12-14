@@ -23,6 +23,7 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `sensible-contribution-flow`
 - `simple-github-cli`
 - `skill-development`
+- `subagent-delegation`
 - `subagent-review-flow`
 - `super-flow`: Coordinate a team of agents to carry out an agreed plan.
 - `super-push`: Review the current task and push it with any required ancestors once cleared.

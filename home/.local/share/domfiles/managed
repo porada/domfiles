@@ -67,6 +67,7 @@ managed_links() {
     .domfiles-cold-review \
     .domfiles-prepush \
     .domfiles-skill-development \
+    .domfiles-subagent-delegation \
     .domfiles-super-flow \
     .domfiles-super-push \
     .domfiles-super-review \
