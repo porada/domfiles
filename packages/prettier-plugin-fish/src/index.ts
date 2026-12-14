@@ -1,14 +1,49 @@
-import type { AstPath, ParserOptions, Plugin } from 'prettier';
+import type { Parser, Printer, SupportLanguage } from 'prettier';
 import { exec, NonZeroExitError } from 'tinyexec';
 import separateShebang from './separate-shebang/index.ts';
 import wrapComments from './wrap-comments/index.ts';
 
-type FishAst = {
+type FishAST = {
 	formattedText: string;
 	sourceLength: number;
 };
 
-export const languages: Plugin['languages'] = [
+const parser: Parser<FishAST> = {
+	astFormat: 'fish-text',
+
+	/* v8 ignore next -- @preserve */
+	locStart: () => 0,
+	/* v8 ignore next -- @preserve */
+	locEnd: (node) => node.sourceLength,
+
+	parse: async (text, options) => {
+		try {
+			const { stdout } = await exec('fish_indent', [], {
+				nodePath: false,
+				stdin: text,
+				throwOnError: true,
+			});
+
+			// Separate the shebang so a comment directly below the `#!`
+			// lines wraps on the first pass.
+			return {
+				formattedText: await wrapComments(
+					separateShebang(stdout),
+					options
+				),
+				sourceLength: text.length,
+			};
+		} catch (error: unknown) {
+			reportFormattingError(error);
+		}
+	},
+};
+
+const printer: Printer<FishAST> = {
+	print: (path) => path.node.formattedText,
+};
+
+export const languages: SupportLanguage[] = [
 	{
 		extensions: ['.fish'],
 		interpreters: ['fish'],
@@ -17,46 +52,12 @@ export const languages: Plugin['languages'] = [
 	},
 ];
 
-export const parsers: Plugin['parsers'] = {
-	fish: {
-		astFormat: 'fish-text',
-
-		/* v8 ignore next -- @preserve */
-		locStart: () => 0,
-		/* v8 ignore next -- @preserve */
-		locEnd: (node: FishAst) => node.sourceLength,
-
-		parse: async (
-			text: string,
-			options: ParserOptions
-		): Promise<FishAst> => {
-			try {
-				const { stdout } = await exec('fish_indent', [], {
-					nodePath: false,
-					stdin: text,
-					throwOnError: true,
-				});
-
-				// Separate the shebang so a comment directly below the `#!`
-				// lines wraps on the first pass.
-				return {
-					formattedText: await wrapComments(
-						separateShebang(stdout),
-						options
-					),
-					sourceLength: text.length,
-				};
-			} catch (error: unknown) {
-				reportFormattingError(error);
-			}
-		},
-	},
+export const parsers = {
+	fish: parser,
 };
 
-export const printers: Plugin['printers'] = {
-	'fish-text': {
-		print: (path: AstPath<FishAst>): string => path.node.formattedText,
-	},
+export const printers = {
+	'fish-text': printer,
 };
 
 /**

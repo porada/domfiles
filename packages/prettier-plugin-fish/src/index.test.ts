@@ -1,4 +1,4 @@
-import type { Plugin } from 'prettier';
+import type { Parser, Plugin, Printer, SupportLanguage } from 'prettier';
 import { mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +8,9 @@ import * as pluginFish from './index.ts';
 
 test('exposes correct public API', () => {
 	expectTypeOf(pluginFish).toExtend<Plugin>();
+	expectTypeOf(pluginFish.languages).toExtend<SupportLanguage[]>();
+	expectTypeOf(pluginFish.parsers.fish).toExtend<Parser>();
+	expectTypeOf(pluginFish.printers['fish-text']).toExtend<Printer>();
 
 	expect(pluginFish).toHaveProperty('languages');
 
