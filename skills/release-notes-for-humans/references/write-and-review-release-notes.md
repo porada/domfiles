@@ -10,7 +10,11 @@ Choose the route that matches the requested result. An explicit change takes pre
 - **Inferred draft:** Honor the user’s explicit evidence scope, then edit the supplied note target or return a new draft after completing the shared scope and evidence workflow below.
 - **Review:** Keep the task read-only. Assess completeness and consistency against the release evidence, and wording against [Release Prose](#release-prose) and the applicable writing guidance. Report concrete problems without rewriting the notes, and distinguish defects from intentional or harmless variations.
 
-Earlier notes may be the requested draft or comparison material. Otherwise, consult them only to resolve a concrete format or voice question. Limit this optional inspection to relevant examples. Prior notes don’t establish current behavior or override current rules or supplied or approved choices.
+When drafting or editing release notes, consult comparable items from recent releases of the same package when available. Use them to guide the level of detail, format, and voice. Give more detail when readers need it to decide whether or how to update.
+
+In reviews, consult earlier notes only as requested or to resolve a specific question about the level of detail, format, or voice.
+
+Limit comparisons to relevant examples. Earlier notes don’t establish current behavior or override current rules or supplied or approved choices.
 
 Whenever a route uses repository evidence or supplied change evidence, resolve the [release scope](#release-scope) first. Load only its applicable references, then build the [evidence inventory](#evidence-inventory) for every resolved non-initial scope and continue through final review and delivery.
 

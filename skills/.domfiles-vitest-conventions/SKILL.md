@@ -60,7 +60,11 @@ Before removing a test, row, or table as a duplicate, identify where the remaini
 
 ## Test Titles
 
-Cover one behavior per test and name its observable outcome, as in “extracts malformed closing tags with attributes”. Limit the title string as written in the test call to 80 characters, excluding group titles and scoped package names such as `@standard-config/oxlint`. Count any package subpath and any surrounding backticks. Omit “handles”, “works”, “correctly”, “properly”, and “successfully”.
+Cover one behavior per test and name its observable outcome, as in “extracts malformed closing tags with attributes”. If the test contrasts two outcomes of that behavior, make both clear in the title. When different conditions lead to the same result, name the result without implying that one condition applies to every case. If the distinction matters to the test, name each condition in the title or row labels.
+
+Name specific fields or values when they’re the subject of the test. When they’re just examples from the fixture, avoid listing them if that would suggest the behavior applies only to them.
+
+Limit the title string as written in the test call to 80 characters, excluding group titles and scoped package names such as `@standard-config/oxlint`. Count any package subpath and any surrounding backticks. Omit “handles”, “works”, “correctly”, “properly”, and “successfully”.
 
 Fit row labels naturally into parameterized titles. Use `%s` for scalar and tuple rows. For object rows, use `$` followed by the property name, such as `$parserName`. When text precedes or follows a placeholder for a code value, such as a parser, option, or tag name, wrap the placeholder in backticks, as in ``preserves the `%s` tag``. Leave placeholders for prose labels unwrapped, as in `preserves spacing $place` for “after a list item”. If a prose label contains code, put the backticks in the row value, as in ``a copied `parse` hook`` for `runs %s after plugin list replacement`. Keep raw inputs and option objects out of titles, including `$input`, `($options)`, `%j`, and `%o`. Rows may share a title when no natural label distinguishes them. When a shared title hides how outcomes differ, give each row its own title.
 

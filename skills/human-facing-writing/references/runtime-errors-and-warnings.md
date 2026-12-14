@@ -12,6 +12,8 @@ Add a module name prefix only when a message may appear in a shared or ambient c
 
 ## Project-Authored Context
 
+Check that the message remains accurate for every input or condition that can trigger it.
+
 For an operation failure, use a `Failed to …` headline rather than `Cannot …` or `Can’t …`.
 
 Include a project-authored explanation only when it’s accurate, succinct, useful, and established by the project’s own evidence. The explanation may state a specific incompatibility and its reason. Explanations may use `cannot` or `can’t` when they accurately describe a limitation. Keep the explanation on the same line as the headline, separated by a period.

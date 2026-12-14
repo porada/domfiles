@@ -8,7 +8,7 @@ Review comments in the requested scope even when their line breaks already read 
 
 Let project policy and the established language-specific convention determine which declarations require documentation, which syntax, tags, or sections they use, and which wrapping and formatting constraints apply. Don’t generalize family-wide coverage or JSDoc syntax from one language or project.
 
-For declaration-level documentation, follow the technical copy workflow’s [evidence requirements](technical-copy.md#evidence) and inspect each declaration’s call sites, declared types, and surrounding comments before composing or propagating wording. For a requested module or family pass, complete the in-scope coverage before reviewing the family as a whole.
+For declaration-level documentation, follow the technical copy workflow’s [evidence requirements](technical-copy.md#evidence) and inspect each declaration’s call sites, declared types, and surrounding comments before composing or propagating wording. Before summarizing a helper’s purpose, check how other code uses any values the helper sets. For a requested module or family pass, complete the in-scope coverage before reviewing the family as a whole.
 
 ## Punctuation Defaults
 
@@ -106,5 +106,7 @@ After formatting, read each new or revised comment on its own. For a new comment
 Shortening this to “Creates missing directories with standard permissions” would imply that the permission change also applies to the parents.
 
 Restore a lost condition where the reader needs it. Keep a caller-visible qualification in the declaration summary when omitting it would make the summary misleading. Put a condition that governs an implementation step beside that step. Revise again if a longer comment adds no clarity or necessary information.
+
+When shortening an explanatory comment, ask what change a maintainer might reasonably make without it. Does the revision still explain why that change would be wrong?
 
 After propagating wording, check the [line breaks](#line-breaks) at each destination. Where a local wording change is needed, make the smallest edit that reads naturally and preserves the shared meaning and terminology. Review the complete family together after formatting.
