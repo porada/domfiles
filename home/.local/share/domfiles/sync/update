@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Updates global skills, Fish plugins, and Vim plugins.
+# Updates global skills and Fish plugins.
 sync_update() (
   sync_select_section Extensions
 
@@ -24,17 +24,6 @@ sync_update() (
 
     if ! sync_run fish --command 'fisher update'; then
       sync_warning update 'Failed to update Fish plugins'
-    fi
-  fi
-
-  if __is_callable vim && __is_vim_plug_installed; then
-    if __is_ci; then
-      sync_command vim --version
-      vim --version | head -n 2 | sync_stream vim --version
-    fi
-
-    if ! sync_run vim -c 'PlugUpgrade | PlugUpdate | PlugClean! | quitall'; then
-      sync_warning update 'Failed to update Vim plugins'
     fi
   fi
 )

@@ -509,11 +509,6 @@ __is_uint() {
   esac
 }
 
-# Returns success when `vim-plug` is installed.
-__is_vim_plug_installed() {
-  [ -s "$DOMFILES_VIM_PLUG" ] && grep -q '[^[:space:]]' "$DOMFILES_VIM_PLUG"
-}
-
 # Returns success when full Xcode is installed and active.
 __is_xcode_installed() {
   xcodebuild -version > /dev/null 2>&1 \
@@ -1058,4 +1053,3 @@ brew() (
 DOMFILES_DEFAULT_IFS="$IFS"
 DOMFILES_SSH_KEY="$HOME/.ssh/id_ed25519"
 DOMFILES_SUPPRESSED="$(__read_boolean_from_env DOMFILES_SUPPRESSED false)"
-DOMFILES_VIM_PLUG="$HOME/.vim/autoload/plug.vim"

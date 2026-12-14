@@ -1,8 +1,11 @@
 import {
 	appendFile,
 	copyFile,
+	lstat,
 	mkdir,
+	readdir,
 	readFile,
+	readlink,
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
@@ -532,8 +535,100 @@ fi
 	}
 );
 
+test('removes vim-plug and the three retired Vim plugins only once', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await useStage(directory.path, 'migrate');
+	const vim = join(directory.path, 'home/.vim');
+	const autoload = join(vim, 'autoload');
+	await mkdir(autoload, { recursive: true });
+	await writeFile(join(autoload, 'plug.vim'), 'foo');
+	await writeFile(join(autoload, 'plug.vim.old'), 'bar');
+
+	for (const name of ['vim-polyglot', 'vim-rsi', 'vim-sensible']) {
+		const plugin = join(vim, 'plugged', name);
+		await mkdir(plugin, { recursive: true });
+		await writeFile(join(plugin, 'foo.vim'), 'foo');
+	}
+
+	const migrate = async () =>
+		runCommand(directory.path, 'domfiles', ['sync', 'migrate']);
+	const first = await migrate();
+
+	expect(first.status).toBe(0);
+	expect(first.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync migrate · <host>
+
+		Home directory
+		  ✓ Removed ~/.vim/autoload/plug.vim
+		  ✓ Removed ~/.vim/autoload/plug.vim.old
+		  ✓ Removed ~/.vim/plugged/vim-polyglot
+		  ✓ Removed ~/.vim/plugged/vim-rsi
+		  ✓ Removed ~/.vim/plugged/vim-sensible
+
+		✓ Sync complete · <time>
+		"
+	`);
+	expect(first.stderr).toBe('');
+	await expect(lstat(vim)).rejects.toMatchObject({ code: 'ENOENT' });
+
+	const second = await migrate();
+
+	expect(second.status).toBe(0);
+	expect(second.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync migrate · <host>
+
+		✓ Sync complete · <time>
+		"
+	`);
+	expect(second.stderr).toBe('');
+});
+
+test('keeps Vim symlinks and unrelated files during migration', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await useStage(directory.path, 'migrate');
+	const vim = join(directory.path, 'home/.vim');
+	const plugged = join(vim, 'plugged');
+	const target = join(directory.path, 'foo');
+	await mkdir(plugged, { recursive: true });
+	await mkdir(target);
+	await writeFile(join(target, 'plug.vim'), 'foo');
+	await symlink(target, join(vim, 'autoload'));
+	await symlink(target, join(plugged, 'vim-rsi'));
+	await mkdir(join(plugged, 'vim-sensible'));
+	await mkdir(join(plugged, 'vim-foo'));
+
+	const result = await runCommand(directory.path, 'domfiles', [
+		'sync',
+		'migrate',
+	]);
+	const remaining = await readdir(plugged);
+
+	expect(result.status).toBe(0);
+	expect(result.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync migrate · <host>
+
+		Home directory
+		  ✓ Removed ~/.vim/plugged/vim-sensible
+
+		✓ Sync complete · <time>
+		"
+	`);
+	expect(result.stderr).toBe('');
+	await expect(readFile(join(target, 'plug.vim'), 'utf8')).resolves.toBe(
+		'foo'
+	);
+	await expect(readlink(join(vim, 'autoload'))).resolves.toBe(target);
+	await expect(readlink(join(plugged, 'vim-rsi'))).resolves.toBe(target);
+	expect(remaining.toSorted()).toStrictEqual(['vim-foo', 'vim-rsi']);
+});
+
 test(
-	'streams plugin output and passes warnings to a waiting sync',
+	'streams Fish plugin output and passes the warning to a waiting sync',
 	{ timeout: 20000 },
 	async () => {
 		await using directory = await createTestDirectory();
@@ -543,6 +638,8 @@ test(
 		const stubs = join(directory.path, 'stubs');
 		const autoload = join(directory.path, 'home/.vim/autoload');
 		const gate = join(directory.path, 'release');
+
+		// Even with vim-plug installed, `sync update` must not launch Vim.
 		await mkdir(autoload, { recursive: true });
 		await writeFile(join(autoload, 'plug.vim'), 'plug\n');
 		await writeExecutable(join(stubs, 'pnpm'), '#!/bin/sh\nexit 0\n');
@@ -582,9 +679,8 @@ fi
 		Last line
 
 		  ▴ Failed to update Fish plugins
-		  ▴ Failed to update Vim plugins
 
-		▴ Sync complete with 2 warnings · <time>
+		▴ Sync complete with 1 warning · <time>
 
 		Next steps
 		  1. Resolve the plugin issue, then retry updates:
@@ -596,7 +692,6 @@ fi
 		expect(first.stderr).toMatchInlineSnapshot(`
 		"  $ pnpm --config.verify-deps-before-run=warn --dir <directory>/domfiles exec skills update --global
 		  $ fish --command 'fisher update'
-		  $ vim -c 'PlugUpgrade | PlugUpdate | PlugClean! | quitall'
 		"
 	`);
 		expect(second.status).toBe(0);
@@ -606,7 +701,7 @@ fi
 		  Waiting for another sync to finish
 		  Reusing the result of the same sync command
 
-		▴ Sync complete with 2 warnings · <time>
+		▴ Sync complete with 1 warning · <time>
 
 		Next steps
 		  1. Resolve the plugin issue, then retry updates:
@@ -720,7 +815,7 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
 	expect(result.stderr).toBe('');
 });
 
-test('separates plugin output from the next command in CI', async () => {
+test('separates skill output from the next command in CI', async () => {
 	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 	await useStage(directory.path, 'update');
@@ -732,22 +827,13 @@ test('separates plugin output from the next command in CI', async () => {
 	);
 
 	const stubs = join(directory.path, 'stubs');
-	const autoload = join(directory.path, 'home/.vim/autoload');
-	await mkdir(autoload, { recursive: true });
-	await writeFile(join(autoload, 'plug.vim'), 'plug\n');
-	await writeExecutable(join(stubs, 'pnpm'), '#!/bin/sh\nexit 0\n');
 	await writeExecutable(
-		join(stubs, 'fish'),
+		join(stubs, 'pnpm'),
 		`#!/bin/sh
-if [ "$2" = "fisher update" ]; then printf 'Plugin output'; fi
+if [ "$1" != --version ]; then printf 'Skill output'; fi
 `
 	);
-	await writeExecutable(
-		join(stubs, 'vim'),
-		`#!/bin/sh
-if [ "$1" = --version ]; then printf '%s\\n' Vim Version Extra; fi
-`
-	);
+	await writeExecutable(join(stubs, 'fish'), '#!/bin/sh\nexit 0\n');
 
 	const result = await runCommand(
 		directory.path,
@@ -764,18 +850,12 @@ if [ "$1" = --version ]; then printf '%s\\n' Vim Version Extra; fi
 		Extensions
 		  $ pnpm --version
 		  $ pnpm --config.verify-deps-before-run=warn --dir <directory>/domfiles exec skills update --global
+
+		Skill output
+
 		  $ fish --version
 		  $ fish --command 'fisher --version'
 		  $ fish --command 'fisher update'
-
-		Plugin output
-
-		  $ vim --version
-
-		Vim
-		Version
-
-		  $ vim -c 'PlugUpgrade | PlugUpdate | PlugClean! | quitall'
 
 		✓ Sync complete · <time>
 		"

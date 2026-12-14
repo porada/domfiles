@@ -113,8 +113,11 @@ async function createPackageFixture(directory: string) {
 	await rm(join(stubs, 'git'));
 	await writeExecutable(join(stubs, 'brew'), BREW_STUB);
 
+	// Log unexpected calls to `curl` and `vim` without downloading files or
+	// opening the editor.
 	for (const command of [
 		'chsh',
+		'curl',
 		'defaults',
 		'fish',
 		'node',
@@ -142,16 +145,6 @@ async function createPackageFixture(directory: string) {
 		);
 	}
 
-	await writeExecutable(
-		join(stubs, 'curl'),
-		[
-			'#!/bin/sh',
-			'printf \'curl %s\\n\' "$*" >> "$COMMAND_LOG"',
-			'',
-			"printf 'plug\\n'",
-			'',
-		].join('\n')
-	);
 	await writeExecutable(
 		join(stubs, 'getent'),
 		"#!/bin/sh\nprintf 'foo:x:1:1:foo:/home/foo:/bin/zsh\\n'\n"
@@ -192,7 +185,9 @@ test(
 		await using directory = await createTestDirectory();
 		const { checkout, env } = await createPackageFixture(directory.path);
 		const skills = join(directory.path, 'home/.agents/skills');
+		const plugin = join(directory.path, 'home/.vim/plugged/vim-rsi');
 
+		await mkdir(plugin, { recursive: true });
 		await mkdir(skills, { recursive: true });
 		await symlink(join(checkout, 'skills/prose'), join(skills, 'prose'));
 
@@ -248,6 +243,7 @@ test(
 		await expect(lstat(join(skills, 'prose'))).rejects.toMatchObject({
 			code: 'ENOENT',
 		});
+		await expect(readdir(plugin)).resolves.toStrictEqual([]);
 		await expect(
 			readlink(join(skills, 'human-facing-writing'))
 		).resolves.toBe(join(checkout, 'skills/human-facing-writing'));
@@ -443,7 +439,6 @@ test(
 			pnpm completion fish
 			pnpm config set --global macosBackup --json {"excludeModulesDir":true,"excludeStoreDir":true}
 			hook jq full
-			curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			brew --cellar tailscale
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			brew --prefix
@@ -456,7 +451,6 @@ test(
 			Packages
 			  ✓ Linked ~/.local/bin/git-diff-highlight
 			  ✓ Updated pnpm completions for Fish
-			  ✓ Installed \`vim-plug\`
 			  ▴ Failed to set up Tailscale
 			  ✓ All required packages are present
 			  – Skipped changing the login shell in this non-interactive run
@@ -474,7 +468,6 @@ test(
 			"  $ brew analytics off
 			  $ brew update --quiet
 			  $ brew upgrade --overwrite
-			  $ curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			realpath: <directory>/prefix/Cellar/tailscale: No such file or directory
 			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
@@ -657,7 +650,6 @@ test.each([
 			pnpm completion fish
 			pnpm config set --global macosBackup --json {"excludeModulesDir":true,"excludeStoreDir":true}
 			hook jq full
-			curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			brew --cellar tailscale
 			brew --prefix tailscale
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
@@ -671,7 +663,6 @@ test.each([
 			Packages
 			  ✓ Linked ~/.local/bin/git-diff-highlight
 			  ✓ Updated pnpm completions for Fish
-			  ✓ Installed \`vim-plug\`
 			  – Skipped Tailscale setup because this SSH session may depend on it
 			  ✓ All required packages are present
 			  – Skipped changing the login shell in this non-interactive run
@@ -683,7 +674,6 @@ test.each([
 			"  $ brew analytics off
 			  $ brew update --quiet
 			  $ brew upgrade --overwrite
-			  $ curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
@@ -725,7 +715,6 @@ test.each([
 			pnpm completion fish
 			pnpm config set --global macosBackup --json {"excludeModulesDir":true,"excludeStoreDir":true}
 			hook jq full
-			curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			brew --cellar tailscale
 			brew --prefix tailscale
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
@@ -739,7 +728,6 @@ test.each([
 			Packages
 			  ✓ Linked ~/.local/bin/git-diff-highlight
 			  ✓ Updated pnpm completions for Fish
-			  ✓ Installed \`vim-plug\`
 			  – Skipped Tailscale setup in this non-interactive run
 			  ✓ All required packages are present
 			  – Skipped changing the login shell in this non-interactive run
@@ -751,7 +739,6 @@ test.each([
 			"  $ brew analytics off
 			  $ brew update --quiet
 			  $ brew upgrade --overwrite
-			  $ curl --fail --location --silent --show-error https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
@@ -871,7 +858,6 @@ test.each([
 			  ✓ Linked \`fish\`
 			  ✓ Linked ~/.local/bin/git-diff-highlight
 			  ✓ Updated pnpm completions for Fish
-			  ✓ Installed \`vim-plug\`
 			  – Skipped Tailscale setup in this non-interactive run
 			  ✓ All required packages are present
 			  – Skipped changing the login shell in this non-interactive run
@@ -882,26 +868,18 @@ test.each([
 	}
 );
 
-test.each([
-	[
-		'pnpm',
-		'domfiles/home/.config/fish/completions',
-		'pnpm.fish',
-		'previous\n',
-	],
-	['curl', 'home/.vim/autoload', 'plug.vim', ' \n'],
-])(
-	'preserves the old file when `%s` writes partial output and fails',
+test(
+	'preserves the old file when `pnpm` writes partial output and fails',
 	{ timeout: PACKAGE_TEST_TIMEOUT },
-	async (command, parent, filename, previous) => {
+	async () => {
 		await using directory = await createTestDirectory();
-		const { env } = await createPackageFixture(directory.path);
-		const folder = join(directory.path, parent);
-		const file = join(folder, filename);
+		const { checkout, env } = await createPackageFixture(directory.path);
+		const folder = join(checkout, 'home/.config/fish/completions');
+		const file = join(folder, 'pnpm.fish');
 		await mkdir(folder, { recursive: true });
-		await writeFile(file, previous);
+		await writeFile(file, 'previous\n');
 		await writeExecutable(
-			join(directory.path, 'stubs', command),
+			join(directory.path, 'stubs', 'pnpm'),
 			"#!/bin/sh\nprintf 'partial\\n'\nexit 1\n"
 		);
 
@@ -917,10 +895,32 @@ test.each([
 		);
 
 		expect(result.status).toBe(1);
-		expect(result.stdout).toMatchSnapshot();
-		expect(result.stderr).toMatchSnapshot();
-		await expect(readFile(file, 'utf8')).resolves.toBe(previous);
-		await expect(readdir(folder)).resolves.toStrictEqual([filename]);
+		expect(result.stdout).toMatchInlineSnapshot(`
+			"
+			domfiles sync install · <host>
+
+			Packages
+			  ✓ Linked ~/.local/bin/git-diff-highlight
+
+			× Sync failed · <time>
+			  Changes applied · Packages
+
+			Next steps
+			  1. Resolve the error, then retry the sync:
+
+			domfiles sync install
+
+			"
+		`);
+		expect(result.stderr).toMatchInlineSnapshot(`
+			"  $ brew analytics off
+			  $ brew update --quiet
+			  $ brew upgrade --overwrite
+			  × Failed to generate <directory>/domfiles/home/.config/fish/completions/pnpm.fish
+			"
+		`);
+		await expect(readFile(file, 'utf8')).resolves.toBe('previous\n');
+		await expect(readdir(folder)).resolves.toStrictEqual(['pnpm.fish']);
 	}
 );
 
@@ -1096,7 +1096,6 @@ if [ "$3" = "$TAILSCALE_PREFIX" ]; then printf 'root:admin:lrwx-----T\\n'; else 
 			Packages
 			  ✓ Linked ~/.local/bin/git-diff-highlight
 			  ✓ Updated pnpm completions for Fish
-			  ✓ Installed \`vim-plug\`
 			  ▴ Failed to read the Tailscale link at \`<directory>/prefix/opt/tailscale\`
 			  ✓ All required packages are present
 			  – Skipped changing the login shell in this non-interactive run

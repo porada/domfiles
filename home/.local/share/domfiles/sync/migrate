@@ -46,10 +46,36 @@ retire_agent_skill_links() (
   fi
 )
 
-# Removes obsolete skill links and packages. On Linux, this includes packages
+# Removes vim-plug and the three plugins from the old `.vimrc`.
+retire_vim_plugins() (
+  vim_dir="$HOME/.vim"
+  if [ ! -d "$vim_dir" ] || [ -L "$vim_dir" ]; then
+    return 0
+  fi
+
+  sync_select_section 'Home directory'
+  for path in \
+    "$vim_dir/autoload/plug.vim" \
+    "$vim_dir/autoload/plug.vim.old" \
+    "$vim_dir/plugged/vim-polyglot" \
+    "$vim_dir/plugged/vim-rsi" \
+    "$vim_dir/plugged/vim-sensible"; do
+    parent="${path%/*}"
+    if [ -L "$parent" ] || [ -L "$path" ] || [ ! -e "$path" ]; then
+      continue
+    fi
+
+    __suppress __ rm -rf "$path"
+    sync_changed "Removed $path"
+    rmdir "$parent" "$vim_dir" 2> /dev/null || true
+  done
+)
+
+# Removes retired files and packages. On Linux, this includes packages
 # that domfiles now installs only on macOS.
 sync_migrate() (
   retire_agent_skill_links
+  retire_vim_plugins
 
   sync_select_section Packages
   set -- ast-grep claude-code node@24

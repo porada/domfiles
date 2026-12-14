@@ -196,23 +196,6 @@ provision_tailscale() (
   restart_tailscale_service || sync_warning install 'Failed to set up Tailscale'
 )
 
-# Installs `vim-plug` outside CI during a full sync when Vim lacks it.
-provision_vim() (
-  if [ "$1" = core ]; then
-    return
-  fi
-
-  if __is_callable vim && ! __is_vim_plug_installed && ! __is_ci; then
-    url='https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-    set -- curl --fail --location --silent --show-error "$url"
-    sync_command "$@"
-    if [ ! -d "${DOMFILES_VIM_PLUG%/*}" ]; then
-      __suppress __mkdir "${DOMFILES_VIM_PLUG%/*}"
-    fi
-    sync_generate "$DOMFILES_VIM_PLUG" 'Installed `vim-plug`' "$@"
-  fi
-)
-
 # Lists packages that need no repairs and flags conflicting receipts for
 # a separate check against the active version.
 ready_homebrew_packages() (

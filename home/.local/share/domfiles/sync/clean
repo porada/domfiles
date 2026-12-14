@@ -28,7 +28,6 @@ sync_clean() (
     "$HOME/.lesshst" \
     "$HOME/.npmrc" \
     "$HOME/.ssh/known_hosts.old" \
-    "$HOME/.vim/autoload/plug.vim.old" \
     "$HOME/.viminfo"; do
     if [ -e "$file" ] || [ -L "$file" ]; then
       __suppress __ rm -f "$file"

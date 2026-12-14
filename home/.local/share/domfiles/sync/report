@@ -194,7 +194,7 @@ sync_help() {
   ui_line '' 'clean   ' 'Prune caches and stale files'
   ui_line '' 'install ' 'Upgrade packages and run setup hooks'
   ui_line '' 'macos   ' 'Apply preferences and restart affected apps'
-  ui_line '' 'migrate ' 'Remove retired packages and links'
+  ui_line '' 'migrate ' 'Remove retired files and packages'
   ui_line '' 'setup   ' 'Set up home files, skills, and SSH'
   ui_line '' 'update  ' 'Update skills and plugins'
 }
@@ -272,7 +272,7 @@ sync_read_report() {
 sync_relay() (
   # Redirecting either stream can hide prompts or disrupt full-screen programs.
   case "$*" in
-    'brew install '* | 'brew upgrade '* | 'chsh '* | 'pnpm '*' exec skills update '* | 'sudo '* | 'vim -c '*)
+    'brew install '* | 'brew upgrade '* | 'chsh '* | 'pnpm '*' exec skills update '* | 'sudo '*)
       if __is_stdout_tty || [ -t 2 ]; then
         if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
           sync_detail "Running \`$1\`"
