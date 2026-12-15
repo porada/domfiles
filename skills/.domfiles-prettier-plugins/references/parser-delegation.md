@@ -2,9 +2,17 @@
 
 For parser delegation, trace which hooks run in each supported plugin order and which shared options each hook sees. On success and on error, verify that the plugin restores temporary settings and retains the changes the contract says must survive the hook.
 
-Before making a field in delegated parser state optional or adding a fallback, check every return path in the parser lookup, including cases with no earlier parser or hook. Keep the field required if every successful lookup supplies it, and use the actual lookup to build fixtures for hook lifecycle tests when practical.
+When looking up an earlier parser, match Prettier’s registration check. Accept names defined directly on the `parsers` map, even when the map is callable. Ignore inherited names.
 
-If a delegated hook’s getter reads shared options, have the wrapper retrieve the function it will call while the earlier parser’s temporary settings are active. Passing the right receiver and options later won’t change which location functions the getter captured. To check for this, try an earlier parser whose `preprocess` retains the shared options object. Have its `parse` getter capture `options.locStart` and return a function that reports whether it captured the earlier parser’s `locStart`.
+Before making a field in shared delegation state optional or adding a fallback, trace every lookup path, including any continuation supplied by another installed copy of the plugin. Account for cases with no earlier parser or hook. Distinguish published compatibility guarantees from defensive checks for fields that older plugin versions omit. Keep the field required if every successful lookup covered by the contract supplies it. Use the actual lookup to build fixtures for hook lifecycle tests when practical.
+
+If delegation depends on a parser’s identity marker, test a wrapper that inherits the marker and defines its own `parse` or `preprocess` hook. When Prettier selects the plugin under test, verify that the earlier wrapper’s edit survives. When Prettier selects the wrapper, check that delegation doesn’t recurse. Assert hook counts separately for the baseline and the plugin run so a baseline call can’t mask a skipped hook.
+
+Read each delegated hook once per wrapper call under the earlier parser’s temporary settings. Use that value for existence and identity checks too. Verify that the captured function receives the correct `this` even if it shadows `call`, and that the wrapper restores settings if the getter throws.
+
+To catch premature reads, try an earlier parser whose `preprocess` retains the shared options object. Have its `parse` getter record `options.locStart` on every read and return a function that reports the captured value. Expect one read per wrapper call and confirm that the getter captured the earlier parser’s `locStart`.
+
+If a wrapper call includes a diagnostic retry on the original source, verify that the wrapper reapplies the earlier parser’s temporary settings for each attempt. All attempts must use the same captured function or, if the hook is absent, the same fallback. Check that a separate wrapper call with the same options object can select a different function.
 
 For supported lazy parser registrations, track calls to each initializer separately from parser hook calls. Where supported, include a case in which Prettier selects a wrapper that another plugin registers lazily. Compare calls to the selected registration’s initializer with those Prettier makes in the same plugin order. Don’t hard-code the count. When looking up an earlier parser, avoid extra calls to that initializer unless the plugin needs them to identify the selected registration and delegate correctly. Check repeated initialization of the earlier parser against the plugin’s delegation contract.
 
