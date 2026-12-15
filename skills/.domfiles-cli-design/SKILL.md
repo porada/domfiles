@@ -21,9 +21,11 @@ Identify the tool at the start of a run report and in any view that can be displ
 
 If a report can show more than one section, use sentence case for the headings even when only one appears. Print each heading just before the first visible item in its section. An empty section leaves no heading or extra space. Announce a slow step as it starts. The announcement itself can open the section, before any output from that step. Keep routine checks visible when they explain a wait or confirm something the reader needs to know.
 
-When relaying another program’s output, separate it from the tool’s narration with a blank line on each side. Print the first blank line only when output arrives. Pass the text through unchanged and without delay. A silent program leaves no extra space.
+For live terminal output from another program, keep it connected to the reader’s original terminal so color, progress, prompts, and Ctrl-C work as usual. Separate known output, including prompts, from the tool’s narration with a blank line on each side. If the program might stay silent, mark the handoff and return in the narration without reserving space.
 
-When another program writes directly to the terminal, use the same spacing if the tool knows there will be output, including a prompt. If the tool can’t tell whether the program will print anything, mark the handoff and return in the narration without reserving space for output.
+When relaying output that doesn’t depend on a terminal, use the same spacing. Wait for the first byte before printing the first blank line. Pass the text through unchanged and without delay. A silent program leaves no extra space.
+
+For non-interactive work where only failures need attention, consider capturing stdout and stderr together. First confirm that the command won’t prompt and that it’s safe to hide everything a successful run prints, including warnings. Log the command as it starts when command echoes are enabled. Show the combined diagnostics only on failure, including any advice on how to recover. Preserve the command’s exit status.
 
 Wrap all prose the tool writes in as few lines as the available width allows. If the width is unknown, leave the prose unwrapped. Align continuations under the first word, past any leading symbol or number. Allow for that indent when counting lines, then balance their lengths without adding any. Keep related words together where possible. Leave unbroken paths and URLs intact. Let the terminal wrap echoed commands, commands for the reader to copy, and output from other programs.
 
@@ -67,14 +69,24 @@ Use realistic wording and simulated outcomes to exercise the affected paths with
 
 For a substantial new report or a substantially revised layout, run a prototype of the whole report before implementation. Simulate representative outcomes at both widths to see what stands out first and which details repeat needlessly.
 
+If an affected path runs another program, choose a safe way to run it or use a stand-in. Try noisy, silent, and failing commands with command echoes both visible and hidden where supported. Check the [spacing around output](#write-the-transcript). Silence should leave no stray blank lines or empty headings.
+
+For live terminal output, compare the program running directly and through the tool in the same terminal. Check that color, progress, and prompts still work. Where relevant, press Ctrl-C in both runs and check what stops and what continues.
+
+If the tool shows diagnostics only on failure, check that it withholds captured output on success and includes messages from both streams on failure. Verify the exit status and any recovery advice.
+
+Separately, redirect the streams that carry messages in each run. For live output, compare the plain transcripts of direct runs and runs through the tool. For captured diagnostics, check that each case shows or hides the same messages as in the terminal.
+
 Read the plain transcript in order. Find the first item that needs attention and identify the scope of any proposed change.
 
-As the report scrolls, check that neighboring headings are short and parallel. For slow steps, check that the announcement appears at the start and output reaches the reader as it arrives. Look for stray headings or blank lines when a section is empty or another program stays silent.
+As the report scrolls, check that neighboring headings are short and parallel. For slow steps, check that the announcement appears at the start and live output reaches the reader as it arrives. Look for stray headings or blank lines when a section is empty.
 
 Check line breaks at both widths. If a short explanation leaves one word stranded on the next line, try wording that fits on one line. Check that commands, unbroken paths, and URLs wider than the window stay intact in the plain transcript.
 
 For reports that offer next steps, try runs with zero, one, and several steps where possible. At both widths, can the reader still tell which command goes with each wrapped instruction?
 
-For a new or substantially revised layout or consent flow, try the affected scenes in the reader’s terminal. Inspect both light and dark themes and select a command as if about to paste it. If the terminal is unavailable, distinguish the transcript checks you completed from any visual or selection checks that still need a reader.
+For a new or substantially revised layout or consent flow, try the affected scenes in the reader’s terminal. Inspect both light and dark themes and select a command as if about to paste it.
+
+If the reader’s terminal is unavailable, distinguish what you verified through transcripts or simulations from any checks that still need a reader. These may include appearance, text selection, live progress, prompts, and interruption behavior.
 
 When a reader hesitates, ask what they thought the line meant. When they understand it but say it feels misplaced, ask what they expected to see there. The answer may reveal a pattern the design broke by accident, such as a result shifted out of alignment with its peers. A command mistaken for a heading points to a distinction the design needs wherever it offers a command. Revise the treatment and try the affected scenes again.
