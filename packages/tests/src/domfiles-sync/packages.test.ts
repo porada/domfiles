@@ -298,10 +298,12 @@ test(
 		await using directory = await createTestDirectory();
 		const { env } = await createPackageFixture(directory.path);
 		const missing = new Set([
+			'codex',
 			'fd',
 			'git',
 			'jq',
 			'pnpm',
+			't3-code@nightly',
 			'tailscale',
 			'vim',
 		]);
@@ -312,7 +314,10 @@ test(
 			['sync', '--core'],
 			{
 				...env,
-				BREW_CASKS: CASKS.filter((cask) => cask !== 'codex').join(' '),
+				BREW_CASKS: [
+					...CASKS.filter((cask) => !missing.has(cask)),
+					't3-code',
+				].join(' '),
 				BREW_FORMULAS: [
 					...FORMULAS.filter((formula) => !missing.has(formula)),
 					'codex',
@@ -346,6 +351,8 @@ test(
 			brew list --formula --versions vim
 			brew install --quiet vim
 			brew info vim --json=v2
+			brew list --cask --versions t3-code@nightly
+			brew install --quiet t3-code@nightly --adopt --cask
 			brew list --formula --versions tailscale
 			brew install --quiet tailscale
 			brew info tailscale --json=v2
@@ -380,6 +387,7 @@ test(
 			  ✓ Installed \`fd\`
 			  ✓ Installed \`jq\`
 			  ✓ Installed \`vim\`
+			  ✓ Installed \`t3-code@nightly\`
 			  ✓ Installed \`tailscale\`
 			  ▴ Failed to set up Tailscale
 			  ✓ All required packages are present
@@ -401,6 +409,7 @@ test(
 			  $ brew install --quiet fd
 			  $ brew install --quiet jq
 			  $ brew install --quiet vim
+			  $ brew install --quiet t3-code@nightly --adopt --cask
 			  $ brew install --quiet tailscale
 			realpath: <directory>/prefix/Cellar/tailscale: No such file or directory
 			  $ pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile

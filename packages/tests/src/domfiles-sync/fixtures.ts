@@ -93,6 +93,7 @@ export const CASKS = [
 	'claude-code@latest',
 	'codex',
 	'google-chrome',
+	't3-code@nightly',
 	'vercel',
 	'zed',
 ];

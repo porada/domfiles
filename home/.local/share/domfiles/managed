@@ -131,6 +131,7 @@ managed_packages() {
       "$1" just
       "$1" mole
       "$1" rust
+      "$1" t3-code@nightly --adopt --cask
       "$1" tailscale
       "$1" vercel --cask
       "$1" zed --adopt --cask
