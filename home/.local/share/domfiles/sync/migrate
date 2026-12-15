@@ -71,8 +71,8 @@ retire_vim_plugins() (
   done
 )
 
-# Removes retired files and packages. On Linux, this includes packages
-# that domfiles now installs only on macOS.
+# Removes retired files and packages. On Linux, this includes packages that
+# domfiles now installs only on macOS.
 sync_migrate() (
   retire_agent_skill_links
   retire_vim_plugins

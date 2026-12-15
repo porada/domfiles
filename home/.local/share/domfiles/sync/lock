@@ -108,8 +108,8 @@ acquire_sync_lock() {
       exit "$sync_status_code"
     fi
 
-    # A later run may have replaced the result while this sync waited.
-    # Report a missing result only if the original run still owns the record.
+    # A later run may have replaced the result. Report a missing result only if
+    # the original run still owns the record.
     if [ -n "$waited_run_id" ] && read_sync_run \
       && [ "$sync_run_owner.$sync_run_holder" = "$waited_run_id" ] \
       && ! { read_sync_status && [ "$sync_status_id" = "$waited_run_id" ]; }; then
@@ -295,9 +295,9 @@ read_sync_run() {
   read -r sync_run_owner sync_run_holder < "$DOMFILES_STATE_DIR/run"
 }
 
-# The first four lines identify the run, its exit status, the checkout, and
-# the arguments. Require all four and a numeric status. Older versions of
-# sync omitted the fifth line, which lists one code per warning.
+# Reads the last recorded sync result. Requires four lines for the run ID,
+# numeric exit status, checkout, and arguments. Accepts older records without
+# the fifth line, which lists one code per warning.
 read_sync_status() {
   [ -f "$DOMFILES_STATE_DIR/status" ] || return 1
 

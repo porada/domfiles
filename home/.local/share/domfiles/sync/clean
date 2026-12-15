@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# Show output only on failure. Leave it in cleanup_output so the caller can
-# distinguish Homebrew errors that need different repairs.
+# Shows command output only on failure. The caller uses `cleanup_output` to
+# determine which Homebrew repair to suggest.
 run_cleanup() {
   cleanup_output=''
   sync_command "$@" || return
@@ -42,7 +42,8 @@ sync_clean() (
   done
 )
 
-# Match the error and path on the same line.
+# Warns about Tailscale only when the same line contains `Permission denied`
+# followed by a Tailscale path.
 warn_homebrew_cleanup() (
   while IFS= read -r line; do
     case "$line" in

@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# Show the unexpected path beside the version when possible. Use Setup if
-# there’s no version row or a warning would hide another problem.
+# Shows an unexpected executable path beside the version. Falls back to Setup if
+# there’s no version row or the row already shows a problem.
 environment_executable() {
   case "$1" in
     fisher | tailscale) return ;;
@@ -31,7 +31,8 @@ environment_executable() {
   fi
 }
 
-# The current shell can keep running after the account’s default shell changes.
+# Checks the account’s default shell against Homebrew’s `fish` because the
+# current shell can keep running after the default changes.
 environment_fish() {
   if __is_ci; then return; fi
   if [ -z "$brew_prefix" ]; then
@@ -55,7 +56,8 @@ environment_fish() {
   fi
 }
 
-# Query the managed client, even when another copy comes first on PATH.
+# Compares the Tailscale daemon’s build ID with the Homebrew client’s, even when
+# another client comes first on `$PATH`.
 environment_tailscale() {
   if [ -n "$client_problem" ]; then
     mark='×'

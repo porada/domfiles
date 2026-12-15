@@ -1116,7 +1116,7 @@ exit 7
 		TERM: 'dumb',
 	});
 
-	// macOS echoes EOF from the fixture’s closed stdin as a backspaced ^D.
+	// On macOS, `script` can echo `^D` and two backspaces when stdin closes.
 	const output = result.stdout
 		.replace('^D\b\b', '')
 		.replaceAll(/\r+\n/g, '\n');

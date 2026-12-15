@@ -1223,15 +1223,16 @@ recover_repository_update() (
   restore_repository_update recover
 )
 
-# Without the subshell, dash can run the signal trap before restoring stdout,
-# sending recovery messages to stderr.
+# Runs Git in the private worktree and relays its output to stderr. Without the
+# subshell, dash can run the signal trap before restoring stdout, sending
+# recovery messages to stderr.
 relay_worktree_git() (
   sync_command git -C "$repository_update_worktree" "$@" || return
   sync_relay run_update_git -C "$repository_update_worktree" "$@" >&2
 )
 
-# Sync can skip a new update if the lock is busy. Recovery must finish before
-# any stage can run.
+# Reports a lock failure as a warning for updates and an error for recovery.
+# Sync can skip an update, but recovery must finish before any stage can run.
 report_lock_failure() {
   if [ "$1" = recover ]; then
     sync_error "$2"

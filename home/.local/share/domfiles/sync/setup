@@ -54,7 +54,7 @@ sync_directory() {
   fi
 }
 
-# Keep local settings intact when correcting file permissions.
+# Creates the file if missing. Preserves its contents when fixing permissions.
 sync_file() {
   if [ -f "$1" ]; then
     __suppress __chmod "$1"
@@ -64,8 +64,8 @@ sync_file() {
   fi
 }
 
-# Generates the file beside its destination so a failed command leaves the
-# old file intact. Reports a change only if the contents differ.
+# Generates the file beside its destination so a failed command leaves the old
+# file intact. Reports a change only if the contents differ.
 sync_generate() (
   destination="$1"
   message="$2"

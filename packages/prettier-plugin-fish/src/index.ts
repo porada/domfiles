@@ -24,8 +24,8 @@ const parser: Parser<FishAST> = {
 				throwOnError: true,
 			});
 
-			// Separate the shebang so a comment directly below the `#!`
-			// lines wraps on the first pass.
+			// Separate the shebang so a comment directly below the `#!` lines
+			// wraps on the first pass.
 			return {
 				formattedText: await wrapComments(
 					separateShebang(stdout),

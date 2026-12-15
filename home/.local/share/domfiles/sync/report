@@ -22,7 +22,7 @@ sync_begin() {
   fi
 }
 
-# If a later stage fails, the summary lists the sections that made changes.
+# Reports a change and saves its section for the failure summary.
 sync_changed() {
   sync_begin
   sync_event changed "$sync_section"
@@ -73,8 +73,8 @@ sync_event() {
   printf '%s %s\n' "$1" "$2" >> "$DOMFILES_STATE_DIR/run"
 }
 
-# A waiting sync can reconstruct the verdict and next steps from the exit
-# status and warning codes.
+# Reports the verdict and next steps. A waiting sync can reconstruct both from
+# the exit status and warning codes.
 sync_finish() {
   sync_count=0
   for sync_code in $sync_warnings; do
@@ -217,7 +217,7 @@ sync_init() {
   fi
 }
 
-# Use a longer delimiter when the path itself contains backticks.
+# Wraps a path in backticks, using a longer delimiter if the path contains any.
 sync_path() (
   fence='`'
   case "$1" in
@@ -234,8 +234,7 @@ sync_path() (
   esac
 )
 
-# The first three lines identify the sync holding the lock. Only the lines
-# that follow describe what it has done.
+# Rebuilds the report from events recorded across stage subshells and restarts.
 sync_read_report() {
   sync_saved=false
   sync_updated=''
@@ -244,6 +243,7 @@ sync_read_report() {
   sync_warnings=''
   sync_changes=''
   {
+    # The first three lines identify the sync holding the lock. Events follow.
     for _ in owner checkout request; do
       IFS= read -r sync_value || return
     done
@@ -274,7 +274,7 @@ sync_relay() (
     {
       {
         status=0
-        # A detached child such as Git maintenance must not hold either pipe open.
+        # Detached jobs like Git maintenance must not keep either pipe open.
         "$@" 2>&1 3>&- 5>&- || status="$?"
         printf '%s' "$status" >&5
       } | sync_stream >&3
@@ -287,14 +287,14 @@ sync_run() (
   sync_command "$@" || return
 
   case "$*" in
-    # Keep prompts visible even when the caller redirects one stream.
+    # Either stream may be the only way to show a prompt on the terminal.
     'brew install '* | 'brew upgrade '* | 'chsh '* | 'pnpm '*' exec skills update '* | 'sudo '*)
       if __is_stdout_tty || [ -t 2 ]; then
         if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
           sync_detail "Running \`$1\`"
         fi
-        # Both commands print their own status. Only the skills CLI adds
-        # a trailing blank line, even when everything is up to date.
+        # Both commands print their own status. Only the skills CLI ends its
+        # output with a blank line, even when everything is up to date.
         case "$*" in
           'pnpm '*' exec skills update '* | 'sudo '*'/brew services '*)
             printf '\n'
@@ -336,8 +336,8 @@ sync_skipped() {
 
 # Surrounds external output with space only if the command writes something.
 sync_stream() (
-  # One read per block passes even a partial line through immediately.
-  # Preserve newlines so an unterminated last line gets its own separator.
+  # One read per block passes even a partial line through immediately. Preserve
+  # newlines so an unterminated last line gets its own separator.
   first=true
   newline='
 '

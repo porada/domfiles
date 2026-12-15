@@ -91,7 +91,7 @@ doctor_repository() {
   fi
 }
 
-# A link can point to the expected path even if its target is missing.
+# Checks that each link points to the expected path and that the target exists.
 doctor_links() {
   current=true
   links_are_current "$@" || current=false
@@ -170,7 +170,9 @@ doctor_home() {
   fi
 }
 
-# Check the two service links even if Homebrew cannot list its installations.
+# Checks access to both Tailscale links and each installed version’s `bin`
+# directory even if Homebrew can’t list its packages. Defers errors for the
+# active `bin` directory so they can appear on the version row when available.
 doctor_tailscale_paths() {
   if link_repair="$(tailscale_link_repair "$brew_prefix" 2> /dev/null)"; then
     doctor_error tailscale_links 'Homebrew cannot read the Tailscale links'

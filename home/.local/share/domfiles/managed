@@ -1,13 +1,14 @@
 #!/bin/sh
 
-# Command substitution would strip trailing newlines from the link target.
+# Checks whether the stored target of link `$2` matches `$1` exactly.
 link_is_current() (
+  # Without the final `x`, command substitution would strip trailing newlines.
   [ -L "$2" ] && target="$(readlink -n -- "$2" && printf x)" && [ "${target%x}" = "$1" ]
 )
 
 # Checks links in one batch if each expected path fits on one line. An extra
-# newline in a stored target then always breaks the match. Callers fall back
-# to individual checks if the batch fails.
+# newline in a stored target then always breaks the match. Callers fall back to
+# individual checks if the batch fails.
 links_are_current() (
   newline='
 '
@@ -40,7 +41,7 @@ links_are_current() (
   [ "$actual" = "${expected}x" ]
 )
 
-# Pass all source and destination pairs to one callback for a batched check.
+# Calls `$1` once with all source and destination pairs for a batched check.
 managed_links() {
   for source in \
     .claude/settings.json \
@@ -99,7 +100,8 @@ managed_links() {
   "$@"
 }
 
-# Lists the packages for this platform in the order sync installs them.
+# Calls `$1` for each package selected for this platform, in installation order.
+# Skips development packages in CI.
 managed_packages() {
   # Primary dependencies.
   "$1" fish
@@ -139,7 +141,7 @@ managed_packages() {
   fi
 }
 
-# Visit the directories and local files that setup creates.
+# Calls `$1` for each directory and `$2` for each local file that setup creates.
 managed_paths() {
   for directory in "$DOMFILES_PROJECTS_DIR" "$DOMFILES_PROJECTS_DIR/.worktrees" "$HOME/.agents/tasks"; do
     "$1" "$directory"
@@ -154,7 +156,7 @@ managed_paths() {
   done
 }
 
-# Print the signer that setup generates, without reading the private key.
+# Prints the Git signer entry setup writes, without reading the private key.
 managed_signer() (
   signer="$(git config --global --get user.email 2> /dev/null)" || return 1
   [ -n "$signer" ] || return 1
@@ -166,10 +168,10 @@ managed_signer() (
   printf '%s namespaces="git" %s %s\n' "$signer" "$type" "$key"
 )
 
-# Builds the suggested `sudo` command from the Homebrew prefix. Never copy
-# paths from cleanup errors into the command.
+# Prints a suggested `sudo` command for unreadable Tailscale links on macOS.
 tailscale_link_repair() (
   __is_macos || return 1
+  # Build paths from the Homebrew prefix. Never copy them from cleanup errors.
   prefix="${1-}"
   if [ -z "$prefix" ]; then prefix="$(brew --prefix)" || return 1; fi
   case "$prefix" in
@@ -188,7 +190,8 @@ tailscale_link_repair() (
   __quote_params sudo chmod -h g+r "$@"
 )
 
-# Compare full build IDs because different builds can share a version number.
+# Checks whether the Tailscale client and daemon have the same build ID.
+# Different builds can share a version number.
 tailscale_versions_match() (
   printf '%s\n' "$1" | jq --exit-status \
     '(.long | type == "string") and (.long != "") and (.long == .daemonLong)' > /dev/null

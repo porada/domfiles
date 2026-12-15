@@ -1,6 +1,7 @@
 #!/bin/sh
 
-# A pipe can end with a valid answer and no trailing newline.
+# Prompts for confirmation and returns success only for `y` or `Y`. Accepts a
+# piped answer even without a trailing newline.
 ui_confirm() (
   printf '\n'
   ui_paint 1 "$1"
@@ -27,7 +28,7 @@ ui_confirm() (
   done
 )
 
-# Includes check marks and spacing when deciding how many columns fit.
+# Prints tool versions in columns, allowing room for check marks and spacing.
 ui_versions() (
   while [ "$#" -gt 0 ]; do
     printf '%s%s\n' "$2" "${3:+ $3}"
@@ -66,7 +67,8 @@ ui_versions() (
   done
 )
 
-# Align details after the versions or beneath the tool names on small screens.
+# Lists versions in columns. In the expanded view, details appear beside each
+# version or below the tool name when space is tight.
 ui_environment() (
   expanded="$1"
   shift
@@ -191,7 +193,8 @@ ui_line() (
   printf '\n'
 )
 
-# Leave prose unwrapped when the terminal size is unknown.
+# Sets the width for layout and wrapping. Applies no width limit if stdout isn’t
+# a terminal or its width is unknown.
 ui_measure() {
   ui_width=0
   if [ -t 1 ] && { size="$(__terminal_get_available_size 0)"; } <&1; then

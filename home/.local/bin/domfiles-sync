@@ -41,6 +41,7 @@ if [ "$show_help" = true ]; then
 fi
 
 # A waiting sync may print repair steps as soon as it acquires the lock.
+#
 # shellcheck source=../share/domfiles/managed
 . "$DOMFILES_BIN_DIR/../share/domfiles/managed"
 # shellcheck source=../share/domfiles/sync/lock
@@ -102,8 +103,8 @@ if [ "$current_revision" != "$loaded_revision" ]; then
   __domfiles_exec sync "$@"
 fi
 
-# Update first so upstream can repair a stage that fails to parse.
-# Reuse this run’s completed fetch only at the exact tip it installed.
+# Update first so upstream can repair a stage that fails to parse. Reuse this
+# run’s completed fetch only at the exact tip it installed.
 if [ -z "$stage" ] && ! sync_already_updated "$current_revision" && can_update_repository; then
   revision="$current_revision"
 

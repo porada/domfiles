@@ -61,8 +61,9 @@ install_packages() (
     ready="$(ready_homebrew_packages)" || ready=''
   fi
 
-  # Keep the helper in this subshell so other code can call the system’s
-  # `install` command.
+  # Installs a package and runs its hook when needed. Defining `install` in this
+  # subshell keeps the system command available elsewhere.
+  #
   # shellcheck disable=SC2329
   install() {
     package_kind=--formula
@@ -131,8 +132,8 @@ install_project_dependencies() (
   fi
 )
 
-# When receipts disagree, the active version determines whether the formula
-# is already marked as installed on request.
+# Marks a formula as installed on request outside CI. When receipts disagree,
+# checks the active receipt if available to avoid an unnecessary write.
 mark_homebrew_package() (
   formula_is_requested="$2"
   if [ "$formula_is_requested" = mixed ] && ! __is_ci; then
@@ -196,8 +197,8 @@ provision_tailscale() (
   restart_tailscale_service || sync_warning install 'Failed to set up Tailscale'
 )
 
-# Lists packages that need no repairs and flags conflicting receipts for
-# a separate check against the active version.
+# Lists packages that need no repairs and flags conflicting receipts so the
+# caller can check the active version.
 ready_homebrew_packages() (
   inventory="$(brew info --json=v2 --installed)" || return
   printf '%s\n' "$inventory" | jq -r '

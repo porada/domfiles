@@ -13,8 +13,8 @@ sync_macos() (
 
   newline='
 '
-  # Record the restart before writing. If sync stops after saving the change,
-  # the next run still needs to restart the app even if the setting matches.
+  # Records a pending restart before the write. After an interruption, the app
+  # may still need a restart even if the setting already matches.
   plan_restart() {
     restart_pending=false
     if [ -n "$1" ] && [ ! -f "$DOMFILES_STATE_DIR/restart-$1" ]; then
@@ -23,8 +23,8 @@ sync_macos() (
     fi
   }
 
-  # `defaults` prints 1 for both the integer 1 and the boolean true. Check
-  # the type and value in the same scope as the write.
+  # Writes the preference and schedules a restart for the named app, if any.
+  # Skips both if the type and value already match in the target scope.
   preference() {
     domain="$1"
     key="$2"
@@ -61,8 +61,8 @@ sync_macos() (
       return 0
     fi
 
-    # `defaults` can fail after saving. Report any confirmed change and keep
-    # the restart pending if the new value can’t be read.
+    # `defaults` can fail after saving. Report any confirmed change and keep the
+    # restart pending if the new value can’t be read.
     if preference_matches "$@"; then
       sync_changed "$label"
     elif [ "$checked" = true ] && [ "$restart_pending" = true ]; then
@@ -77,24 +77,26 @@ sync_macos() (
     fi
   }
 
-  # Preserve newlines in string values, apart from the output delimiter.
+  # Checks the stored type and value, including trailing newlines in strings.
   preference_matches() {
     checked=false
     current="$(defaults "$@" read "$domain" "$key" 2> /dev/null && printf x)" || return 1
+    # `defaults` prints 1 for both the integer 1 and the boolean true.
     current_kind="$(defaults "$@" read-type "$domain" "$key" 2> /dev/null)" || return 1
     checked=true
     [ "$current" = "$expected${newline}x" ] && [ "$current_kind" = "Type is $kind" ]
   }
 
-  # Restart apps on exit so a later failure can’t leave earlier changes pending.
+  # Restarts apps with pending changes on exit, even if a later step fails.
+  #
   # shellcheck disable=SC2329
   restart_apps() {
     for app in Dock Finder SystemUIServer; do
       pending="$DOMFILES_STATE_DIR/restart-$app"
       [ -f "$pending" ] || continue
 
-      # An app that’s already closed will load the settings at launch. Only
-      # exit status 1 from `pgrep` confirms that no process matched.
+      # An app that’s already closed will load the settings at launch. Only exit
+      # status 1 from `pgrep` confirms that no process matched.
       running=0
       pgrep -u "$(id -u)" -x "$app" > /dev/null || running="$?"
       if [ "$running" -eq 1 ]; then
