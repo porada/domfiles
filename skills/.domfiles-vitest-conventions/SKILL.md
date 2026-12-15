@@ -21,13 +21,15 @@ An explicit change takes precedence when the request also uses review or audit l
 
 When a lint rule conflicts with a test’s subject or fixture, such as a thenable fixture or a deprecated API under test, write the natural code and add a justified narrow next-line suppression in the project’s syntax under the global **Suppressions** policy. Don’t use indirection or hand-built framework internals to evade the rule. When the same conflict recurs across tests, use a scoped override for affected test files in the shared lint configuration within task authority rather than repeating suppressions. The **Async stubs** guidance under [Assertions](#assertions) takes precedence over this suppression and override policy.
 
-For Vitest API and execution details, use the `vitest` skill when available. Otherwise, consult the project’s test setup and documentation matching its installed Vitest version.
+Check Vitest APIs, defaults, and runner behavior against the project’s test setup, installed types, and runner’s `--help` (`vp test --help` for Vite+). Match the documentation to the installed version. The [Vitest documentation index](https://vitest.dev/llms.txt) links to Markdown pages for the latest release, including the [`vi` API](https://vitest.dev/api/vi.md).
+
+Vitest matches the `-t` regular expression against the full test name. Separate group and test titles as in `-t 'JSONC > preserves comments'`. Confirm the intended tests ran. Vitest can exit successfully with no matches.
 
 Test package-owned behavior and integration choices rather than unchanged upstream features or individual vendored rules. An integration check may exercise upstream behavior to establish that the package works with that mode. Select cases from the package’s contracts rather than a fixed upstream option checklist. Choose cases so removing the behavior each covers would change its result. When different inputs independently enable the same effect, cover each with the other absent. When several conditions must all hold, make each rejected case fail only one condition. Add cases only where existing ones can’t detect removed behavior, without requiring every combination or mutation testing. Explicit minimum-test policies take precedence, including policies satisfied by small type tests.
 
 ## Configuration Conventions
 
-For setup files, `setupFiles` entries, and their TypeScript type inclusion, follow [Setup Files](references/configuration-conventions.md#setup-files). For mock, environment, or global state reset calls in hooks, follow [State Resets](references/configuration-conventions.md#state-resets). Before changing `testTimeout` for a slow test, see [Test Run Time](#test-run-time). For truncated row labels, follow [Test Titles](#test-titles). React serializer registration follows [Registration](references/component-tests.md#registration). The lint-override conventions remain in [Convention Scope](#convention-scope).
+For setup files, `setupFiles` entries, and their TypeScript type inclusion, follow [Setup Files](references/configuration-conventions.md#setup-files). For automatic resets or hooks that reset mocks, environment variables, or globals, follow [State Resets](references/configuration-conventions.md#state-resets). Before changing `testTimeout` for a slow test, see [Test Run Time](#test-run-time). For truncated row labels, follow [Test Titles](#test-titles). React serializer registration follows [Registration](references/component-tests.md#registration). The lint-override conventions remain in [Convention Scope](#convention-scope).
 
 ## Test Structure
 
@@ -94,13 +96,13 @@ Keep fixtures small and regression inputs large enough to expose the bug across 
 
 ## Test Run Time
 
-When refactoring or auditing a suite, inspect per-file and per-test durations. In files that account for much of the run time, look for inputs larger than the behavior needs and matrix rows that repeat the same cases through the same code.
+When refactoring or auditing a suite, use `--reporter=tree` to inspect per-file and per-test durations. In files that account for much of the run time, look for inputs larger than the behavior needs and matrix rows that repeat the same cases through the same code.
 
 To reduce run time, try splitting a file by area only when its independent tests keep the suite running after other workers fall idle. Compare the full suite’s elapsed time before and after the split with the same worker count and comparable load. Keep the split only if the improvement exceeds normal run-to-run variation. When splitting an `index.test.ts`, keep the files beside the module and name each for its area, such as `formatting.test.ts`. Preserve the applicable test order within each file.
 
 When Vitest reports a test timeout, check for an unexpected slowdown before adopting a longer limit. Use earlier timings from the same CI job when available. If the test has never completed under comparable conditions, a diagnostic run with a longer timeout on that test can show how much time it needs.
 
-If a test spends most of its time in a fixed wait in the code under test, such as a polling or retry delay, shorten the wait through an existing interface. For example, stub a delay command on `PATH` or advance fake timers. If the wait has no such control, ask before adding one unless the user has already authorized that source change.
+If a test spends most of its time in a fixed wait in the code under test, such as a polling or retry delay, shorten the wait through an existing interface. For example, stub a delay command on `PATH` or advance fake timers. To fake timers imported from `node:timers` or `node:timers/promises`, use `vi.useFakeTimers({ fakeNodeBuiltins: true })` (available since 5.1). If the wait has no such control, ask before adding one unless the user has already authorized that source change.
 
 If a test’s intended workload approaches or exceeds its time limit, extend only that test’s timeout. Allow room for coverage overhead and slower CI runners. When project rules leave the call form open, put `timeout` in the options object before the test body.
 
@@ -112,7 +114,7 @@ Keep short pure calls inline in `expect()` when one assertion makes their purpos
 - **Observation scope:** Assert complete structures when the complete result is the contract. Use partial assertions only for deliberately partial observations, such as a path whose machine-dependent prefix isn’t part of the contract. For CLI output, replace volatile values such as process IDs, temporary paths, and elapsed times with placeholders. Filter out incidental diagnostics whose wording varies across tool versions or platforms, such as Git advice hints and shell notices about signaled processes. Match the tool’s diagnostic narrowly enough to preserve the program’s own output. Assert the complete normalized output. Reserve partial CLI output assertions such as `toContain` for text where concurrent writes interleave.
 - **Identity:** Use `toBe` when reference identity matters, including for a value inside an otherwise partial observation.
 - **Separate observations:** Capture distinct observed values and assert them separately. Keep cases with different observations explicit, including when they make different assertions or differ in whether or how they use snapshots or reference runs. Cases of the same behavior may share a test when they share setup. A row may select the assertion subject or expected value when every row uses the same matcher, negation, and `.resolves` or `.rejects` modifier. Changing only row data for the same external snapshot assertion or reference comparison doesn’t change the observations. Don’t reduce observations to a row-dependent boolean.
-- **Invocation behavior:** Use `vi.fn` when asserting call counts or arguments. Use a plain counter only when it drives the fake’s behavior, such as a recursion guard, and name it `…CallCount`. Clear setup calls before measuring later invocations.
+- **Invocation behavior:** Use `vi.fn` when asserting call counts or arguments. Mocks store object arguments by reference. If an argument can change after the call, copy it inside the mock implementation and assert on the copy. Use a plain counter only when it drives the fake’s behavior, such as a recursion guard, and name it `…CallCount`. Clear setup calls before measuring later invocations.
 - **Callback assertions:** Assertions inside a callback can observe temporary state. Make the callback a `vi.fn` and assert its call count so a callback that never runs can’t produce a false pass.
 - **Async stubs:** Keep idiomatic forms such as `vi.fn().mockResolvedValue(undefined)`. When an async function or stub has nothing else to await, use `await Promise.resolve();` before its result rather than suppressing `typescript/require-await`.
 
@@ -122,7 +124,7 @@ Choose the assertion by the behavior being tested:
 
 - **Propagation:** Create a sentinel `error` and assert `.rejects.toBe(error)`. For synchronous capture, assign the caught value to `result`, and compare `result` with the sentinel `error`.
 - **Messages:** Use `toThrowErrorMatchingInlineSnapshot` when the message is the contract. Defer a throwing synchronous operation in a callback.
-- **Fields or recovery:** Capture errors manually when inspecting fields, `cause`, or subsequent recovery. Verify the instance type before reading fields.
+- **Fields or recovery:** Capture errors manually when inspecting fields, `cause`, or subsequent recovery. Before reading fields, narrow the error with Vitest’s `assert`, as in `assert.instanceOf(result, SyntaxError)`.
 
 For manual captures, name the `catch` binding `error`, using `caughtError` only when the test already uses `error`, such as for a sentinel.
 
@@ -158,7 +160,7 @@ Use exact `toEqualTypeOf` checks for public type contracts, including chained pr
 
 Use `/* @ts-expect-error */` when rejection by the type system is itself the contract. Use `as never` for a forbidden value that tests only runtime handling. Don’t duplicate a type assertion between the runtime public API test and a `.test-d.ts` file. Keep the API test’s copy.
 
-When an API allows several runtime forms, validate the form a test needs before narrowing it. A local guard that throws `TypeError` can establish that form. Use deliberate casts for intentionally partial fixture objects, not to conceal an unexpected API shape.
+When later code needs a narrower type, use Vitest’s `assert` with a guard such as `assert(typeof value === 'function')` or a narrowing helper such as `assert.isDefined(value)`. Keep `toBeInstanceOf` for standalone instance checks. Use deliberate casts for intentionally partial fixture objects, not to conceal an unexpected API shape.
 
 ## Cleanup
 
@@ -183,7 +185,11 @@ If members of a test-owned process group can fork during shutdown, repeat the te
 
 If a process or writing descendant could still be running when the test times out, also register shutdown with `onTestFinished` as soon as the process starts. Have the hook and the disposer share one shutdown operation. Overlapping calls must await the same result. For processes already confirmed to have exited, reuse that result without signaling again.
 
-Pair `vi.doMock` with `vi.doUnmock` unless every test in the file explicitly establishes that module’s mock state. `vi.resetModules()` doesn’t clear the mock registry. Reset the module cache only where import state matters, then dynamically import to obtain independent module state.
+Pass `import('./module.ts')` to `vi.mock` and `vi.doMock` so TypeScript checks the factory’s return type. Use a string path when TypeScript can’t resolve the module.
+
+Clean up after `vi.doMock` unless every test in the file explicitly establishes that module’s mock state. In a test body that supports `using`, a declaration such as `using _mock = vi.doMock(import('./module.ts'))` automatically unmocks the module when the block exits. If cleanup must survive a timeout, use an `onTestFinished` callback that calls `vi.doUnmock` instead. The test can time out before the block exits. In hooks or when `using` is unavailable, call `vi.doUnmock` explicitly.
+
+Reset the module cache only when import state matters. A cached module can keep using a mock even after you unmock the dependency. If the code under test may already be loaded, call `vi.resetModules()` before dynamically importing it to pick up a new mock or return to the real dependency. The reset preserves the mock registry and affects only modules cached by Vitest.
 
 ## Prettier Plugins
 

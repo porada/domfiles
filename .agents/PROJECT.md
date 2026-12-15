@@ -145,6 +145,10 @@ In a sample of 30 review runs, 27 had follow-up reports. Corrections accounted f
 
 A retrospective test recorded where two consecutive qualifying reports from one reviewer would have triggered the [stall rule](../skills/subagent-review-flow/SKILL.md#apply-the-stall-rule) in this sample. It used the 149 attributed findings that coordinators later corrected as a proxy for validated findings. Each run had two reviewers, and run length was their combined number of follow-up reports assessing a correction. In all seven runs with ten or more such reports, the rule fired by a reviewer’s fourth follow-up report. It fired by that point in three of the other 20 runs with follow-ups. Counting all 156 attributed findings gave the same result. Both counts excluded findings of uncertain origin. Runs with few follow-up reports had fewer opportunities to trigger the rule, and the test examined only this threshold.
 
+### Vitest Conventions
+
+The project checks [`vitest-conventions`](../skills/.domfiles-vitest-conventions/SKILL.md) against Vitest 5 and makes no compatibility guarantees for earlier versions. Most conventions apply across releases, so the skill’s description and scope omit a version requirement.
+
 ### Writing Skill Organization
 
 [`human-facing-writing`](../skills/human-facing-writing/SKILL.md) keeps general writing, including connected prose and substantive revision, self-contained in `SKILL.md`. Length, multiple reading units, and revision difficulty alone do not justify loading references. References serve specialized requirements, such as technical accuracy grounded in implementation evidence.
