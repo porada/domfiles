@@ -18,6 +18,10 @@ Verify documented defaults against shipped values, not merely another documentat
 
 Lead with the answer, action, identity, failure, or observable behavior. Put the useful point before introductory context, but keep every distinction that affects behavior.
 
+When describing current behavior in documentation, source comments, or test titles, write for readers who have never seen an earlier version. State the observable outcome or guarantee and when it applies. When explaining a decision or constraint, show what could go wrong without it.
+
+Keep historical context when the change itself is the subject or when readers need it to judge compatibility, plan a migration, or make another decision today. Otherwise, leave superseded behavior, rejected alternatives, and implementation history to commit messages.
+
 Preserve exact literal tokens. Don’t retain a category term solely because a parser, grammar, protocol, implementation, standard, or upstream tool treats it as canonical. When direct wording preserves the complete meaning and scope, name what the reader supplies, sees, or does.
 
 Apply the [code token convention](../SKILL.md#technical-text) only when the prose refers to a value as a path, identifier, option, format, or another code token. A word that matches a symbol name does not require identifier formatting for that reason alone.
@@ -53,11 +57,11 @@ When a value’s representation is used only for comparison or lookup, describe 
 
 When propagating or unifying copy, align verified shared facts and use consistent reader-facing terminology for the same concept in the same role. Reuse wording only when the roles, constraints, and observable behavior are semantically equivalent. After each replacement, move, or removal, review every affected passage and its surrounding copy independently in context. Confirm that surviving headings, lead sentences, and quoted fragments still match the remaining content, and that references such as “both,” “below,” and “that decision” still identify the intended subjects or locations.
 
-When behavior changes, revise the complete affected passage or workflow into a coherent statement of the current contract. Integrate requirements into their owning rules and steps rather than adding corrective caveats. Remove obsolete branches, distinctions, and contrast wording whose only purpose was to accommodate or reject the previous design. Preserve historical context, migration guidance, and explicit safeguards when they still serve current readers. Prefer the smallest coherent revision over the smallest textual diff, without expanding into unrelated rewriting.
+When behavior changes, revise the complete affected passage or workflow into a coherent statement of the current contract. Integrate requirements into their owning rules and steps rather than adding corrective caveats. Remove obsolete branches, distinctions, and contrast wording whose only purpose was to accommodate or reject the previous design. Preserve migration guidance and explicit safeguards that still serve readers. Follow the [composition guidance](#composition) to decide which history to keep. Prefer the smallest coherent revision over the smallest textual diff, without expanding into unrelated rewriting.
 
 ### Validation
 
-After writing or inspecting the implementation, reread the copy from the reader’s perspective. Where does the wording assume knowledge you gained from the code? Name the concepts readers would otherwise have to reconstruct. Describe behavior in terms they can recognize.
+After writing or inspecting the implementation, reread the copy from the reader’s perspective. Would this passage still make sense to someone who had never seen an earlier version? Where does the wording assume knowledge you gained from the code? Name the concepts readers would otherwise have to reconstruct. Describe behavior in terms they can recognize.
 
 Does the explanation introduce a concept or distinction that the behavior itself doesn’t require? If so, try describing the operation without it. Even when a sentence is accurate and grammatically sound, consider whether you can express the idea more directly.
 

@@ -8,6 +8,8 @@ Review comments in the requested scope even when their line breaks already read 
 
 Let project policy and the established language-specific convention determine which declarations require documentation, which syntax, tags, or sections they use, and which wrapping and formatting constraints apply. Don’t generalize family-wide coverage or JSDoc syntax from one language or project.
 
+Before judging the grammar of a comment above a function, identify what the comment explains. It might summarize the function for callers, guide test setup, or explain a design decision.
+
 For declaration-level documentation, follow the technical copy workflow’s [evidence requirements](technical-copy.md#evidence) and inspect each declaration’s call sites, declared types, and surrounding comments before composing or propagating wording. Before summarizing a helper’s purpose, check how other code uses any values the helper sets. For a requested module or family pass, complete the in-scope coverage before reviewing the family as a whole.
 
 ## Punctuation Defaults
@@ -16,7 +18,9 @@ Use these defaults only when no project, language, or established local conventi
 
 Use terminal punctuation in documentation comments and docstrings, including tag descriptions. End a declaration summary with a period, even when it consists of a noun phrase.
 
-When a comment explains a step or decision in the surrounding code, state a fact or give an instruction in a complete sentence. A setup comment can describe the behavior a test needs from a stub, even directly above the stub’s declaration, as in “Pause the first fetch until the test releases it.” End each statement or instruction with a period, including an instruction that opens a section. A local exception for explanatory comments requires an explicit style decision or a tool rule. A short section label that simply names a topic may remain a phrase without a period. Preserve the syntax of tool directives and the exact text a lint rule matches, including its punctuation.
+When a comment explains a step or decision in the surrounding code, state a fact or give an instruction in a complete sentence. In usage examples, state what happens automatically and reserve instructions for actions the reader can take. A setup comment can describe the behavior a test needs from a stub, even directly above the stub’s declaration, as in “Pause the first fetch until the test releases it.”
+
+End each statement or instruction with a period, including an instruction that opens a section. A local exception for explanatory comments requires an explicit style decision or a tool rule. A short section label that simply names a topic may remain a phrase without a period. Preserve the syntax of tool directives and the exact text a lint rule matches, including its punctuation.
 
 Omit the final period in runtime descriptions such as Fish `--description` text and completion labels. Keep periods between sentences, even when a line break separates them.
 
@@ -31,6 +35,8 @@ For promises and analogous asynchronous results, describe settlement or completi
 When no project, language, or established local convention governs callable documentation, begin with a third-person present tense verb, as in “Returns success on CI.”
 
 Treat the surrounding symbol, type, and nearby API as context the reader already has, especially in an editor tooltip. Avoid repeating an obvious name, host tool, artifact, parameter explanation, or return type. A comment may share a verb with the function when it still adds purpose or significance beyond the identifier.
+
+Make clear which call does the work. Shortening “Returns a callback that saves the draft” to “Saves the draft” attributes the save to the function that returns the callback.
 
 Mention a parameter in prose only when needed to state an observable consequence. Add dedicated parameter or return documentation only when the user explicitly requests it or when project policy, an established language-specific convention, or an established local convention requires it. Use the language’s established tags or sections.
 
@@ -97,7 +103,9 @@ After editing, rerun the formatter if configured and read the complete comment a
 
 ## Validation
 
-After formatting, read each new or revised comment on its own. For a new comment or an edit that could change a technical claim, verify what it says against the relevant code and its callers. When revising, compare what each version says happens by default, when an exception applies, and what each operation affects.
+On the first pass after formatting, read each new or revised comment on its own. A function’s declaration summary should answer the caller’s question “What can I expect when I call this function?” If the summary tells the implementer to perform a step, replace that instruction with the outcome and any explanation callers need. If only maintainers need to know why the step matters, explain it beside the step.
+
+For a new comment or an edit that could change a technical claim, verify what it says against the relevant code and its callers. When revising, compare what each version says happens by default, when an exception applies, and what each operation affects.
 
 ```sh
 # Creates `$1` and any missing parents, setting standard permissions on `$1`.
@@ -107,6 +115,8 @@ Shortening this to “Creates missing directories with standard permissions” w
 
 Restore a lost condition where the reader needs it. Keep a caller-visible qualification in the declaration summary when omitting it would make the summary misleading. Put a condition that governs an implementation step beside that step. Revise again if a longer comment adds no clarity or necessary information.
 
-When shortening an explanatory comment, ask what change a maintainer might reasonably make without it. Does the revision still explain why that change would be wrong?
+When a comment explains a decision, ask what change a maintainer might reasonably make without it. Does the comment explain why that change would be wrong?
+
+If a decision covers several independent cases, consider each on its own. Would a maintainer understand from the comment why that case matters? When one reason explains them all, state it once.
 
 After propagating wording, check the [line breaks](#line-breaks) at each destination. Where a local wording change is needed, make the smallest edit that reads naturally and preserves the shared meaning and terminology. Review the complete family together after formatting.

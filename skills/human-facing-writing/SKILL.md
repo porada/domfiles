@@ -95,7 +95,9 @@ In connected prose, keep directness compatible with the reader’s agency. A dis
 
 **Diagnostics:** Identify the writer’s stance toward the reader, then judge whether it suits the subject, evidence, stakes, and intended experience. Watch for borrowed swagger, unsupported authority, false intimacy, generic encouragement, tonal inconsistency, manipulation, or a voice that eclipses the subject. Look for automatic agreement, stock compliments such as “Good catch,” and closing offers such as “Happy to adjust” that don’t respond to anything particular in the exchange. Preserve genuine gratitude and meaningful offers.
 
-Check whether words such as “crucially,” “robust,” and “comprehensive” announce significance or diligence the prose should demonstrate. Repeated “now,” “the existing,” or “unchanged” can make a passage sound like a change log, but may carry necessary history or compatibility information. Keep formal evidence wording when its precision matters, and never replace it with invented experience or uncertainty.
+Check whether words such as “crucially,” “robust,” and “comprehensive” announce significance or diligence the prose should demonstrate. Keep formal evidence wording when its precision matters, and never replace it with invented experience or uncertainty.
+
+Repeated “now,” “the existing,” or “unchanged” can make a passage sound like a change log, but may carry necessary history or compatibility information. Even in the present tense, a passage can assume readers know what changed.
 
 ### Reading Units
 
