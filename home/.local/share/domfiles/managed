@@ -68,6 +68,7 @@ managed_links() {
     .domfiles-cold-review \
     .domfiles-prepush \
     .domfiles-prettier-plugins \
+    .domfiles-sequential-push \
     .domfiles-skill-development \
     .domfiles-subagent-delegation \
     .domfiles-super-flow \

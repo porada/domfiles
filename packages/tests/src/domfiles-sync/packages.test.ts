@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import {
 	appendFile,
 	copyFile,
@@ -11,7 +12,7 @@ import {
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
 	CASKS,
@@ -80,6 +81,27 @@ esac
 `;
 
 const PACKAGE_TEST_TIMEOUT = 20_000;
+
+const SKILL_ROOTS = [
+	'.agents/skills',
+	'.claude/skills',
+	'.gemini/config/skills',
+];
+
+const SKILLS = globSync(['*/SKILL.md', '.*/SKILL.md'], {
+	cwd: join(REPOSITORY, 'skills'),
+}).map((entry) => {
+	const source = dirname(entry);
+
+	return { name: source.replace(/^\.(?:domfiles-)?/, ''), source };
+});
+
+function normalizeSkillCount(output: string) {
+	return output.replace(
+		`Updated ${SKILLS.length * SKILL_ROOTS.length} skill links`,
+		'Updated <count> skill links'
+	);
+}
 
 async function createPackageFixture(directory: string) {
 	await createFixture(directory);
@@ -187,6 +209,7 @@ test(
 		const skills = join(directory.path, 'home/.agents/skills');
 		const lockfile = join(directory.path, 'home/.agents/.skill-lock.json');
 		const plugin = join(directory.path, 'home/.vim/plugged/vim-rsi');
+		const expectedNames = SKILLS.map(({ name }) => name).toSorted();
 
 		await mkdir(plugin, { recursive: true });
 		await mkdir(skills, { recursive: true });
@@ -205,6 +228,20 @@ test(
 		);
 
 		expect(result.status).toBe(0);
+
+		for (const root of SKILL_ROOTS) {
+			const path = join(directory.path, 'home', root);
+			const names = await readdir(path);
+
+			expect(names.toSorted()).toStrictEqual(expectedNames);
+
+			for (const { name, source } of SKILLS) {
+				await expect(readlink(join(path, name))).resolves.toBe(
+					join(checkout, 'skills', source)
+				);
+			}
+		}
+
 		expect(result.commands).toMatchInlineSnapshot(`
 			"brew --version
 			brew list --formula
@@ -212,7 +249,7 @@ test(
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
-		expect(result.stdout).toMatchInlineSnapshot(`
+		expect(normalizeSkillCount(result.stdout)).toMatchInlineSnapshot(`
 			"
 			domfiles sync --core · <host>
 
@@ -231,7 +268,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 87 skill links
+			  ✓ Updated <count> skill links
 
 			Packages
 			  ✓ All required packages are present
@@ -248,9 +285,6 @@ test(
 		});
 		await expect(lstat(lockfile)).rejects.toMatchObject({ code: 'ENOENT' });
 		await expect(readdir(plugin)).resolves.toStrictEqual([]);
-		await expect(
-			readlink(join(skills, 'human-facing-writing'))
-		).resolves.toBe(join(checkout, 'skills/human-facing-writing'));
 	}
 );
 
@@ -364,7 +398,7 @@ test(
 			pnpm --dir <directory>/domfiles --loglevel=error install --frozen-lockfile
 			"
 		`);
-		expect(result.stdout).toMatchInlineSnapshot(`
+		expect(normalizeSkillCount(result.stdout)).toMatchInlineSnapshot(`
 			"
 			domfiles sync --core · <host>
 
@@ -381,7 +415,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 87 skill links
+			  ✓ Updated <count> skill links
 
 			Packages
 			  ✓ Installed \`git\`
@@ -518,7 +552,7 @@ test(
 			brew list --cask
 			"
 		`);
-		expect(result.stdout).toMatchInlineSnapshot(`
+		expect(normalizeSkillCount(result.stdout)).toMatchInlineSnapshot(`
 			"
 			domfiles sync --core · <host>
 
@@ -535,7 +569,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 87 skill links
+			  ✓ Updated <count> skill links
 
 			Packages
 			  ✓ All required packages are present
@@ -579,7 +613,7 @@ test(
 			brew install --quiet git
 			"
 		`);
-		expect(result.stdout).toMatchInlineSnapshot(`
+		expect(normalizeSkillCount(result.stdout)).toMatchInlineSnapshot(`
 			"
 			domfiles sync --core · <host>
 
@@ -596,7 +630,7 @@ test(
 			  ✓ Linked ~/.claude/CLAUDE.md
 			  ✓ Linked ~/.codex/AGENTS.md
 			  ✓ Linked ~/.gemini/AGENTS.md
-			  ✓ Updated 87 skill links
+			  ✓ Updated <count> skill links
 
 			Packages
 
