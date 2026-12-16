@@ -15,6 +15,8 @@ Start with the project’s formatting contract. Identify which transformations t
 
 Define the contract in the project’s existing documentation. Describe user-facing behavior alongside the relevant options and examples. Keep maintenance rules in agent instructions and record rationale and accepted limitations in project documentation. Add a separate specification only at the maintainer’s explicit request.
 
+If the plugin defines a Boolean option that defaults to `true`, set `oppositeDescription` to explain what disabling it does. Prettier’s default CLI then lists the `--no-…` flag in its help. Omit the property when the option defaults to `false` or inherits its value from another setting. When reusing an upstream option, preserve its definition.
+
 An explicit change request takes precedence over review or audit wording. Standalone audits and reviews are read-only, subject to **Test defect corrections** for reviews.
 
 ## Isolate Formatting Defects
