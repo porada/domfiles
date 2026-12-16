@@ -1,20 +1,8 @@
 #!/bin/sh
 
-# Updates global skills and Fish plugins.
+# Updates Fish plugins.
 sync_update() (
   sync_select_section Extensions
-
-  if __is_callable pnpm; then
-    __is_ci && sync_run pnpm --version
-    set --
-
-    # Don’t let pnpm install dependencies from uncommitted changes.
-    if ! __domfiles_is_clean; then
-      set -- '--config.verify-deps-before-run=warn'
-    fi
-
-    sync_run pnpm "$@" --dir "$DOMFILES" exec skills update --global
-  fi
 
   if __is_callable fish && __is_fisher_installed; then
     if __is_ci; then

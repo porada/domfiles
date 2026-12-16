@@ -196,7 +196,7 @@ sync_help() {
   ui_line '' 'macos   ' 'Apply preferences and restart affected apps'
   ui_line '' 'migrate ' 'Remove retired files and packages'
   ui_line '' 'setup   ' 'Set up home files, skills, and SSH'
-  ui_line '' 'update  ' 'Update skills and plugins'
+  ui_line '' 'update  ' 'Update Fish plugins'
 }
 
 # Sets up the report before acquiring the lock. A restart adopts the original
@@ -288,17 +288,14 @@ sync_run() (
 
   case "$*" in
     # Either stream may be the only way to show a prompt on the terminal.
-    'brew install '* | 'brew upgrade '* | 'chsh '* | 'pnpm '*' exec skills update '* | 'sudo '*)
+    'brew install '* | 'brew upgrade '* | 'chsh '* | 'sudo '*)
       if __is_stdout_tty || [ -t 2 ]; then
         if [ "$DOMFILES_SUPPRESSED" = true ] && ! __is_ci; then
           sync_detail "Running \`$1\`"
         fi
-        # Both commands print their own status. Only the skills CLI ends its
-        # output with a blank line, even when everything is up to date.
+        # Separate the `brew services` command from its status output.
         case "$*" in
-          'pnpm '*' exec skills update '* | 'sudo '*'/brew services '*)
-            printf '\n'
-            ;;
+          'sudo '*'/brew services '*) printf '\n' ;;
         esac
         status=0
         "$@" || status="$?"

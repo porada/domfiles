@@ -3,7 +3,7 @@
 # Refreshes links, installs missing packages, and checks whether it’s safe to
 # install project dependencies. Only new packages run their setup hooks.
 sync_core() (
-  retire_agent_skill_links
+  retire_agent_skills
   link_domfiles
   install_packages core
 

@@ -9,7 +9,7 @@ import {
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import {
 	createFixture,
@@ -588,6 +588,158 @@ fi
 	}
 );
 
+test('removes the global Vitest skill, its links, and the lockfile after each install', async () => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await useStage(directory.path, 'migrate');
+	const home = join(directory.path, 'home');
+	const skills = join(home, '.agents/skills');
+	const vitest = join(skills, 'vitest');
+	const lockfile = join(home, '.agents/.skill-lock.json');
+	const claude = join(home, '.claude/skills');
+	const antigravity = join(home, '.gemini/config/skills');
+	const domfleet = join(directory.path, 'domfleet');
+
+	const install = async () => {
+		await mkdir(vitest, { recursive: true });
+		await writeFile(join(vitest, 'SKILL.md'), 'Vitest');
+		await writeFile(lockfile, '{"skills":{"foo":{},"vitest":{}}}');
+
+		for (const client of [antigravity, claude]) {
+			await mkdir(client, { recursive: true });
+			await symlink(vitest, join(client, 'vitest'));
+		}
+	};
+
+	const migrate = async () =>
+		runCommand(directory.path, 'domfiles', ['sync', 'migrate']);
+
+	await install();
+	await mkdir(join(skills, 'prose'));
+	await symlink(domfleet, join(skills, 'domfleet'));
+
+	const first = await migrate();
+	const remaining = await readdir(skills);
+
+	expect(first.status).toBe(0);
+	expect(first.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync migrate · <host>
+
+		Home directory
+		  ✓ Removed 2 retired skill links
+		  ✓ Removed ~/.agents/skills/vitest
+		  ✓ Removed ~/.agents/.skill-lock.json
+
+		✓ Sync complete · <time>
+		"
+	`);
+	expect(first.stderr).toBe('');
+	await expect(lstat(lockfile)).rejects.toMatchObject({ code: 'ENOENT' });
+	await expect(readdir(antigravity)).resolves.toStrictEqual([]);
+	await expect(readdir(claude)).resolves.toStrictEqual([]);
+	expect(remaining.toSorted()).toStrictEqual(['domfleet', 'prose']);
+	await expect(readlink(join(skills, 'domfleet'))).resolves.toBe(domfleet);
+
+	const second = await migrate();
+
+	expect(second.status).toBe(0);
+	expect(second.stdout).toMatchInlineSnapshot(`
+		"
+		domfiles sync migrate · <host>
+
+		✓ Sync complete · <time>
+		"
+	`);
+	expect(second.stderr).toBe('');
+
+	await install();
+	const third = await migrate();
+
+	expect(third.status).toBe(0);
+	expect(third.stdout).toBe(first.stdout);
+	expect(third.stderr).toBe('');
+	await expect(lstat(vitest)).rejects.toMatchObject({ code: 'ENOENT' });
+	await expect(lstat(lockfile)).rejects.toMatchObject({ code: 'ENOENT' });
+	await expect(readdir(antigravity)).resolves.toStrictEqual([]);
+	await expect(readdir(claude)).resolves.toStrictEqual([]);
+});
+
+test.each([
+	{
+		expected: ['.skill-lock.json', 'skills'],
+		outcome: 'keeps the Vitest skill and the lockfile',
+		parent: '.agents',
+	},
+	{
+		expected: ['skills'],
+		outcome: 'keeps the Vitest skill but removes the lockfile',
+		parent: '.agents/skills',
+	},
+])('$outcome when `~/$parent` is a symlink', async ({ expected, parent }) => {
+	await using directory = await createTestDirectory();
+	await createFixture(directory.path);
+	await useStage(directory.path, 'migrate');
+	const home = join(directory.path, 'home');
+	const link = join(home, parent);
+	const target = join(directory.path, 'foo');
+	const vitest = join(home, '.agents/skills/vitest');
+	const lockfile = join(home, '.agents/.skill-lock.json');
+
+	await mkdir(dirname(link), { recursive: true });
+	await mkdir(target);
+	await symlink(target, link);
+	await mkdir(vitest, { recursive: true });
+	await writeFile(join(vitest, 'SKILL.md'), 'Vitest');
+	await writeFile(lockfile, '{}');
+
+	const result = await runCommand(directory.path, 'domfiles', [
+		'sync',
+		'migrate',
+	]);
+	const remaining = await readdir(join(home, '.agents'));
+
+	expect(result.status).toBe(0);
+	await expect(readFile(join(vitest, 'SKILL.md'), 'utf8')).resolves.toBe(
+		'Vitest'
+	);
+	expect(remaining.toSorted()).toStrictEqual(expected);
+});
+
+test.each([
+	['.agents', 'skills'],
+	['.agents/skills', ''],
+	['.claude', 'skills'],
+	['.claude/skills', ''],
+	['.gemini', 'config/skills'],
+	['.gemini/config', 'skills'],
+	['.gemini/config/skills', ''],
+])(
+	'preserves skill links when `~/%s` points into a project',
+	async (parent, subdirectory) => {
+		await using directory = await createTestDirectory();
+		await createFixture(directory.path);
+		await useStage(directory.path, 'migrate');
+		const link = join(directory.path, 'home', parent);
+		const project = join(directory.path, 'project');
+		const skills = join(project, subdirectory);
+		const vitest = join(skills, 'vitest');
+		const target = join(directory.path, 'vitest');
+		await mkdir(dirname(link), { recursive: true });
+		await mkdir(skills, { recursive: true });
+		await symlink(project, link);
+		await symlink(target, vitest);
+
+		const result = await runCommand(directory.path, 'domfiles', [
+			'sync',
+			'migrate',
+		]);
+
+		expect(result.status).toBe(0);
+		await expect(readlink(vitest)).resolves.toBe(target);
+	}
+);
+
 test('removes vim-plug and the three retired Vim plugins only once', async () => {
 	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
@@ -695,7 +847,7 @@ test(
 		// Even with vim-plug installed, `sync update` must not launch Vim.
 		await mkdir(autoload, { recursive: true });
 		await writeFile(join(autoload, 'plug.vim'), 'plug\n');
-		await writeExecutable(join(stubs, 'pnpm'), '#!/bin/sh\nexit 0\n');
+		await writeExecutable(join(stubs, 'pnpm'), '#!/bin/sh\nexit 1\n');
 		await writeExecutable(
 			join(stubs, 'fish'),
 			`#!/bin/sh
@@ -743,8 +895,7 @@ fi
 		"
 	`);
 		expect(first.stderr).toMatchInlineSnapshot(`
-		"  $ pnpm --config.verify-deps-before-run=warn --dir <directory>/domfiles exec skills update --global
-		  $ fish --command 'fisher update'
+		"  $ fish --command 'fisher update'
 		"
 	`);
 		expect(second.status).toBe(0);
@@ -868,7 +1019,7 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
 	expect(result.stderr).toBe('');
 });
 
-test('separates skill output from the next command in CI', async () => {
+test('separates Fisher version output from the update command in CI', async () => {
 	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 	await useStage(directory.path, 'update');
@@ -882,11 +1033,14 @@ test('separates skill output from the next command in CI', async () => {
 	const stubs = join(directory.path, 'stubs');
 	await writeExecutable(
 		join(stubs, 'pnpm'),
+		'#!/bin/sh\necho pnpm >> "$COMMAND_LOG"\n'
+	);
+	await writeExecutable(
+		join(stubs, 'fish'),
 		`#!/bin/sh
-if [ "$1" != --version ]; then printf 'Skill output'; fi
+if [ "$2" = "fisher --version" ]; then printf 'Fisher version'; fi
 `
 	);
-	await writeExecutable(join(stubs, 'fish'), '#!/bin/sh\nexit 0\n');
 
 	const result = await runCommand(
 		directory.path,
@@ -896,18 +1050,17 @@ if [ "$1" != --version ]; then printf 'Skill output'; fi
 	);
 
 	expect(result.status).toBe(0);
+	expect(result.commands).not.toContain('pnpm');
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
 		domfiles sync update · <host>
 
 		Extensions
-		  $ pnpm --version
-		  $ pnpm --config.verify-deps-before-run=warn --dir <directory>/domfiles exec skills update --global
-
-		Skill output
-
 		  $ fish --version
 		  $ fish --command 'fisher --version'
+
+		Fisher version
+
 		  $ fish --command 'fisher update'
 
 		✓ Sync complete · <time>

@@ -185,11 +185,13 @@ test(
 		await using directory = await createTestDirectory();
 		const { checkout, env } = await createPackageFixture(directory.path);
 		const skills = join(directory.path, 'home/.agents/skills');
+		const lockfile = join(directory.path, 'home/.agents/.skill-lock.json');
 		const plugin = join(directory.path, 'home/.vim/plugged/vim-rsi');
 
 		await mkdir(plugin, { recursive: true });
 		await mkdir(skills, { recursive: true });
 		await symlink(join(checkout, 'skills/prose'), join(skills, 'prose'));
+		await writeFile(lockfile, '{"skills":{}}');
 
 		const result = await runCommand(
 			directory.path,
@@ -219,6 +221,7 @@ test(
 
 			Home directory
 			  ✓ Removed one retired skill link
+			  ✓ Removed ~/.agents/.skill-lock.json
 			  ✓ Linked ~/.claude/settings.json
 			  ✓ Linked ~/.config
 			  ✓ Linked ~/.curlrc
@@ -243,6 +246,7 @@ test(
 		await expect(lstat(join(skills, 'prose'))).rejects.toMatchObject({
 			code: 'ENOENT',
 		});
+		await expect(lstat(lockfile)).rejects.toMatchObject({ code: 'ENOENT' });
 		await expect(readdir(plugin)).resolves.toStrictEqual([]);
 		await expect(
 			readlink(join(skills, 'human-facing-writing'))

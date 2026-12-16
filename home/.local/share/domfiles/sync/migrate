@@ -1,9 +1,25 @@
 #!/bin/sh
 
-# Removes links to retired agent skills from each client’s skill directory.
-retire_agent_skill_links() (
+# Removes retired skill links and files left by the `skills` CLI.
+retire_agent_skills() (
   sync_select_section 'Home directory'
   removed=0
+
+  # Following a symlink in the path could remove a project’s own skills.
+  set --
+  for directory in \
+    "$HOME/.agents/skills" \
+    "$HOME/.claude/skills" \
+    "$HOME/.gemini/config/skills"; do
+    parent="$directory"
+    while [ "$parent" != "$HOME" ]; do
+      if [ -L "$parent" ]; then
+        continue 2
+      fi
+      parent="${parent%/*}"
+    done
+    set -- "$@" "$directory"
+  done
 
   for name in \
     awesome-vitest-entry \
@@ -27,11 +43,10 @@ retire_agent_skill_links() (
     repository-harmonization \
     subagent-review \
     technical-copy \
-    verify; do
-    for path in \
-      "$HOME/.agents/skills/$name" \
-      "$HOME/.claude/skills/$name" \
-      "$HOME/.gemini/config/skills/$name"; do
+    verify \
+    vitest; do
+    for directory; do
+      path="$directory/$name"
       if [ -L "$path" ]; then
         __suppress __ rm -f "$path"
         removed=$((removed + 1))
@@ -43,6 +58,24 @@ retire_agent_skill_links() (
     sync_changed 'Removed one retired skill link'
   elif [ "$removed" -gt 1 ]; then
     sync_changed "Removed $removed retired skill links"
+  fi
+
+  # The `skills` CLI installed `vitest` under `~/.agents` and linked the other
+  # clients to that copy.
+  if [ -L "$HOME/.agents" ]; then
+    return 0
+  fi
+
+  path="$HOME/.agents/skills/vitest"
+  if [ ! -L "$HOME/.agents/skills" ] && [ -d "$path" ]; then
+    __suppress __ rm -rf "$path"
+    sync_changed "Removed $path"
+  fi
+
+  path="$HOME/.agents/.skill-lock.json"
+  if [ -f "$path" ] || [ -L "$path" ]; then
+    __suppress __ rm -f "$path"
+    sync_changed "Removed $path"
   fi
 )
 
@@ -74,7 +107,7 @@ retire_vim_plugins() (
 # Removes retired files and packages. On Linux, this includes packages that
 # domfiles now installs only on macOS.
 sync_migrate() (
-  retire_agent_skill_links
+  retire_agent_skills
   retire_vim_plugins
 
   sync_select_section Packages

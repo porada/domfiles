@@ -13,6 +13,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`git l`](project/shell-integration.md#git-log-search-coloring) cannot match text across color boundaries.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
+- [Skill migrations](#agent-discovery) remove later global installations of `vitest` and discard the global `skills` CLI lockfile, including entries for other skills.
 - A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-during-the-flow) can remain after a different workflow integrates the task branch.
 
 ## Compatibility
@@ -77,7 +78,9 @@ Antigravity’s [24,000-byte rule limit](https://antigravity.google/docs/rules#s
 
 None of the `skills/` source namespaces is a project-local discovery surface. Project discovery remains backed by `.agents/skills/*`. Hidden source directories keep global skills, including personal overlays, out of `gh skill`’s default repository discovery. Client-specific roots and differing source and installed names motivate the [distributed skill link contract](../skills/.domfiles-skill-development/references/skill-installation.md#distributed-links).
 
-[`sync_migrate`](../home/.local/share/domfiles/sync/migrate) retains retired-name cleanup rather than compatibility aliases so future synchronization leaves each logical skill discoverable once.
+Full sync, `domfiles sync --core`, and `domfiles sync migrate` run the same [skill migrations](../home/.local/share/domfiles/sync/migrate). They remove retired links and avoid compatibility aliases so each skill appears under one name.
+
+Each run also removes the files left by the retired global `skills` CLI installation, including `~/.agents/skills/vitest`, its client links, and the entire `~/.agents/.skill-lock.json` file. The migrations skip paths whose parent directories below `~` are symlinks so they can’t remove skills from a linked project.
 
 ### Claude Agent Integration
 
@@ -238,15 +241,15 @@ Every peer dependency in workspace packages intentionally uses the version `"*"`
 
 With an exact `packageManager` pin at major 12 or newer, pnpm 12 stores that pin in the leading environment document in `pnpm-lock.yaml`. With the default `pmOnFail: download`, every command, including a version query, reconciles its `packageManagerDependencies`. A frozen install fails when this document is missing or stale instead of updating it. The `packageManager` field and both lockfile documents therefore change together during a pnpm major upgrade.
 
-The [repository-scoped command wrappers](#repository-scoped-commands) rely on pnpm’s default `verifyDepsBeforeRun: install` behavior to reconcile missing or outdated project dependencies before executing a command. During synchronization, the [checkout state predicate](#synchronization-checkout-state) determines whether `sync_update` overrides this behavior with `warn`, which reports outdated dependencies and runs the command without installing them. These assumptions require revalidation when the pinned pnpm major version changes or `verifyDepsBeforeRun` is overridden.
+The [`doclint` launcher](#repository-scoped-commands) relies on pnpm’s default `verifyDepsBeforeRun: install` behavior to install missing or outdated dependencies before running the command. Recheck this behavior when the pinned pnpm major version changes or `verifyDepsBeforeRun` is overridden.
 
 ### Repository-Scoped Commands
 
-`doclint` and `skills` intentionally remain in the root `dependencies`. They provide agent-facing or user-facing commands used outside repository development workflows and are therefore runtime dependencies rather than `devDependencies`.
+`doclint` belongs in the root `dependencies` because agents and users run it outside domfiles development.
 
 `doclint` is an ESLint-backed Markdown CLI implemented in [`packages/doclint`](../packages/doclint), not a skill-owned portable script. It uses the domfiles Node.js and pnpm installation rather than dependencies in the repository being checked. Native ESLint configuration and plugins provide its extension mechanism rather than a custom rule runner. Its [usage and coverage](../skills/.domfiles-agent-documentation/references/check-markdown.md) belong to the `agent-documentation` skill.
 
-The corresponding scripts in `home/.local/bin/` are the stable command interfaces. They resolve implementations and dependencies from the domfiles checkout containing the launcher’s resolved location without changing the caller’s working directory, so relative operands and project-scoped operations retain their upstream path semantics. `package.json` and `pnpm-lock.yaml` remain the source of truth for installed versions. Parallel copies through global pnpm state are intentionally unsupported.
+The [`doclint` launcher](../home/.local/bin/doclint) resolves the command and its dependencies from the domfiles checkout that contains the launcher. It preserves the caller’s working directory so relative paths resolve there. `package.json` and `pnpm-lock.yaml` determine the installed versions. Parallel copies through global pnpm state are intentionally unsupported.
 
 The [checkout selection procedure](../AGENTS.md#checkout-command-selection) exercises worktree launchers without changing the provisioned installation or introducing another command interface.
 
