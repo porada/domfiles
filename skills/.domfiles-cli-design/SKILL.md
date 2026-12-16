@@ -11,19 +11,25 @@ metadata:
 
 # CLI Design
 
-A tool earns trust when the person running it can see what they control. Before approving a change, they should understand what their answer will authorize. Afterward, even if the run stopped partway, they should be able to account for what happened. Make it easy to tell at a glance which tool is speaking and whose turn it is to act. An agent reading the run through a pipe needs the same facts in the same order.
+A tool earns trust when the person running it can see what they control. Before approving a change, they should understand what their answer will authorize. Afterward, even if the run stopped partway, they should be able to account for what happened. Make it easy to tell at a glance which tool is speaking and whose turn it is to act. A plain transcript of a live run should preserve the facts and the order in which they appeared.
 
 Use `human-facing-writing` for the wording of messages. Apply the relevant scripting guidance when the task also involves shell code. For a review alone, keep the work read-only. Identify the line or transition that could hide a fact, suggest the wrong action, or leave the reader wondering why the presentation changed.
 
 ## Write the Transcript
 
-Identify the tool at the start of a run report and in any view that can be displayed on its own. Keep prompts, progress, and narration off a stream whose output is data. Preserve documented quiet behavior. Append results as they become available so progress stays legible live and in the log without spinners or redrawing.
+Identify the tool at the start of a run report and in any view that can be displayed on its own. Keep prompts, progress, and narration off a stream whose output is data. Preserve documented quiet behavior.
 
-If a report can show more than one section, use sentence case for the headings even when only one appears. Print each heading just before the first visible item in its section. An empty section leaves no heading or extra space. Announce a slow step as it starts. The announcement itself can open the section, before any output from that step. Keep routine checks visible when they explain a wait or confirm something the reader needs to know.
+Announce slow work as it starts wherever the tool reports progress. Append results to a live report as they become available, without spinners or redrawing. A reporter that generates a document can collect the results and write the complete report in a stable order.
 
-For live terminal output from another program, keep it connected to the reader’s original terminal so color, progress, prompts, and Ctrl-C work as usual. Separate known output, including prompts, from the tool’s narration with a blank line on each side. If the program might stay silent, mark the handoff and return in the narration without reserving space.
+If a report can show more than one section, use sentence case for the headings even when only one appears. Print each heading just before the first visible item in its section. An empty section leaves no heading or extra space. A slow step’s announcement can open the section, before any output from that step. Keep routine checks visible when they explain a wait or confirm something the reader needs to know.
 
-When relaying output that doesn’t depend on a terminal, use the same spacing. Wait for the first byte before printing the first blank line. Pass the text through unchanged and without delay. A silent program leaves no extra space.
+When checks run concurrently, a single progress announcement can introduce the group. Print each result together with its supporting lines and any heading it introduces. Identify a section again whenever it resumes, even if its only item so far was an announcement.
+
+When checks share a destination, let only one at a time stream another program’s output there. If the source might be unclear, name the check at the terminal handoff or just before relaying the first byte.
+
+For live terminal output from another program, keep it connected to the reader’s original terminal so color, progress, prompts, and Ctrl-C work as usual. Keep other checks from writing to the terminal during the handoff. Separate known output, including prompts, from the tool’s narration with a blank line on each side. If the program might stay silent, mark the handoff and return in the narration without reserving space.
+
+When relaying output that doesn’t depend on a terminal, use the same spacing. Wait for the first byte before printing the first blank line. From then until the relay ends, hold back other checks’ output for that destination. Pass the program’s text through unchanged and without delay. A silent program leaves no extra space.
 
 For non-interactive work where only failures need attention, consider capturing stdout and stderr together. First confirm that the command won’t prompt and that it’s safe to hide everything a successful run prints, including warnings. Log the command as it starts when command echoes are enabled. Show the combined diagnostics only on failure, including any advice on how to recover. Preserve the command’s exit status.
 
@@ -39,7 +45,7 @@ Choose the emphasis of each line by what it asks of the reader. Findings that ne
 
 Make clear what each check’s status covers. Mark a check as passing only when every required condition holds. If one fails, keep useful observed values visible and explain the problem beside or beneath the affected item. Keep the results of independent checks distinct.
 
-Give comparable results a consistent alignment across sections. Use columns when readers compare values down a list. If long names crowd those values at the available width, stack the details under each result with a common left edge. An unexplained shift suggests a difference between otherwise similar results. Consistency makes a deliberate break recognizable when the reader’s role changes.
+Give comparable results a consistent alignment across sections. Use columns when readers compare values down a list. Before printing the first row, decide how wide shared columns will be and how to handle overflow. For example, show an exceptionally long name in full above its details. If long names routinely crowd the values at the available width, stack the details under each result with a common left edge. An unexplained shift suggests a difference between otherwise similar results. Consistency makes a deliberate break recognizable when the reader’s role changes.
 
 When spacing is enough to set columns apart, omit marks that serve only as separators. Keep placeholders that tell readers a value is unavailable. In running text, separators can help readers distinguish one fact from another.
 
@@ -65,11 +71,17 @@ Address the reader directly and start each step with the action. End an instruct
 
 ## Try the Design in the Reader’s Terminal
 
-Use realistic wording and simulated outcomes to exercise the affected paths without changing real state. For a new design, cover success, warning, failure, confirmation, and refusal wherever the tool supports them. Preview the output at the reader’s usual width and again in a narrow window.
+Use realistic wording and simulated outcomes to exercise the affected paths without changing real state. For a new design, cover success, warning, failure, confirmation, and refusal wherever the tool supports them. Preview the output at the reader’s usual width and again in a narrow window. A static transcript can suffice for a small wording change.
 
-For a substantial new report or a substantially revised layout, run a prototype of the whole report before implementation. Simulate representative outcomes at both widths to see what stands out first and which details repeat needlessly.
+For a substantial new report or redesign, run a prototype of the whole report before implementation. Show it to the reader while layout decisions are open. When the client supports interactive previews, let the reader switch between representative outcomes, widths, and output modes to see what stands out first and which details repeat needlessly. Otherwise, share transcripts of the prototype.
+
+Use the tool’s own renderer with simulated inputs where practical. Make the preview match the terminal’s typography, spacing, color, and emphasis. Keep controls outside the simulated output. When timing matters, a replay can show what the reader sees while waiting and when the first useful result appears.
+
+Keep the sample data fixed when comparing widths, verbosity levels, or reporters. Reporters can vary the order and level of detail to suit their readers. Check that the findings, their severity, the verdict, and the command’s exit status agree across reporters.
 
 If an affected path runs another program, choose a safe way to run it or use a stand-in. Try noisy, silent, and failing commands with command echoes both visible and hidden where supported. Check the [spacing around output](#write-the-transcript). Silence should leave no stray blank lines or empty headings.
+
+Where possible, have a background check finish just before a terminal handoff or the first relayed byte. Can the reader tell which check the program’s output belongs to? Try again with the background check finishing midway through the output. Verify that its result waits until the handoff or relay ends and that the program’s output arrives without delay.
 
 For live terminal output, compare the program running directly and through the tool in the same terminal. Check that color, progress, and prompts still work. Where relevant, press Ctrl-C in both runs and check what stops and what continues.
 
@@ -80,6 +92,10 @@ Separately, redirect the streams that carry messages in each run. For live outpu
 Read the plain transcript in order. Find the first item that needs attention and identify the scope of any proposed change.
 
 As the report scrolls, check that neighboring headings are short and parallel. For slow steps, check that the announcement appears at the start and live output reaches the reader as it arrives. Look for stray headings or blank lines when a section is empty.
+
+Let concurrent checks finish out of order. Where sections can alternate, arrange for a result to appear in an earlier section after another has opened. If announcements can open sections, also try opening two before the first section gets a result. Check that each result stays together and clearly belongs to the right section. Compare the plain transcript with the live output from the same run to verify the order.
+
+For shared columns, try a long name that first appears in a later section and one that exceeds the column width. At both window widths, check that neither shifts the other columns.
 
 Check line breaks at both widths. If a short explanation leaves one word stranded on the next line, try wording that fits on one line. Check that commands, unbroken paths, and URLs wider than the window stay intact in the plain transcript.
 
