@@ -28,9 +28,11 @@ Choose the mode for the requested writing task. An explicit change takes precede
 
 Apply [Editorial Boundaries](#editorial-boundaries) and select any [specialized route](#specialized-routes) before composing or evaluating the writing. Use [Writing Principles](#writing-principles) for the requested work, [Revision and Review](#revision-and-review) for the applicable checks, and [Delivery](#delivery) for the result.
 
+When wording is accurate, clear, concise, and consistent with the applicable conventions, keep it unless you can identify a concrete benefit to the reader from changing it. Preferring an equally good phrasing isn’t enough. Apply this test on every pass, including revisions of your own drafts.
+
 For connected prose, choose the lightest process that can produce a sound result. Infer ordinary choices from context rather than turning them into an intake interview. Keep analysis, outlines, notes about reading units, and diagnostic labels internal unless the user asks for them or a material decision requires review.
 
-For that work, when writing changes are authorized, draft or revise before trying to optimize every dimension. Then use later passes for the few changes that materially improve the intended reading experience. Stop once the prose fulfills its purpose, intended reader experience, and the user’s request. Exhaustive alternatives, low-impact polish, and theoretical perfection don’t justify delaying delivery.
+For that work, when writing changes are authorized, draft or revise before trying to optimize every dimension. Then use later passes for the few changes that materially improve the intended reading experience. Stop once the prose serves its purpose, gives readers the intended experience, and meets the user’s request. Exhaustive alternatives, low-impact polish, and theoretical perfection don’t justify delaying delivery.
 
 ## Editorial Boundaries
 

@@ -22,6 +22,8 @@ When describing current behavior in documentation, source comments, or test titl
 
 Keep historical context when the change itself is the subject or when readers need it to judge compatibility, plan a migration, or make another decision today. Otherwise, leave superseded behavior, rejected alternatives, and implementation history to commit messages.
 
+In documentation and source comments, omit version numbers for behavior shared by all supported releases unless doing so would change the claim or the reader’s decision. Keep version numbers that mark compatibility boundaries, identify release-specific behavior, or limit a claim to the release the evidence covers.
+
 Preserve exact literal tokens. Don’t retain a category term solely because a parser, grammar, protocol, implementation, standard, or upstream tool treats it as canonical. When direct wording preserves the complete meaning and scope, name what the reader supplies, sees, or does.
 
 Apply the [code token convention](../SKILL.md#technical-text) only when the prose refers to a value as a path, identifier, option, format, or another code token. A word that matches a symbol name does not require identifier formatting for that reason alone.
