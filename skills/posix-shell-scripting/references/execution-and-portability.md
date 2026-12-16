@@ -55,9 +55,17 @@ Use direct status control flow when successful empty output or partial output on
 
 Don’t probe for and enable optional `pipefail` behavior when correctness depends on it. Either establish the required semantics for every target or restructure the operation so each important status is checked independently.
 
-## Background Jobs
+## Background Jobs and Cancellation
 
 Capture `$!` immediately after each background command. Wait for every recorded PID explicitly, and define how multiple failures combine. `wait` without operands doesn’t provide a useful per-operation failure policy.
+
+With job control off, the shell starts background commands with `SIGINT` and `SIGQUIT` set to be ignored. A trapped signal can interrupt `wait` while the child is still running.
+
+When an interrupt should cancel the operation, test under each target shell with stand-ins for the commands the script runs. Isolate the test from unrelated processes. Start the script with the signal settings it inherits in normal use. Launching it with `&` in a test harness can make it ignore the interrupt you’re testing.
+
+While work is in progress, send the interrupt to the same processes the caller would target. For example, Ctrl-C normally signals the foreground process group, while a caller may signal only the parent. Before test cleanup, verify that the script, its workers, and their child processes have stopped.
+
+If the script retries or tries a fallback on failure, have a stand-in handle the interrupt and return a status that normally triggers that response. Check that no retry or fallback starts after cancellation.
 
 ## Official Sources
 
