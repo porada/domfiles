@@ -1,6 +1,6 @@
 # Maintain Global Instructions
 
-## Choose the Owner and Section
+## Decide Where Guidance Belongs
 
 Use **Shared agent instructions** to decide whether a rule belongs in domfiles’ `.agents/GLOBAL.md`. Define each grant that isn’t specific to one project, with its limits, in the global source, even when only one skill uses it or it changes a public skill’s behavior. Put a project-specific grant in that project’s `AGENTS.md`. A command-only skill may state in its entrypoint what the user asks the host to do by invoking it.
 
@@ -24,7 +24,7 @@ Cite the rule that owns a limit. Keep a safeguard for data, credentials, or publ
 
 When a requirement depends on a particular client or model family, name it and make clear how the rule applies elsewhere. Include version details only when the decision depends on them.
 
-## Check the Change
+## Validate Global Instruction Changes
 
 When rewording, merging, or moving a rule, identify the sentence that carries each removed sentence’s meaning. Check conditions, exceptions, and limits supplied by the old label, parent, and section as well as by the text itself.
 

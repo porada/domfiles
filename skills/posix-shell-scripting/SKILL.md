@@ -52,7 +52,7 @@ Keep a POSIX target in POSIX `sh` plus its established utilities. Do not invoke 
 
 Changing the implementation language or interpreter is an architecture change. Proceed only when the task explicitly authorizes that boundary. If the required behavior can’t be expressed safely, clearly, and proportionately in POSIX shell, establish that the proposed runtime is already a target dependency, then ask the user whether to change languages.
 
-### Choose the Smallest Boundary
+### Choose How Scripts Handle Data, Options, and Errors
 
 Prefer direct arguments and streams to scalar reparsing, process indirection, or files. Introduce a temporary resource only when the need satisfies the [temporary resource criteria](references/resources-and-recovery.md#temporary-resources). Another language or an unestablished shell extension isn’t an alternative to a temporary resource that the contract genuinely requires.
 

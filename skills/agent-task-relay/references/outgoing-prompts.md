@@ -1,6 +1,6 @@
 # Outgoing Prompts
 
-## Compose the Relay
+## Compose Relay Prompts
 
 A relay carries an assignment or established evidence into another conversation. Make its purpose, authority, and expected result clear. Let the receiving action determine which requirements apply.
 
@@ -45,7 +45,7 @@ When delivering revised prompt text, return each affected prompt in full, or the
 
 For a follow-up in an established conversation, send the new request, changed constraints, and only the evidence or dispositions needed for it. Don’t replay unchanged roles, boundaries, validation, or history. When retained context is uncertain, supply a self-contained handoff and use it as the reference point for later turns. A session identifier alone doesn’t establish retained context. A material change to an external assignment’s target, scope, or effects returns to [Assign Work](#assign-work) to establish authorization.
 
-## Deliver the Prompt
+## Deliver Prompts
 
 Execution belongs to the owning workflow. Before returning a live assignment for dispatch, establish that the selected interface can supply the required session context. A thread creation capability alone doesn’t establish that the interface supports the intended handoff.
 

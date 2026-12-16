@@ -1,6 +1,6 @@
 # Cold Review
 
-## Resolve the Review
+## Define Review Scope
 
 Resolve the target and overrides from the invocation and conversation. A direct invocation defaults to the current task’s commits and pending changes. Ask for the intended target if the conversation does not establish it. On direct invocation, use global **Review workflow requests** and show the user the target’s complete commit messages before starting. Quote existing messages verbatim and label drafts for pending work as proposed. When another workflow calls this skill, retain its authority, title, review groups, dependencies, and validation requirements. Coordinate the review in the invoking thread. Use `subagent-review-flow` for shared coordination and both `sensible-commit-flow` and `dom-sensible-commit-flow` for commit operations.
 
@@ -8,15 +8,15 @@ Honor read-only and no-commit limits. For a read-only review, resolve disputes a
 
 Each repository and target checkout pair forms one review unit. Default to one group of whole commits per unit. Honor explicit grouping. Split independent work only when each group can cover its interactions and the split saves time. Keep comparison sources separate from review targets. Account for all selected changes, including pending work to prepare, and preserve dependencies and checks across groups and repositories. Complete each group’s prerequisite validation before dispatch. Each group owns its reviewer, commit list, findings, and cycle count.
 
-## Prepare the Committed Target
+## Prepare Commits for Review
 
 Commit task-owned uncommitted changes required by the group before its cold review. Apply the established commit authority and global **Commit corrections** policy. Coordinate Git operations across groups sharing a repository so they preserve live review targets and unrelated work.
 
-Identify the exact commits forming the group’s committed target, all within the group’s repository. Include applicable task-owned fixups and corrections without including unrelated intervening commits. Verify their relationships rather than relying solely on matching subjects. Check these commits against the work assigned to this group. Keep other groups’ pending work in the review record until [completion](#complete-the-review).
+Identify the exact commits forming the group’s committed target, all within the group’s repository. Include applicable task-owned fixups and corrections without including unrelated intervening commits. Verify their relationships rather than relying solely on matching subjects. Check these commits against the work assigned to this group. Keep other groups’ pending work in the review record until [completion](#confirm-review-completion).
 
 Keep the selected commit list in history order. Do not rewrite history merely to reduce it to one SHA. Retain the selected committed target and its changes in the shared review record.
 
-## Run a Cold Review Cycle
+## Run Each Cold Review Cycle
 
 Start a fresh reviewer through the selected execution interface, using the cold review profile and title from `super-review`’s reviewer defaults. Do not inherit the coordinator’s conversation or supply implementation history, earlier review results, or a context handoff.
 
@@ -50,7 +50,7 @@ If the reviewer and coordinator are in different T3 Code environments, add `` in
 
 Retain the initial response for [repeat accounting](#repeat-when-required). Use the shared review process for findings and disputes throughout the cycle.
 
-Apply authorized corrections and accepted opportunities under the governing policies. Validate and record them through the commit workflow, then send the applicable review prompt for the complete current committed target through the shared reviewer-continuity process. Resume the same conversation when available and permitted. For a required fresh session, preserve the independent initial assessment and predecessor reconciliation under [Replace a Cold Reviewer](#replace-a-cold-reviewer), with successor counting governed by the shared continuity rules.
+Apply authorized corrections and accepted opportunities under the governing policies. Validate and record them through the commit workflow, then send the applicable review prompt for the complete current committed target through the shared reviewer-continuity process. Resume the same conversation when available and permitted. For a required fresh session, preserve the independent initial assessment and predecessor reconciliation under [Replace Cold Reviewers](#replace-cold-reviewers), with successor counting governed by the shared continuity rules.
 
 Continue until no findings remain standing and all required verification is complete. Discussion messages may contain the evidence necessary to resolve a dispute. Subsequent commit-review requests retain the prompt forms above.
 
@@ -64,9 +64,9 @@ When that count is at least five, finish resolving the current cycle before star
 
 Findings first raised during follow-ups do not affect this count.
 
-## Replace a Cold Reviewer
+## Replace Cold Reviewers
 
-Use the shared replacement process while preserving an independent initial assessment. Start the replacement with only the applicable [current-commit prompt](#run-a-cold-review-cycle).
+Use the shared replacement process while preserving an independent initial assessment. Start the replacement with only the applicable [current-commit prompt](#run-each-cold-review-cycle).
 
 Retain the current cycle number, outstanding obligations, and established repeat requirement. A replacement does not count as a repeated cold review.
 
@@ -78,11 +78,11 @@ Keep predecessor evidence with the coordinator until the replacement has indepen
 
 Once a group starts, retain its identity through corrections and follow-ups. Update its target for affected work and new interactions, allowing overlap with other groups when needed. Add groups for independently added scope. Keep existing groups’ reviewer continuity, cycle counts, and repeat obligations.
 
-When a change affects a group’s reviewed result or integration boundaries, complete any prerequisite follow-ups from the caller, [prepare the updated committed target](#prepare-the-committed-target), and resume the latest valid reviewer through the shared continuity process with the applicable [current-commit prompt](#run-a-cold-review-cycle). This also applies after a group has cleared.
+When a change affects a group’s reviewed result or integration boundaries, complete any prerequisite follow-ups from the caller, [prepare the updated committed target](#prepare-commits-for-review), and resume the latest valid reviewer through the shared continuity process with the applicable [current-commit prompt](#run-each-cold-review-cycle). This also applies after a group has cleared.
 
 Continuing a reviewer role through the shared continuity process does not create a new numbered cycle or reset initial-response accounting. Superseded reviewer instances remain history.
 
-## Complete the Review
+## Confirm Review Completion
 
 Account for every selected change in the cleared committed targets and their integration boundaries, every required repeat, and validation across groups and repositories. Report the resulting commits, any deferrals the caller permits, and material limitations. Claim clearance only for the work it covers.
 

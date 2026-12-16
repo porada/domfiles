@@ -1,6 +1,6 @@
 # Super Push
 
-## Identify the Outgoing Commits
+## Identify Outgoing Commits
 
 Start with the invoking agent’s task, including its uncommitted work. If the task spans repositories, establish which one the user intends to publish. Preserve review dependencies across repositories.
 
@@ -18,7 +18,7 @@ Check publication readiness for every outgoing commit, including the selected ti
 
 Respect explicit exclusions, outstanding findings, and work another agent is actively revising. Resolve findings within scope. When a correction needs coordination with another task’s owner, use an already authorized channel or bring the decision to the user. If an outgoing commit must stay local, continue independent review work and report what still prevents the push.
 
-## Review and Prepare the Series
+## Review and Prepare Commits
 
 Read and apply `super-review`’s entrypoint from the same installed skills root. Pass it the task worktree, resolved review target, local integration plan, and authority from **Review workflow requests**. Use its default review stages unless the user selects otherwise. An explicit read-only or local-only limit applies throughout.
 
@@ -30,7 +30,7 @@ Hold the push while any outgoing commit’s subject starts with an autosquash ma
 
 Review the resulting task commits. For every other commit in the selected outgoing range, obtain any stage coverage still needed for that commit or its interactions. Reassess any coverage affected by a revised series.
 
-## Push the Reviewed Tip
+## Push Reviewed Commits
 
 After the selected review clears, identify the exact reviewed tip containing the task’s intended changes. A review limited to uncommitted changes ends at the local result. If newer work descends from the reviewed tip, push only through that tip. If the local branch has lost the reviewed tip, establish which commits still belong to the task and refresh affected clearance.
 

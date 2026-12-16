@@ -12,7 +12,7 @@ A review should lead to a clear resolution, not stop at a list of findings.
 
 This skill coordinates independent reviewers, their communication, and the resolution of their findings. It keeps review decisions tied to evidence while preserving the calling workflow’s scope, authority, and selected review stages.
 
-## Bound the Review
+## Define Review Scope
 
 As a reviewer, follow the [Reviewer Contract](references/reviewer-contract.md) to assess the target and report your findings.
 
@@ -22,7 +22,7 @@ The calling workflow selects reviewers and stages. This skill owns their review 
 
 The coordinator owns the review record, reviewer lifecycle, result collection, findings validation, and integration. Review-only work remains read-only. During authorized implementation, correct only findings covered by the existing task authority.
 
-When authoring or revising a reusable prompt for ordinary assignments, follow [Prepare the Review](#prepare-the-review) for assignment requirements. Use placeholders for target-specific values and write the requirements of the [Reviewer Contract](references/reviewer-contract.md) into the prompt itself. When the calling workflow limits a prompt form to a named artifact, write or revise the form using only what the workflow specifies. Preserve any wording the caller fixes and add no reporting requirements or context to that form. Don’t select an execution interface, dispatch the prompt, or start a review unless separately requested.
+When authoring or revising a reusable prompt for ordinary assignments, follow [Prepare for Review](#prepare-for-review) for assignment requirements. Use placeholders for target-specific values and write the requirements of the [Reviewer Contract](references/reviewer-contract.md) into the prompt itself. When the calling workflow limits a prompt form to a named artifact, write or revise the form using only what the workflow specifies. Preserve any wording the caller fixes and add no reporting requirements or context to that form. Don’t select an execution interface, dispatch the prompt, or start a review unless separately requested.
 
 ## Establish Reviewer Continuity
 
@@ -30,11 +30,11 @@ Before selecting an execution interface, establish its supported lifecycle and c
 
 Resume the same conversation when available and permitted, with prior findings, rationale, objections, and dispositions retained. A matching provider, model, or identifier alone doesn’t establish retained context. Distinguish top-level threads from delegate tasks when interpreting host rules. Read retained top-level conversations and reopen them when required. A completed turn or settled thread alone doesn’t require replacement.
 
-When the required conversation can’t continue, use [Continue in a Fresh Session](references/reviewer-continuity.md#continue-in-a-fresh-session) if the prior evidence supports a handoff. Use [Recover Reviewer Continuity](references/reviewer-continuity.md#recover-reviewer-continuity) for unavailable reviewers or missing material evidence. A replacement isn’t retained conversation context.
+When the required conversation can’t continue, use [Transfer Reviews to Fresh Sessions](references/reviewer-continuity.md#transfer-reviews-to-fresh-sessions) if the prior evidence supports a handoff. Use [Recover Reviewer Continuity](references/reviewer-continuity.md#recover-reviewer-continuity) for unavailable reviewers or missing material evidence. A replacement isn’t retained conversation context.
 
-Before selecting an interface that requires fresh sessions for follow-ups, apply [Reviewer Continuity](references/reviewer-continuity.md). Record material capability limits before dispatch. If neither resumption nor transfer is permitted, an authorized initial assessment may still run when the caller’s requirements allow it, with follow-up and completion limited under [Complete the Review](#complete-the-review).
+Before selecting an interface that requires fresh sessions for follow-ups, apply [Reviewer Continuity](references/reviewer-continuity.md). Record material capability limits before dispatch. If neither resumption nor transfer is permitted, an authorized initial assessment may still run when the caller’s requirements allow it, with follow-up and completion limited under [Confirm Review Completion](#confirm-review-completion).
 
-## Prepare the Review
+## Prepare for Review
 
 Before dispatching the initial assessment, settle any known open decisions about the target’s intended behavior. Ask the user only for decisions that the available evidence and existing authority can’t settle. Finish any validation of the target you have started or intend to rely on for the reviewed state, and account for its results before dispatch.
 
@@ -54,17 +54,17 @@ Before dispatching a follow-up, verify the target against the recorded reviewed 
 
 Include every selected reviewer in the stage’s initial round. Collect every participating role’s report, using the readiness notice or a host wait when available. Record the state each report covers, even if the target changed before the report arrived. Validate findings as they arrive, including findings reported before an assessment finishes. Reconcile later reports with earlier findings and corrections, merging duplicates without losing their originating roles or distinct issues. An early finding or correction does not replace the reviewer’s completed assessment.
 
-When a report and the available evidence leave any material disposition uncertain, seek clarification through a channel the caller permits. If no permitted channel can provide the clarification, leave the disposition unsettled and use the [limited-review endpoint](#complete-the-review). Keep affected findings standing and any unconfirmed clearance outstanding.
+When a report and the available evidence leave any material disposition uncertain, seek clarification through a channel the caller permits. If no permitted channel can provide the clarification, leave the disposition unsettled and use the [limited-review endpoint](#confirm-review-completion). Keep affected findings standing and any unconfirmed clearance outstanding.
 
 Record decisions reviewers return separately from findings. Settle each under existing authority before accepting any clearance it affects. Ask the user when a decision exceeds that authority. If the resolution changes a requirement, refresh the affected review under [Coordinate Fixes and Re-Review](#coordinate-fixes-and-re-review).
 
 Batch corrections and their verification by default to avoid repeated validation and follow-ups. An authorized correction or its required reviewer exchange may proceed before other reports arrive when its scope is stable, it offers a clear practical benefit, and it preserves ongoing assessments. Otherwise, accumulate findings for the batch while continuing independent investigation and dispute resolution. Wait until a reviewer’s own independent assessment is complete before sending it corrections, disputes, or other follow-up context.
 
-During a review round, run independent assessments, reassessments, and validation concurrently when the expected time saved justifies coordination and available capacity supports it. An initial assessment may join concurrent work once its [dispatch requirements](#prepare-the-review) are met. Before overlapping work, establish that it preserves the other assessments’ targets, baselines, relevant inputs, and integration boundaries. Separate files or repositories alone do not establish independence. A named immutable commit can remain a valid review target while corrections are prepared, but checks against a changing working tree do not establish that commit’s behavior. Defer mutations that would disturb a live assessment or make its target ambiguous, including through shared configuration or broader invariants. When independence is uncertain, wait only for the affected work.
+During a review round, run independent assessments, reassessments, and validation concurrently when the expected time saved justifies coordination and available capacity supports it. An initial assessment may join concurrent work once its [dispatch requirements](#prepare-for-review) are met. Before overlapping work, establish that it preserves the other assessments’ targets, baselines, relevant inputs, and integration boundaries. Separate files or repositories alone do not establish independence. A named immutable commit can remain a valid review target while corrections are prepared, but checks against a changing working tree do not establish that commit’s behavior. Defer mutations that would disturb a live assessment or make its target ambiguous, including through shared configuration or broader invariants. When independence is uncertain, wait only for the affected work.
 
 Keep outstanding assessments in their original round. Record the updated target and remaining obligations for an early follow-up without restarting that round or resetting replacement, recovery, or disagreement limits. Account for intervening changes before accepting a report or reusing clearance under [Coordinate Fixes and Re-Review](#coordinate-fixes-and-re-review). Do not close a round while required reports remain outstanding.
 
-If a participating reviewer becomes unavailable, record the absent report and follow [Recover Reviewer Continuity](references/reviewer-continuity.md#recover-reviewer-continuity). Use the [limited-review endpoint](#complete-the-review) when bounded recovery can’t restore the required participation.
+If a participating reviewer becomes unavailable, record the absent report and follow [Recover Reviewer Continuity](references/reviewer-continuity.md#recover-reviewer-continuity). Use the [limited-review endpoint](#confirm-review-completion) when bounded recovery can’t restore the required participation.
 
 ## Resolve Disagreements
 
@@ -100,11 +100,11 @@ While findings remain standing, select reviewers whose findings need reassessmen
 
 If resolving a finding requires changing the intended behavior, specification, or scope, settle that decision under existing authority before follow-up. Ask the user when the decision exceeds that authority. When the target or its requirements change beyond an ordinary correction, the calling workflow selects the latest applicable reviewer roles. Refresh their target and baseline. A stage that was not selected doesn’t become required merely because another stage needs follow-up.
 
-Tell affected reviewers which requirement changed. Preserve any caller-fixed prompt exactly. In that case, rely on the requirement stated in the reviewed artifact or convey it through another channel the caller permits. If neither route is available, leave clearance for that requirement outstanding and report the coverage gap at the [limited-review endpoint](#complete-the-review).
+Tell affected reviewers which requirement changed. Preserve any caller-fixed prompt exactly. In that case, rely on the requirement stated in the reviewed artifact or convey it through another channel the caller permits. If neither route is available, leave clearance for that requirement outstanding and report the coverage gap at the [limited-review endpoint](#confirm-review-completion).
 
 Resume selected reviewers through [Establish Reviewer Continuity](#establish-reviewer-continuity). Validate each follow-up finding’s origin against the state covered by the report and the state the same role last assessed. When the report omits the origin, classify it from the available evidence and retain any uncertainty.
 
-### Apply the Stall Rule
+### Detect and Resolve Review Stalls
 
 For each reviewer role, consider its follow-up reports in order, continuing the same count when a successor takes over. Include each report that assesses at least one correction. Early follow-ups enter the sequence individually even when several fall within the same review round. A report that assesses no correction, such as a reassessment limited to a dispute, leaves the sequence unchanged.
 
@@ -112,7 +112,7 @@ A report in that sequence qualifies if at least one validated finding shows that
 
 When an approach stalls, diagnose why the corrections keep failing and change the approach within existing authority before the next follow-up. After that change, restart that role’s stall count at zero. A change of approach made without a stall leaves the count unchanged. Preserve applicable execution, retry, recovery, and disagreement limits across sessions. Continue productive correction work without an arbitrary cap on follow-ups, and report any genuine boundary or necessary user decision.
 
-## Complete the Review
+## Confirm Review Completion
 
 Before completing the review, settle all decisions returned by reviewers and finish any required verification. Require a no-standing-findings result from every reviewer role selected for the current stage, or its recorded replacement, supported by evidence valid for that stage’s resulting scope. A role clears a standing finding through a verified correction or an accepted dispute resolution. Coordinator disposition or another reviewer’s clean report can’t substitute for its clearance.
 

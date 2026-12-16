@@ -1,12 +1,12 @@
 # Sequential Push
 
-## Plan the Pushes
+## Plan Push Batches
 
 Record the current branch and tip at invocation. Verify the destination repository and branch. Check the remote tip or confirm its absence. Preserve local work, history, and tracking settings unless the user authorizes changes.
 
 Record the final commit to publish separately from the local tip. Whenever the user sets or changes a publication limit, such as keeping `HEAD` local, resolve it to a commit on the local tip’s first-parent history. Ask if the limit doesn’t identify exactly one such commit.
 
-If this conversation has an unfinished run for the same repository and branch, [resume it](#resume-an-unfinished-run). Otherwise, start a new run with the local tip as the default. Only on a new run, stop and report if the destination already contains the agreed final commit.
+If this conversation has an unfinished run for the same repository and branch, [resume it](#resume-unfinished-runs). Otherwise, start a new run with the local tip as the default. Only on a new run, stop and report if the destination already contains the agreed final commit.
 
 If the branch doesn’t track the destination or the remote branch is absent, confirm the destination and outgoing range before pushing. Include the proposed base for branch creation. Reuse explicit confirmation of those details for this run.
 
@@ -17,11 +17,11 @@ Walk the agreed final commit’s first-parent history oldest first. Select commi
 - **Without SHAs**, push each eligible commit separately.
 - **With SHAs**, push through each supplied commit in turn, then push the remainder through the agreed final commit together. Resolve all SHAs before pushing. Accept unambiguous abbreviations. Require distinct eligible commits in history order. Ask for corrections to invalid boundaries.
 
-## Resume an Unfinished Run
+## Resume Unfinished Runs
 
 If planning stopped, finish it. Keep agreed batches unless the user supplies SHAs or changes the publication limit. In either case, [replan the unpublished commits](#select-batches) through the current local tip unless an explicit limit applies. New batch boundaries alone don’t change an explicit limit.
 
-[Reconcile changes](#handle-changes-during-the-run) and finish outstanding CI checks in push order, even if nothing remains to push.
+[Reconcile changes](#handle-branch-and-remote-changes) and finish outstanding CI checks in push order, even if nothing remains to push.
 
 After a failure or cancellation, check whether a rerun passed. If CI is still cancelled, hold further pushes and ask how to proceed.
 
@@ -32,7 +32,7 @@ Passing CI for the fix clears the failure. If no CI applies to the fix, pause an
 ## Push and Verify Each Batch
 
 1. Verify fast-forward ancestry or agreed branch creation. Under **Git publication**, push only the exact batch tip to the agreed branch, conditional on the expected remote tip or absence. Exclude tags.
-2. Verify the update and resulting tip. If another push got there first, [reconcile the change](#handle-changes-during-the-run), including on a stale tip rejection or an unexpected “up to date” result. Stop on other rejections or uncertain outcomes.
+2. Verify the update and resulting tip. If another push got there first, [reconcile the change](#handle-branch-and-remote-changes), including on a stale tip rejection or an unexpected “up to date” result. Stop on other rejections or uncertain outcomes.
 3. [Check CI](#check-ci) only after each actual push, including the last.
 
 ### Report Progress
@@ -45,13 +45,13 @@ Retain each update’s previous and resulting tips, CI outcome, and available ru
 
 Immediately after the push, identify all expected checks, even if some have passed. Check workflow triggers and filters at the pushed commit and any applicable skip instructions such as `[skip ci]`. Look for relevant external CI results on the previous remote tip or agreed base.
 
-Count only checks triggered by this push on this branch and commit. Include code scanning even when the event is `dynamic`. Ignore suites with no runs, intentionally skipped checks, and unrelated automation such as Dependabot. If no CI applies, proceed immediately unless [recovering from a failure](#resume-an-unfinished-run).
+Count only checks triggered by this push on this branch and commit. Include code scanning even when the event is `dynamic`. Ignore suites with no runs, intentionally skipped checks, and unrelated automation such as Dependabot. If no CI applies, proceed immediately unless [recovering from a failure](#resume-unfinished-runs).
 
 Wait for all applicable checks to pass under the project’s CI rules. If results disagree, hold the next push and recheck the individual runs and their latest attempts for this commit. Stop on failure or cancellation. A timeout reported by CI counts as a failure. Ask if applicability or results remain uncertain.
 
 Allow 2 minutes after the push for each expected check to appear. If a check depends on results from other checks, count those 2 minutes from when the last prerequisite finishes. Allow each check 30 minutes from registration to finish. At either limit, pause and ask whether to keep waiting. Act on conclusive results that arrive while awaiting an answer.
 
-## Handle Changes During the Run
+## Handle Branch and Remote Changes
 
 With or without SHAs, keep the destination and batch tips fixed. Recheck the branch, history, and destination before each push, during CI waits, and before finishing. Uncommitted edits don’t change which commits to push.
 
@@ -61,6 +61,6 @@ Check CI in push order, even for a partial batch. For one push across several bo
 
 If the remote branch moves outside the agreed sequence, including a rewind or deletion, pause pushes and ask immediately how to proceed. For divergence, use the [rebase question](assess-divergence.md).
 
-If the user set an explicit publication limit, verify that the agreed final commit remains on the original branch’s first-parent history. If it does, stay silent about local additions and rewrites that affect only later commits unless [recovering from a failure](#resume-an-unfinished-run) requires extending the limit.
+If the user set an explicit publication limit, verify that the agreed final commit remains on the original branch’s first-parent history. If it does, stay silent about local additions and rewrites that affect only later commits unless [recovering from a failure](#resume-unfinished-runs) requires extending the limit.
 
 For any other new local commits or rewrites, and for every branch switch, explain the change immediately and ask whether to revise the plan. While waiting, respect any CI hold. Even after a branch switch, continue through agreed batches still on the original branch’s first-parent history if the destination is at the expected tip or an agreed fast-forward. Validate revisions and exclude new commits until approved.

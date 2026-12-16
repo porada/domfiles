@@ -1,6 +1,6 @@
 # Review Execution
 
-Use T3 Code top-level threads by default. Select another interface only when the default cannot meet host or workflow requirements, or the user explicitly selects an alternative. Before using that alternative, satisfy [Verify an Equivalent Interface](#verify-an-equivalent-interface). An invocation-specific interface selection remains binding.
+Use T3 Code top-level threads by default. Select another interface only when the default cannot meet host or workflow requirements, or the user explicitly selects an alternative. Before using that alternative, [verify that it provides equivalent review capabilities](#verify-equivalent-review-capabilities). An invocation-specific interface selection remains binding.
 
 Keep reviewer assessments read-only. The coordinator owns corrections and commit operations. Reviewers may delegate bounded read-only work under the shared review process, within the established authorization and host limits. Follow the applicable interface branch below before dependent review work.
 
@@ -18,7 +18,7 @@ Retain the environment, project, and checkout binding with the unit’s review r
 
 Send each follow-up and re-check to the reviewer’s existing top-level thread. If that reviewer cannot continue, use the shared continuity rules to establish whether a replacement is needed. Follow the host’s top-level-thread lifecycle. If this route cannot supply a required capability, return to [Review Execution](#review-execution) or report the specific limitation. Do not change the requested provider or settings.
 
-## Verify an Equivalent Interface
+## Verify Equivalent Review Capabilities
 
 An alternative must preserve the selected profiles, environment and exact checkout, independent initial assessment and prompt isolation, receiving instructions and access boundaries, retrievable review evidence, follow-up continuity, and permitted cleanup. The coordinator and user must be able to inspect reviewer status, reports, and session references, revisit retained evidence, and identify each role by its prescribed title. A matching model or a thread creation capability alone doesn’t establish equivalence. A delegate task that ends with its report cannot serve as an equivalent interface for a reviewer who may need follow-ups. This route cannot substitute a delegate for a task that specifically tests top-level session behavior.
 

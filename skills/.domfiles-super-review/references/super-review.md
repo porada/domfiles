@@ -1,6 +1,6 @@
 # Super Review
 
-## Resolve the Invocation
+## Interpret Review Requests
 
 Resolve the task scope, selected stages, review target, and runtime overrides from the invocation and conversation. By default, run peer reviews of the changes followed by a cold review of the committed target.
 
@@ -14,7 +14,7 @@ Load `subagent-review-flow` for shared coordination. Use `sensible-commit-flow` 
 
 ## Resolve Review Units
 
-Divide the resolved review target into one unit per repository and target checkout. Each unit owns its execution binding and selected stages. Comparison-only sources remain evidence rather than becoming review units unless explicitly selected as targets. At startup, [choose the local destination](worktree-integration.md#choose-the-local-destination) for each standalone worktree unit. Resolve outstanding choices together. A called review takes its destinations from its caller and returns clearance to it.
+Divide the resolved review target into one unit per repository and target checkout. Each unit owns its execution binding and selected stages. Comparison-only sources remain evidence rather than becoming review units unless explicitly selected as targets. At startup, [choose the local destination](worktree-integration.md#choose-where-to-land-changes) for each standalone worktree unit. Resolve outstanding choices together. A called review takes its destinations from its caller and returns clearance to it.
 
 Retain the calling workflow’s repository roles, authorization, cross-repository dependencies, validation, and permitted deferrals. Per-unit clearance does not replace checks spanning repositories.
 
@@ -40,7 +40,7 @@ For later follow-ups, return to the group’s reviewers under [Review Execution]
 
 ## Run Cold Review
 
-For planned worktree integration, [check the candidate](worktree-integration.md#check-the-candidate-before-cold-review) once the committed target is prepared and before dispatch. Carry that check through calls to `cold-review`.
+For planned worktree integration, [check the candidate](worktree-integration.md#verify-integration-before-cold-review) once the committed target is prepared and before dispatch. Carry that check through calls to `cold-review`.
 
 Read and apply the installed `cold-review` entrypoint for each selected cold review group. Continue in the invoking thread with the established review record, target groups, dependencies, settings, and authority. Schedule independent groups through the shared review process.
 
@@ -58,15 +58,15 @@ Once cold review has started, complete any affected peer reviews and validation 
 
 Reassess every group whose reviewed result or integration boundaries changed, even without scope expansion. Unrelated concurrent changes do not automatically become part of a review unit.
 
-## Complete the Run
+## Confirm Review Completion
 
 Complete the run only when every group in every participating unit has its selected stage’s required clearance, no repeat is pending, and no accepted work or required verification remains, including checks spanning groups and repositories. For each unit that includes cold review, verify that every task-owned change in its review target has been committed and that the cleared cold review groups cover those commits and their integration boundaries. Account explicitly for any deferrals the calling workflow permits.
 
 Apply [Settle Reviewer Sessions](review-execution.md#settle-reviewer-sessions) to every reviewer and capability probe session created for the run, including peer reviewers, cold reviewers, their replacements, and any repeated cold reviews. Distinguish review clearance from any remaining settlement limitation.
 
-When this is the outermost command, [land each unit’s reviewed commit](worktree-integration.md#land-the-reviewed-commit) on its approved separate base before handoff. Report the resulting commits, destination, permitted deferrals, and material remaining limitations under the governing reporting policy. Do not claim clearance for deferred scope.
+When this is the outermost command, [land each unit’s reviewed commit](worktree-integration.md#land-reviewed-commits) on its approved separate base before handoff. Report the resulting commits, destination, permitted deferrals, and material remaining limitations under the governing reporting policy. Do not claim clearance for deferred scope.
 
-## Settle the Coordinating Thread
+## Settle Coordinating Threads
 
 Apply these rules when `super-review` completes cold review or a calling workflow expressly routes here after cold review. Settle the coordinating thread only at the outermost task’s final handoff, when no outstanding matters remain assigned to it. Review clearance alone doesn’t establish that condition. Outstanding matters include required work, verification, user questions, approvals, required human actions, promised follow-ups, and reported optional opportunities. Return from a routed review to its caller for any remaining work. Keep the thread open on explicit request or while an item remains outstanding, and identify any remaining work at handoff. Use the completion action permitted by global **Thread cleanup**.
 

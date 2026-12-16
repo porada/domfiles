@@ -1,6 +1,6 @@
 # Command Form and Location
 
-## Choose the Narrowest Command Surface
+## Choose Between Functions and Executables
 
 - Before choosing a repository location, load `fish-shell-scripting` and apply its wrapper selection and execution boundary policies.
 - After that check, use `home/.config/fish/functions/<command-name>.fish` by default for a command used only through Fish.

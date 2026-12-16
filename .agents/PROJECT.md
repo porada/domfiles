@@ -14,7 +14,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
 - [Skill migrations](#agent-discovery) remove later global installations of `vitest` and discard the global `skills` CLI lockfile, including entries for other skills.
-- A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-during-the-flow) can remain after a different workflow integrates the task branch.
+- A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-as-work-progresses) can remain after a different workflow integrates the task branch.
 
 ## Compatibility
 
@@ -146,7 +146,7 @@ The [`human-facing-writing`](../skills/human-facing-writing/SKILL.md) descriptio
 
 In a sample of 30 review runs, 27 had follow-up reports. Corrections accounted for 156 of the 204 follow-up findings by introducing a defect or leaving an earlier finding unresolved. By position in a reviewer’s sequence, the share of follow-up reports with at least one new finding was 27/54 for the first report, 16/41 for the second, 13/24 for the third, 10/17 for the fourth, and 29/65 for the fifth and later reports. New findings persisted across the sequence, supporting the same depth of [correction verification](../skills/subagent-review-flow/SKILL.md#coordinate-fixes-and-re-review) throughout a review.
 
-A retrospective test recorded where two consecutive qualifying reports from one reviewer would have triggered the [stall rule](../skills/subagent-review-flow/SKILL.md#apply-the-stall-rule) in this sample. It used the 149 attributed findings that coordinators later corrected as a proxy for validated findings. Each run had two reviewers, and run length was their combined number of follow-up reports assessing a correction. In all seven runs with ten or more such reports, the rule fired by a reviewer’s fourth follow-up report. It fired by that point in three of the other 20 runs with follow-ups. Counting all 156 attributed findings gave the same result. Both counts excluded findings of uncertain origin. Runs with few follow-up reports had fewer opportunities to trigger the rule, and the test examined only this threshold.
+A retrospective test recorded where two consecutive qualifying reports from one reviewer would have triggered the [stall rule](../skills/subagent-review-flow/SKILL.md#detect-and-resolve-review-stalls) in this sample. It used the 149 attributed findings that coordinators later corrected as a proxy for validated findings. Each run had two reviewers, and run length was their combined number of follow-up reports assessing a correction. In all seven runs with ten or more such reports, the rule fired by a reviewer’s fourth follow-up report. It fired by that point in three of the other 20 runs with follow-ups. Counting all 156 attributed findings gave the same result. Both counts excluded findings of uncertain origin. Runs with few follow-up reports had fewer opportunities to trigger the rule, and the test examined only this threshold.
 
 ### Vitest Conventions
 

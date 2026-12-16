@@ -261,7 +261,9 @@ Use title case for English headings. Apply all the conventions in this section t
 - In other positions, lowercase only articles (`a`, `an`, `the`), coordinating conjunctions (`and`, `but`, `for`, `nor`, `or`, `so`, `yet`), prepositions of three letters or fewer (such as `by`, `in`, `of`, `per`, and `via`), the word `as`, and the infinitival `to`. Capitalize every other word, including short words such as `Be`, `If`, and `Is`, and longer prepositions such as `From`, `Into`, and `With`.
 - Capitalize the first and last parts of each hyphenated word, even in the middle of a heading, as in `Review In-Scope Changes` and `Run One-Off Checks`. Apply the ordinary word rules to the parts between them, as in `End-to-End Checks`. Capitalize particles in phrasal verbs and their derivatives, as in `Log In to Continue` and `Opt-In Operations`. The preposition stays lowercase in `Changes in Scope`.
 
-Keep peer headings grammatically parallel. Prefer equally clear, natural wording that avoids a word that title case would lowercase. Keep the lowercased word when no alternative preserves the meaning or the user requires it.
+Write new English headings without the articles `a`, `an`, and `the`. Rephrase the whole heading as needed to keep it natural and precise. Preserve articles in names and in headings the user supplies. When adding to a set of headings, follow the user’s established pattern.
+
+Keep peer headings grammatically parallel. For other words that title case would lowercase, prefer equally clear, natural wording that avoids them. Keep the lowercased word when no alternative preserves the meaning or the user requires it.
 
 #### Links
 

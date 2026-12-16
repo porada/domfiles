@@ -2,7 +2,7 @@
 
 Use `sensible-commit-flow`’s **Inspect Changes**, **Group Hunks**, **Compose Messages**, and **Update Commit History** routes. Do not invoke **Automatic commits** during proposal preparation or add a second commit offer alongside the proposal.
 
-## Recommend the Series
+## Recommend Commit Grouping and Order
 
 Inspect the diff of every commit eligible for regrouping in the selected range, even when the working tree is clean. Look for whole commits or individual hunks that serve the same logical change and recommend grouping them, even across intervening commits or when the commit count stays the same. A mixed commit may contribute to several proposed commits. Pending changes may join an eligible commit or form a new one.
 
@@ -12,7 +12,7 @@ Establish that the grouping and order are feasible. If the proposal would rewrit
 
 Retain the internal execution baseline from **Confirm Commits** and **Prepare Update Details**, including the affected refs, exact selected changes and their placement, exclusions, and preservation assumptions. Defer the exact command sequence and rebase todo edits to the application phase unless a detail is needed to establish feasibility or affects the decision.
 
-## Present the Proposal When Needed
+## Present Proposals When Needed
 
 Show the initial or revised proposal when the user requests a preview or needs to approve the series or make another decision. Otherwise, keep it with the coordinator and proceed to [Obtain Proposal Approval](#obtain-proposal-approval).
 

@@ -6,7 +6,7 @@ For every direct invocation, obtain the user’s approval of the concrete propos
 
 Load `sensible-commit-flow` and `dom-sensible-commit-flow` for the commit lifecycle.
 
-## Resolve the Work
+## Identify Changes to Include
 
 Default to all unpushed commits reachable from the current branch’s `HEAD` and eligible staged, unstaged, and untracked changes in the current repository. Apply the user’s scope limits and the scope passed by the calling workflow. Exclude secret-bearing and otherwise prohibited material before reading contents, and do not force-add ignored files. Existing staging does not itself select or authorize a change.
 

@@ -1,6 +1,6 @@
 # Refine Agent Workflow
 
-## Bound the Examination
+## Define Assessment Scope
 
 Invocation alone authorizes read-only examination and recommendations, not implementation. Separately established authority to make changes remains effective within its scope and lifetime. Run this examination only when invoked, not automatically at the end of another task.
 

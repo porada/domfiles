@@ -4,7 +4,7 @@ Do not replace an external command mechanically. Use a Fish builtin when it expr
 
 ## Fish Data
 
-| Need | Prefer | Avoid When Fish Owns the Operation |
+| Need | Prefer | Avoid When Fish Handles This Task |
 | --- | --- | --- |
 | Count arguments or list elements | `count` | `$#`, scalar counters, `wc -w` |
 | Inspect or transform paths | `path` | Routine `basename`, `dirname`, `realpath`, or string slicing |
@@ -13,7 +13,7 @@ Do not replace an external command mechanically. Use a Fish builtin when it expr
 
 ## Shell Boundaries
 
-| Need | Prefer | Avoid When Fish Owns the Operation |
+| Need | Prefer | Avoid When Fish Handles This Task |
 | --- | --- | --- |
 | Inspect shell, command, or script context | `status` | `$0` or shell-specific context variables |
 | Manage path list additions | `fish_add_path` or list-valued path variables | Manual colon concatenation |
@@ -22,7 +22,7 @@ Do not replace an external command mechanically. Use a Fish builtin when it expr
 
 ## Input and Command State
 
-| Need | Prefer | Avoid When Fish Owns the Operation |
+| Need | Prefer | Avoid When Fish Handles This Task |
 | --- | --- | --- |
 | Read structured input | `read` with an explicit delimiter or tokenization mode | Non-Fish `read` flags or implicit `$IFS` assumptions |
 | Resolve an external path despite shadowing | `type --force-path` | Assuming `type --path` bypasses functions |

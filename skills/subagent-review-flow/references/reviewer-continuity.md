@@ -1,6 +1,6 @@
 # Reviewer Continuity
 
-## Continue in a Fresh Session
+## Transfer Reviews to Fresh Sessions
 
 Preserve mandated provider, model, settings, environment, and lifecycle requirements. Record the predecessor, successor, reason, and transferred obligations. Proceed under existing authority when it covers the replacement and all separate requirements are satisfied.
 
@@ -18,9 +18,9 @@ The successor assumes the role’s remaining obligations and must explicitly rea
 
 ## Recover Reviewer Continuity
 
-Use the execution interface’s bounded recovery procedure for an unavailable reviewer or missing material evidence. Resume the original conversation when recovered, or use [Continue in a Fresh Session](#continue-in-a-fresh-session) when permitted.
+Use the execution interface’s bounded recovery procedure for an unavailable reviewer or missing material evidence. Resume the original conversation when recovered, or use [Transfer Reviews to Fresh Sessions](#transfer-reviews-to-fresh-sessions) when permitted.
 
-Classify verified transient infrastructure failures under [Recover Infrastructure Failures](#recover-infrastructure-failures). For lost assessment context or other reviewer unavailability, allow at most one recovery replacement per reviewer role in a review round, including its [early follow-ups](../SKILL.md#consolidate-each-round). Apply the counting rule in [Continue in a Fresh Session](#continue-in-a-fresh-session) to every successor.
+Classify verified transient infrastructure failures under [Recover Infrastructure Failures](#recover-infrastructure-failures). For lost assessment context or other reviewer unavailability, allow at most one recovery replacement per reviewer role in a review round, including its [early follow-ups](../SKILL.md#consolidate-each-round). Apply the counting rule in [Transfer Reviews to Fresh Sessions](#transfer-reviews-to-fresh-sessions) to every successor.
 
 When the initial assessment is unfinished or evidence can’t support a continuation, require a permitted replacement to assess the complete current scope independently before reconciling available predecessor findings and objections. Record remaining evidence gaps and the obligations they prevent the successor from resolving.
 
@@ -32,6 +32,6 @@ Use this route only when host evidence identifies a transient execution or trans
 
 Allow at most two infrastructure retries per reviewer role in a review round, shared across initial execution, replacements, and early follow-ups. Count each reattempt of a failed operation, whether it resumes a session or creates a permitted successor. Keep this count separate from the recovery replacement count in the existing review record. Preserve stricter host, caller, retry, and timeout limits. Neither successful recovery nor changing sessions or interfaces resets the counts within that round. Exhaustion of either allowance cannot be evaded by reclassifying the same failure under the other route.
 
-Before retrying, establish that the earlier operation has ended or can be safely resumed without duplicate assessment. Retain all available findings, objections, dispositions, and validation evidence, and transfer them under [Continue in a Fresh Session](#continue-in-a-fresh-session) when needed. Preserve the selected provider, model, settings, environment, and disclosure authority. An access denial, unavailable required capability, assessment disagreement, or exhausted limit doesn’t qualify as a transient infrastructure failure.
+Before retrying, establish that the earlier operation has ended or can be safely resumed without duplicate assessment. Retain all available findings, objections, dispositions, and validation evidence, and transfer them under [Transfer Reviews to Fresh Sessions](#transfer-reviews-to-fresh-sessions) when needed. Preserve the selected provider, model, settings, environment, and disclosure authority. An access denial, unavailable required capability, assessment disagreement, or exhausted limit doesn’t qualify as a transient infrastructure failure.
 
 When bounded recovery cannot restore the required assessment, use the limited-review endpoint with the standing findings and evidence gaps intact. Infrastructure recovery supplies no clearance of its own.

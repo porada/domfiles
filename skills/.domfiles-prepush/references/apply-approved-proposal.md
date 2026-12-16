@@ -6,7 +6,7 @@ For a history rewrite, derive the deferred command sequence and any rebase todo 
 
 Pass the prepared series to `sensible-commit-flow`’s **Commit Execution** and **Update Commit History** routes with the user’s proposal approval or the waiver and execution authority the user granted through the calling workflow. Complete their execution, verification, and reporting procedures, including **Verify Rewritten History**, rather than implementing a separate lifecycle here.
 
-## Report the Local Result
+## Report Local Results
 
 Report the final commits in order with a compact old-to-new mapping and any material remaining work or validation limitation. For a content-preserving rewrite, confirm that the final contents match the recorded proposal. Keep routine verification and unchanged-state details internal.
 

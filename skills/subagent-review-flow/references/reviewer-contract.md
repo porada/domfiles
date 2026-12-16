@@ -1,6 +1,6 @@
 # Reviewer Contract
 
-## Assess the Target
+## Assess Assigned Work
 
 Choose how to assess your assigned target and consolidate the findings in your report. Bring the coordinator any effect outside your assignment’s authority or decision reserved for the user. Don’t invoke the calling orchestration workflow or start another review cycle.
 

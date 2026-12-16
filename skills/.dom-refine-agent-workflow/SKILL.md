@@ -10,4 +10,4 @@ metadata:
 
 # Refine Agent Workflow
 
-Follow the installed `refine-agent-workflow` skill. When offering or creating a top-level thread for implementation, apply [Choose the Implementation Model](references/choose-the-implementation-model.md).
+Follow the installed `refine-agent-workflow` skill. When offering or creating a top-level thread for implementation, apply [Implementation Model Selection](references/implementation-model-selection.md).

@@ -10,7 +10,7 @@ For a script contract review or audit, inspect implementation and adjacent tests
 
 When the resolved scope explicitly includes implementation, follow applicable project, domain, and language implementation and validation workflows for internal concerns. Keep the script contract pass focused on contract consequences, and update agent documentation only when the contract, routing, or documented invocation changes. Documentation work rejoins the shared `agent-documentation` lifecycle.
 
-## Design the Smallest Sufficient Contract
+## Design Minimal Contracts That Meet Requirements
 
 The optimal contract is the least complex one that completely serves its named consumers within the declared operating model. For a new script or material expansion, define the observable contract before choosing dependencies or internal architecture. Then make one bounded design pass. In that pass, first try to remove the script or each contract element, then test what remains against boundary values, concurrency inside the declared model, malformed input, output failures, and partial operations. Derive each requirement from a basis allowed by the global **Proportionality** rule, authoritative behavior, a named recurring consumer, or a script-specific standing policy. Never derive requirements from invented consumers, threats, or use cases. Choose among viable designs within existing requirements and task authority. Ask only when a material tradeoff in behavior, ownership, cost, compatibility, or another unsettled constraint requires the user’s decision. Document only the accepted contract and non-obvious rationale.
 

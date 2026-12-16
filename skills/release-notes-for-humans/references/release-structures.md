@@ -22,7 +22,7 @@ Keep delimiter normalization in a supplied or previously approved aggregate file
 Add a level 3 heading when a release has a clear theme, migration context, or substantial group of related changes. Reserve level 4 for a subsection within that theme:
 
 ```text
-### The Compatibility Release
+### Compatibility Improvements
 
 - Added compatibility with another ecosystem implementation.
 - Improved compatibility with existing plugins.

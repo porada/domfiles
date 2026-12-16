@@ -1,4 +1,4 @@
-# Choose the Implementation Model
+# Implementation Model Selection
 
 Use the most recent Astra model available in the host’s catalog at thread creation unless the user chooses a model. Apply **Thread effort**. If the catalog has no Astra model for the default, or the user’s chosen model is unavailable, ask which model to use.
 

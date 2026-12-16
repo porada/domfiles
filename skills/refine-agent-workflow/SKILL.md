@@ -12,7 +12,7 @@ Improve the way your agent works by learning from the work it’s already done.
 
 This skill examines task outcomes and recurring friction to recommend focused changes to instructions and workflows. It favors improvements that address demonstrated causes, reduce unnecessary effort, and preserve what already works.
 
-## Follow the Workflow
+## Evaluate Agent Workflows
 
 Follow [Refine Agent Workflow](references/refine-agent-workflow.md).
 

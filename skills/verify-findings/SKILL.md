@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 This skill helps agents identify the findings that still need attention.
 
-## Follow the Workflow
+## Check Reported Findings
 
 Follow [Verify Findings](references/verify-findings.md).
 

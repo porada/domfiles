@@ -1,6 +1,6 @@
 # Multi-Repository Flows
 
-## Plan the Repositories
+## Plan Work Across Repositories
 
 As director, stay in the invoking thread, whether it has a project, an attached worktree, or neither. Plan a local commit series in dependency order for each participating repository. Assign each unit to one repository. Reading a repository for comparison alone leaves it outside the team and its write scope.
 
@@ -10,9 +10,9 @@ Use one flow title and branch name across the repositories. When your attached w
 
 For each dependency between repositories, identify the provider commit the consumer needs, the check that exercises them together, and the publication order. Keep work that requires a published release, such as a dependency update to a version that has yet to ship, out of the local series. Record what will unblock it.
 
-Present the local destination and any separate base update for each repository in one start summary. Name the sibling reads and temporary consumer-to-provider links the checks require so the start approval covers those specific inputs and sources. Staff one engineer per participating repository and state that total. Each repository has one concurrent engineering slot. Honor a lower flow-wide ceiling by scheduling fewer repositories at once. A higher ceiling still leaves one slot per repository. Resolve an explicit request for different staffing with the user before start. If a replacement or security consult needs another engineer, pause the affected assignment and take any roster change to the director. Preserve the [safeguard consult and takeover rules](super-flow.md#resolve-a-safeguard-block).
+Present the local destination and any separate base update for each repository in one start summary. Name the sibling reads and temporary consumer-to-provider links the checks require so the start approval covers those specific inputs and sources. Staff one engineer per participating repository and state that total. Each repository has one concurrent engineering slot. Honor a lower flow-wide ceiling by scheduling fewer repositories at once. A higher ceiling still leaves one slot per repository. Resolve an explicit request for different staffing with the user before start. If a replacement or security consult needs another engineer, pause the affected assignment and take any roster change to the director. Preserve the [safeguard consult and takeover rules](super-flow.md#resolve-safeguard-blocks).
 
-## Start the Coordinator and Team
+## Set Up Coordination Across Repositories
 
 Keep one design brief, checkpoint map, and flow record in the shared task directory chosen with `agent-task-directories`. For each repository, record its T3 project, starting tip, planned flow branch and worktree, destination and any separate base tip, commit order, and dependencies. Associate units, owners, review groups, and subsequent refs with their repository.
 
@@ -33,4 +33,4 @@ As coordinator, prepare the consumer and provider from their exact commits in ta
 
 Begin [consolidation](super-flow.md#consolidate-and-finish) only after every unit in every repository clears peer review. Apply the checkpoint mapping, editor pass, and ref checks in each flow worktree. Prepare one cold review group for each repository’s complete ready-to-land series. Keep relevant sibling commits available as read-only comparison sources. Preserve the initial commit-only prompt in `cold-review`. After the independent assessment, give the reviewer the sibling checkout and exact SHAs needed to assess the interaction. Before landing at any separate destination, [check cold review coverage](super-flow.md#check-cold-review-coverage) for every affected candidate and verify the checks spanning those candidates. At landing, if a base moves and changes a candidate, hold the remaining updates, refresh the affected checks and review coverage across repositories, and reconcile any affected result already delivered.
 
-In the combined final report, include the cross-repository results, publication order, and work awaiting a release. Apply [cleanup](super-flow.md#clean-up-during-the-flow) per repository and retain evidence needed by the others. On a correction pass, use the same record to identify each affected destination and original owner. Reassess dependent consumers.
+In the combined final report, include the cross-repository results, publication order, and work awaiting a release. Apply [cleanup](super-flow.md#clean-up-as-work-progresses) per repository and retain evidence needed by the others. On a correction pass, use the same record to identify each affected destination and original owner. Reassess dependent consumers.

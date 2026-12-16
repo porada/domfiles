@@ -15,7 +15,7 @@ A tool earns trust when the person running it can see what they control. Before 
 
 Use `human-facing-writing` for the wording of messages. Apply the relevant scripting guidance when the task also involves shell code. For a review alone, keep the work read-only. Identify the line or transition that could hide a fact, suggest the wrong action, or leave the reader wondering why the presentation changed.
 
-## Write the Transcript
+## Write CLI Transcripts
 
 Identify the tool at the start of a run report and in any view that can be displayed on its own. Keep prompts, progress, and narration off a stream whose output is data. Preserve documented quiet behavior.
 
@@ -57,7 +57,7 @@ Before asking for a decision, show what was checked, the exact change proposed, 
 
 Use the command’s authorization rules to decide whether confirmation is required. When someone confirms a displayed proposal, bind the answer to those effects and targets. If an agent can apply it later, give the agent a way to identify that approved proposal. Honor existing authorization within its scope. When proposed effects exceed it, show the difference and obtain a new decision. A run without a terminal supplies no consent. On refusal or when required approval is unavailable, skip the change and say why.
 
-## Close the Run and Hand Over the Next Step
+## Summarize Results and Explain Next Steps
 
 In each human-facing run report, close the results with a verdict that accounts for what happened, what did not happen, and what remains. After a failure, distinguish completed changes from items known to be untouched. For example, a photo organizer might report “Moved 8 photos. The ninth move failed. The last 3 photos are still in the inbox.” Claim an item’s final state only when the tool can establish it. Describe the overall outcome consistently with the command’s documented exit status.
 
@@ -69,7 +69,7 @@ When the reader has work to do, set the instructions apart after the verdict and
 
 Address the reader directly and start each step with the action. End an instruction that introduces a command with a colon. Give commands meant to be copied a treatment distinct from headings and from commands the tool ran. Print each on a line the reader can select in full and paste as written, with a blank line on either side. Keep prompt signs, indentation, and enclosing quotation marks off that line. Preserve quoting the command itself needs, and use names and paths that resolve where the reader will paste it.
 
-## Try the Design in the Reader’s Terminal
+## Test Output in Your Reader’s Terminal
 
 Use realistic wording and simulated outcomes to exercise the affected paths without changing real state. For a new design, cover success, warning, failure, confirmation, and refusal wherever the tool supports them. Preview the output at the reader’s usual width and again in a narrow window. A static transcript can suffice for a small wording change.
 
@@ -79,7 +79,7 @@ Use the tool’s own renderer with simulated inputs where practical. Make the pr
 
 Keep the sample data fixed when comparing widths, verbosity levels, or reporters. Reporters can vary the order and level of detail to suit their readers. Check that the findings, their severity, the verdict, and the command’s exit status agree across reporters.
 
-If an affected path runs another program, choose a safe way to run it or use a stand-in. Try noisy, silent, and failing commands with command echoes both visible and hidden where supported. Check the [spacing around output](#write-the-transcript). Silence should leave no stray blank lines or empty headings.
+If an affected path runs another program, choose a safe way to run it or use a stand-in. Try noisy, silent, and failing commands with command echoes both visible and hidden where supported. Check the [spacing around output](#write-cli-transcripts). Silence should leave no stray blank lines or empty headings.
 
 Where possible, have a background check finish just before a terminal handoff or the first relayed byte. Can the reader tell which check the program’s output belongs to? Try again with the background check finishing midway through the output. Verify that its result waits until the handoff or relay ends and that the program’s output arrives without delay.
 

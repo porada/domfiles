@@ -17,7 +17,7 @@ When the user asks to prepare a new pull request, or before proposing one, compa
 
 If the fix changes the same code or behavior as a pending contribution, name the receiving branch and propose adding the fix there as a separate commit. Give any proposed new branch name or pull request title. Explain that, by default, choosing the fold waives pre-commit implementation review and selects only cold review of the added commit and its affected integration. Let the user choose before proceeding with the fix.
 
-## Start a Contribution in T3 Code
+## Start Contributions in T3 Code
 
 Prepare each new pull request in its own worktree. Stay in a supplied worktree or in a root checkout whose pending changes the task reviews, commits, or continues. Revise an existing pull request where its branch is checked out. Outside T3 Code, use the base workflow’s supplied checkout.
 
@@ -56,6 +56,6 @@ The user’s choice to fold a fix explicitly authorizes an additional commit for
 
 At final readiness for a new pull request, use the base’s evidence workflow to count the user’s open pull requests against that upstream before asking for publication approval or handing back publication commands. The default limit is two per upstream. For agent-run publication, recheck the count immediately before opening the pull request, including when the user waived the approval request. If either count reaches or exceeds the applicable limit, complete local preparation and report the new pull request as ready and held until the count falls below that limit or the user lifts it for this task.
 
-## Settle the Contribution Thread
+## Settle Contribution Threads
 
-At the final handoff after pull request publication or a verified fold, settle the contribution’s T3 Code thread using the outstanding-matters criteria in `super-review`’s **Settle the Coordinating Thread**. This handoff triggers the settlement check regardless of which review stages ran, including when review was waived. For user-run publication, keep the thread available after handing back the commands and apply the same check once the user confirms publication. Leave worktree removal to T3 Code.
+At the final handoff after pull request publication or a verified fold, settle the contribution’s T3 Code thread using the outstanding-matters criteria in `super-review`’s **Settle Coordinating Threads**. This handoff triggers the settlement check regardless of which review stages ran, including when review was waived. For user-run publication, keep the thread available after handing back the commands and apply the same check once the user confirms publication. Leave worktree removal to T3 Code.
