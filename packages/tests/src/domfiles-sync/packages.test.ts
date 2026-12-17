@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, globSync } from 'node:fs';
+import { globSync } from 'node:fs';
 import {
 	appendFile,
 	copyFile,
@@ -74,7 +73,6 @@ case "$*" in
     fi
     ;;
   'info '*) printf '%s\\n' '{"formulae":[{"installed":[{"installed_on_request":true}],"keg_only":false,"linked_keg":"1.0"}]}' ;;
-  list) printf '%s\\n' $BREW_FORMULAS ;;
   'list --cask') printf '%s\\n' $BREW_CASKS ;;
   'list --cask --versions '*) has "$BREW_CASKS" "$4" ;;
   'list --formula') printf '%s\\n' $BREW_FORMULAS ;;
@@ -201,104 +199,6 @@ async function createTailscaleKeg(directory: string) {
 	await mkdir(keg, { recursive: true });
 	await symlink(keg, join(directory, 'prefix/tailscale'));
 }
-
-test.each([
-	{ kind: 'valid', contents: '/tmp/project|1|1\n', preserved: false },
-	{ kind: 'purged', contents: '\n', preserved: false },
-	{ kind: 'mixed', contents: '/tmp/project|1|1\nkeep\n', preserved: true },
-	{ kind: 'custom', contents: '/tmp/project|1|1\n', preserved: true },
-])(
-	'retires Fisher with a $kind database on the next Fish startup',
-	async ({ contents, kind, preserved }) => {
-		await using directory = await createTestDirectory();
-		const { checkout, env } = await createPackageFixture(directory.path);
-		const home = join(directory.path, 'home');
-		const config = join(checkout, 'home/.config');
-		const fish = join(config, 'fish');
-		const snippets = join(fish, 'conf.d');
-		const functions = join(fish, 'functions');
-		const dataHome = join(home, 'data home');
-		const data = join(dataHome, 'z/data');
-		const binary = execFileSync('sh', ['-c', 'command -v fish'], {
-			encoding: 'utf8',
-		}).trim();
-		const runFish = (script: string) =>
-			execFileSync(binary, ['--command', script], {
-				env: {
-					HOME: home,
-					PATH: fixturePath(directory.path),
-					XDG_CONFIG_HOME: config,
-					XDG_DATA_HOME: dataHome,
-				},
-				encoding: 'utf8',
-			});
-		await mkdir(snippets, { recursive: true });
-		await mkdir(functions, { recursive: true });
-		await mkdir(dirname(data), { recursive: true });
-		await writeFile(data, contents);
-		await writeFile(
-			join(snippets, 'z.fish'),
-			'function __z_on_variable_pwd --on-variable PWD\nend\n'
-		);
-		await writeFile(
-			join(functions, '__z.fish'),
-			'function __z -d plugin\nend\n'
-		);
-		await writeFile(join(functions, 'other.fish'), 'function other\nend\n');
-		await writeFile(join(fish, 'path.fish'), '');
-
-		for (const name of ['config.fish', 'retire-fisher.fish']) {
-			await copyFile(
-				join(REPOSITORY, 'home/.config/fish', name),
-				join(fish, name)
-			);
-		}
-
-		runFish(`
-			set -U _fisher_plugins jethrokuan/z other/plugin
-			set -U _fisher_jethrokuan_2F_z_files file
-			set -U Z_DATA_DIR "$XDG_DATA_HOME/z"
-			set -U Z_DATA "$Z_DATA_DIR/${kind === 'custom' ? 'other' : 'data'}"
-			set -U Z_CMD z
-			set -U ZO_CMD zo
-			set -U Z_EXCLUDE foo
-			set -U keep_me bar
-		`);
-
-		expect(runFish('set -qU Z_DATA; and echo active')).toBe('active\n');
-
-		const sync = async (formulas: string) =>
-			runCommand(directory.path, 'domfiles', ['sync', 'migrate'], {
-				...env,
-				BREW_FORMULAS: formulas,
-			});
-		const first = await sync('fisher');
-
-		expect(first.status).toBe(0);
-		expect(first.commands).toContain('brew uninstall fisher');
-		expect(first.stdout).toContain('before changing directories');
-		expect(first.stdout).toContain('exec fish');
-		await expect(readdir(functions)).resolves.toStrictEqual(['other.fish']);
-		expect(existsSync(snippets)).toBe(false);
-
-		await mkdir(snippets);
-		const unrelated = join(snippets, 'z.fish');
-		await writeFile(unrelated, 'set -g unrelated yes\n');
-		const check =
-			'set -qU Z_DATA; and exit 1; echo $_fisher_plugins $keep_me';
-
-		expect(runFish(check)).toBe('other/plugin bar\n');
-		expect(existsSync(data)).toBe(preserved);
-
-		const second = await sync('');
-
-		expect(second.status).toBe(0);
-		expect(second.stdout).not.toContain('exec fish');
-		expect(existsSync(unrelated)).toBe(true);
-		expect(runFish(check)).toBe('other/plugin bar\n');
-		expect(existsSync(data)).toBe(preserved);
-	}
-);
 
 test(
 	'refreshes links without `brew update` in a core sync with no missing packages',

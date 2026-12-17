@@ -129,9 +129,6 @@ sync_finish() {
   fi
 
   case " $sync_warnings " in
-    *' fish-restart '*) ui_step 'Restart each open Fish session before changing directories' 'exec fish' ;;
-  esac
-  case " $sync_warnings " in
     *' tailscale-links '* | *' tailscale-setup '*)
       if sync_repair="$(tailscale_link_repair)"; then
         ui_step 'Let administrators read the affected Tailscale links' "$sync_repair"
