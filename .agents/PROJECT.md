@@ -6,7 +6,6 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 
 - [Development lint wrappers](project/shell-integration.md#development-lint-wrapper-architecture) skip paths that Git quotes during default discovery.
 - [`domfiles-format`](project/shell-integration.md#domfiles-format-command) writes files individually and does not support paths containing control characters.
-- [Fish `clone`](project/shell-integration.md#fish-clone-argument-contract) takes a repository and an optional destination directory. It infers the destination only for common repository paths and URLs.
 - The [Fish hostname helper](project/shell-integration.md#cross-shell-helper-differences) can show the previous hostname after a rename until a new shell session starts.
 - The [Fish `ls` alias](project/shell-integration.md#fish-ls-alias) bypasses the colors and file-type indicators supplied by Fish’s built-in function.
 - The [Fish Prettier plugin](#fish-prettier-plugin) supports whole files with LF line endings. Limits apply to comment wrapping, cursor positions, partial ranges, indentation options, pragmas, second-pass stability, Markdown code blocks, and standalone use.
