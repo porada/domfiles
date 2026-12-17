@@ -16,6 +16,10 @@ npx skills add porada/domfiles --skill intentional-dependency-choice
 gh skill install porada/domfiles intentional-dependency-choice
 ```
 
+## Related
+
+- [**sensible-contribution-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/sensible-contribution-flow)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

@@ -16,6 +16,12 @@ npx skills add porada/domfiles --skill subagent-review-flow
 gh skill install porada/domfiles subagent-review-flow
 ```
 
+## Related
+
+- [**agent-task-directories**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-directories)
+- [**agent-task-relay**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-relay)
+- [**verify-findings**](https://github.com/porada/domfiles/tree/HEAD/skills/verify-findings)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

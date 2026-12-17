@@ -34,7 +34,7 @@ For the worktree move required by domfiles’ `AGENTS.md`, call `t3_worktree_han
 
 ## Synchronize Skill Links
 
-When task-authorized changes under `skills/` alter the exposed skill set, logical names, or source-to-install mapping, update the [maintained skill inventory](maintained-skills.md) and the applicable provisioning and retired-name mappings together. Validate the proposed source before activating it through global discovery.
+When task-authorized changes under `skills/` alter the exposed skill set, logical names, or source-to-install mapping, update the [maintained skill inventory](maintained-skills.md) and the applicable provisioning and retired-name mappings together. For public skills, follow [Maintain Related Lists](public-skill-portability.md#maintain-related-lists). Validate the proposed source before activating it through global discovery.
 
 Keep the inventory complete, with names alone for model-invocable skills and short summaries for command-only skills. Keep summaries aligned when responsibilities change, and add or remove them when invocation modes change.
 
@@ -50,7 +50,7 @@ In each managed global skill directory, verify that affected installed names res
 
 ## Maintain Public Behavior
 
-Only public skills may declare GitHub-hosted fallbacks, and only to public peers in `porada/domfiles`.
+Only public skills may offer peer trials, and only for public peers in `porada/domfiles`.
 
 When changing a public skill contract or its standalone fallback, consult domfiles’ `.agents/project/shared-skill-contracts.md` to identify related guidance.
 

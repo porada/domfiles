@@ -14,7 +14,7 @@ An explicit user request to commit a clear set of changes authorizes coherent gr
 
 For history updates, use [history update authorization](update-commit-history.md#establish-update-authorization). Before relying on a continuing grant or other expressly established approval mode, follow [Alternative Approval Modes](alternative-approval-modes.md). When eligibility depends on review, record its scope and applicable evidence separately from any authorized corrections made afterward. Do not treat an earlier review as covering independent additions.
 
-Compare the baseline with the recorded authorization. When the operation is clear and covered, proceed without presenting a full proposal or requesting another response. Before the affected operation, still surface material effects, exclusions, validation limitations, required peer disclosures, and any remaining access or approval requirements.
+Compare the baseline with the recorded authorization. Before the operation, tell the user about material effects, exclusions, validation limitations, and any remaining access or approval requirements. When the operation is clear and covered, proceed without presenting a full proposal or requesting another response.
 
 Present a full proposal only when material ambiguity or uncovered effects require a decision, or the user explicitly requests review of the plan or messages. Present it before staging commit contents or committing:
 
@@ -51,6 +51,6 @@ A disclosed quality failure covered by recorded checkpoint permission does not i
 
 ## Report Results
 
-Finish with the created commit references and subjects in execution order, plus any material remaining work or validation limitation and any required [peer disclosure](../SKILL.md#compose-prose). If execution stops partway, distinguish the commits actually created from the remaining planned operations and their authorization status.
+List the commits you created in execution order, giving each reference and subject. Report any material remaining work or validation limitation. If execution stops partway, distinguish the commits actually created from the remaining planned operations and their authorization status.
 
 Return the local result to the calling workflow if it has authorized work remaining. Ending this invocation does not itself expire a continuing grant. Preparation, local commit authorization, and local history update authorization alone do not authorize publication. Publish commits, tags, or refs only under a direct, scoped user command covering the destination and effects, with separate approval and access requirements satisfied. Honor the calling workflow’s final approval checkpoint unless explicitly waived. Don’t request duplicate confirmation once its applicable approval requirements are satisfied. Without publication authorization, stop at a calling workflow’s local-only endpoint or return to its publication checkpoint when one applies. Otherwise, provide the exact publication command for the user to run. For published history replacement, follow [Hand Back Published Updates](update-commit-history.md#hand-back-published-updates) when publication or its command is part of the handoff, including its verified destination, explicit expected-head lease, and preservation of remote work.

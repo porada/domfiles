@@ -18,10 +18,6 @@ The [history eligibility rules](../../skills/sensible-commit-flow/references/upd
 
 The harmonization workflow’s [**Atomicity** rule](../skills/harmonize/references/apply-harmonization.md#apply-changes) prevents partial adoption from violating a shared contract. A required source, unavailable destination, or overlapping work can therefore defer an indivisible change while independently valid changes proceed.
 
-### Optional Peers
-
-The [optional public peer fallback](../../skills/.domfiles-skill-development/references/optional-public-peers.md) preserves the originating workflow when remote guidance cannot be used. Invalid snapshots end remote-peer use rather than the task. This branch intentionally falls back locally instead of turning an optional enhancement into a new approval prerequisite.
-
 ### Required Capabilities and Evidence
 
 The [review execution requirements](../../skills/.domfiles-super-review/references/review-execution.md), [reviewer continuity contract](../../skills/subagent-review-flow/SKILL.md#establish-reviewer-continuity), and [handoff delivery requirements](../../skills/agent-task-relay/references/outgoing-prompts.md#deliver-prompts) preserve the selected environment, assessment context, and observable result. Required capabilities cannot be silently replaced by a different review or handoff. The review workflow permits [verified equivalent interfaces](../../skills/.domfiles-super-review/references/review-execution.md#verify-equivalent-review-capabilities) within existing authority while retaining explicit interface selections and every required capability. When the [evidence validation](../../skills/verify-findings/references/verify-findings.md) workflow exhausts authorized alternatives and complete fallbacks, it reports which conclusions still lack support or which work can’t proceed without more evidence.
@@ -87,6 +83,10 @@ Keeping eligible human review markers outside automatic commits avoids cleanup c
 ### Implementation Language
 
 The POSIX shell workflow’s [language boundary](../../skills/posix-shell-scripting/SKILL.md#keep-posix-targets-in-posix-shell) preserves the user’s architectural choice. An implementation difficulty does not itself authorize a different language or interpreter, even when the alternative runtime is already installed.
+
+### Optional Peers
+
+An [optional peer trial](../../skills/.domfiles-skill-development/references/optional-public-peers.md) gives the user a chance to compare two versions of finished text. The agent offers once, during review, after delivering a complete result. The user can decline and keep that result. Loading the peer from GitHub requires the user’s acceptance for that revision because there’s no standing permission to fetch it.
 
 ### Parallel Implementation
 

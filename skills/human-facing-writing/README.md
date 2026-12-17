@@ -14,6 +14,10 @@ npx skills add porada/domfiles --skill human-facing-writing
 gh skill install porada/domfiles human-facing-writing
 ```
 
+## Related
+
+- [**release-notes-for-humans**](https://github.com/porada/domfiles/tree/HEAD/skills/release-notes-for-humans)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

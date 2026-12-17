@@ -16,6 +16,11 @@ npx skills add porada/domfiles --skill fish-shell-scripting
 gh skill install porada/domfiles fish-shell-scripting
 ```
 
+## Related
+
+- [**human-facing-writing**](https://github.com/porada/domfiles/tree/HEAD/skills/human-facing-writing)
+- [**posix-shell-scripting**](https://github.com/porada/domfiles/tree/HEAD/skills/posix-shell-scripting)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

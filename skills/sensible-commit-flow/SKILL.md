@@ -76,13 +76,11 @@ Apply these safeguards to every route, including supplied and inherited messages
 
 ## Compose Prose
 
-After the selected route has established the relevant facts and decisions, resolve `human-facing-writing` once for the task’s prose. Use it when available locally. If it isn’t available locally and available evidence shows that remote use would materially improve the writing, follow the [optional public peer workflow](references/optional-peer-human-facing-writing.md).
+After the selected route establishes the relevant facts and decisions, check once for a local copy of `human-facing-writing`. If available, use it for the task’s prose.
 
 Provide the verified intent, selected commit boundaries, exact tokens, message conventions, and approval constraints. Identify any wording the user selected for the finished text. Let the peer select its writing routes. Return its wording to the selected route for delivery and any applicable authorization review, rather than following an independent delivery or execution path. Writing doesn’t authorize regrouping changes, rewriting preserved messages, staging, or creating commits.
 
-If the peer remains unavailable, apply the selected message route’s local writing rules directly. For other prose, state the purpose or outcome directly, explain non-obvious decisions without inventing rationale, preserve exact technical tokens and supplied voice, and omit redundant narration.
-
-Keep required remote-use disclosure outside commit messages. For execution, follow the shared [pre-operation disclosure requirement](references/commit-execution.md#confirm-commits). For read-only work or final reporting, include it with that result.
+If the peer is unavailable, follow the selected message route’s own writing rules. For other prose, state the purpose or outcome directly, explain non-obvious decisions without inventing rationale, preserve exact technical tokens and supplied voice, and omit redundant narration.
 
 ## Editorial Conventions
 

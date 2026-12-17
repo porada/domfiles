@@ -141,10 +141,10 @@ Unless the user explicitly requests it, omit:
 
 ## Delivery
 
-Report any required [disclosure about remote use of the writing skill](optional-peer-human-facing-writing.md#disclosure) after the route-specific result, outside the release prose. Include material evidence limitations even when following an output-only convention.
+Include material evidence limitations even when following an output-only convention.
 
 For an editing request with a file target, edit the existing note file or release section in place. Validate the final heading hierarchy, release count, links, and absence of unwanted metadata.
 
-For a drafting or editing request without a file target, put the ready-to-paste Markdown first in a fenced `markdown` block. Don’t create a file unless the user requests one. After the Markdown, include only concise uncertainties or decisions that require review.
+For a drafting or editing request without a file target, put the ready-to-paste Markdown first in a fenced `markdown` block. Don’t create a file unless the user requests one. After the Markdown, include only concise uncertainties, decisions that require review, or a trial offer when [Writing Composition](../SKILL.md#writing-composition) permits one.
 
 For a review-only request, return only the evidence-backed findings and applicable evidence limitations. Don’t provide a replacement draft.

@@ -14,6 +14,11 @@ npx skills add porada/domfiles --skill verify-findings
 gh skill install porada/domfiles verify-findings
 ```
 
+## Related
+
+- [**refine-agent-workflow**](https://github.com/porada/domfiles/tree/HEAD/skills/refine-agent-workflow)
+- [**subagent-review-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/subagent-review-flow)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

@@ -4,7 +4,7 @@ Apply the applicable skill classification’s independent behavior requirement f
 
 - Keep local guidance sufficient when network access, repository-managed policy, sibling skills, and the source repository are unavailable.
 - Resolve inherited guidance through [Resolve Standalone Policy](#resolve-standalone-policy) rather than copying complete global policies.
-- Treat every remote peer as an optional enhancement rather than a substitute for behavior the skill advertises.
+- Deliver the skill’s advertised behavior whether or not the user accepts a peer trial.
 
 ## Resolve Standalone Policy
 
@@ -30,11 +30,23 @@ Validate the skill alone for its advertised behavior and with the maintainer’s
 
 ## Write Public READMEs
 
-When creating or updating a public skill’s consumer-facing `README.md` for `porada/domfiles`, use the [public skill README template](../assets/readme-skill.txt). Its layout progresses from discovery and purpose through installation to attribution.
+When creating or updating a public skill’s consumer-facing `README.md` for `porada/domfiles`, use the [public skill README template](../assets/readme-skill.txt). It introduces the skill, shows how to install it, lists any related skills, and ends with the license.
 
 Use the frontmatter `name` for `<skill-name>`. For `<intro-text>`, copy all introductory paragraphs between the `SKILL.md` title and the first section heading, preserving their text and paragraph breaks. Don’t use the frontmatter description.
 
+When recommending other public skills in `porada/domfiles` that complement the same workflow, put **Related** between **Install** and **License**. Otherwise, omit the section. A recommendation doesn’t require either skill to load the other.
+
+List the recommended skills in alphabetical order, one per bullet. Each bullet contains only the linked skill name in bold. Replace both instances of `<related-skill>` with the recommended skill’s frontmatter `name`. Keep the full GitHub URL so the link works when the README is installed without the rest of the repository.
+
 For public skills from other repositories, follow their README conventions rather than this publisher-specific template.
+
+### Maintain Related Lists
+
+Update **Related** lists in the same change that adds, renames, or removes a public skill in `porada/domfiles`. Recommendations can be one-way.
+
+- When adding a public skill, choose which skills to recommend in its README. Then check every other public skill’s README and add the new skill wherever it complements the workflow.
+- When renaming a public skill, update its name and URL in every list that includes it, then restore alphabetical order.
+- When a skill is removed or stops being public, remove it from every list. Delete any **Related** section left empty.
 
 ## Maintain Public Skill Catalogs
 
@@ -85,7 +97,7 @@ Select the checks below by the affected public contract. A whole-skill audit, cr
 ### Conditional and Installation Checks
 
 - **Creation and promotion:** Apply the [public promotion validation](public-skill-promotion.md#validate-public-promotion) for creation or promotion, including reviews and audits of those operations. Don’t require the promotion contract’s standalone dependency analysis for other public maintenance.
-- **Optional peers:** Run the [optional public peer validation](optional-public-peers.md#validate-optional-public-peers) when the scope includes creation, promotion, an audit of peer behavior, or a change affecting peer declarations, routing, retrieval, or fallback behavior. Cover every relationship within that affected contract, including unchanged declarations. When the optional peer template changes, this includes every derived reference.
+- **Optional peers:** Run the [optional public peer validation](optional-public-peers.md#validate-optional-public-peers) when the scope includes creation, promotion, an audit of peer behavior, or a change affecting peer declarations, routing, trials, or fallback behavior. Cover every relationship within that affected contract, including unchanged declarations. When the optional peer template changes, this includes every derived reference.
 
 ### Mirror Alignment
 

@@ -16,6 +16,10 @@ npx skills add porada/domfiles --skill simple-github-cli
 gh skill install porada/domfiles simple-github-cli
 ```
 
+## Related
+
+- [**sensible-contribution-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/sensible-contribution-flow)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

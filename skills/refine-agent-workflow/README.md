@@ -16,6 +16,11 @@ npx skills add porada/domfiles --skill refine-agent-workflow
 gh skill install porada/domfiles refine-agent-workflow
 ```
 
+## Related
+
+- [**agent-task-relay**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-relay)
+- [**verify-findings**](https://github.com/porada/domfiles/tree/HEAD/skills/verify-findings)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

@@ -16,6 +16,11 @@ npx skills add porada/domfiles --skill agent-task-directories
 gh skill install porada/domfiles agent-task-directories
 ```
 
+## Related
+
+- [**agent-task-relay**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-relay)
+- [**subagent-review-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/subagent-review-flow)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

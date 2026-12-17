@@ -77,11 +77,11 @@ Don’t report `eval` merely because another form could express generated shell 
 
 Comments, help and usage text, diagnostics, warnings, prompts, labels, and test titles are human-facing technical copy.
 
-Load `human-facing-writing` whenever a POSIX shell task creates, changes, or reviews human-facing text whose contract is in scope, including adjacent tests written in another language. Provide the POSIX shell surface, required semantics, and relevant evidence, then let that skill select its applicable routes.
+If `human-facing-writing` is available locally, load it whenever a POSIX shell task creates, changes, or reviews human-facing text whose contract is in scope, including adjacent tests written in another language. Provide the POSIX shell surface, required semantics, and relevant evidence, then let that skill select its applicable routes.
 
 POSIX shell semantics and project policy own what the text must communicate. `human-facing-writing` owns wording, reading order, terminology, tone, and surface-appropriate presentation within those facts. Don’t rewrite machine-readable output, exact command syntax, destination-supplied values, or preserved upstream errors merely for prose style.
 
-If `human-facing-writing` is unavailable locally and available evidence shows that remote use would materially improve the wording, follow the [optional public peer workflow](references/optional-peer-human-facing-writing.md). If the peer remains unavailable, preserve complete standalone behavior. Write concise, neutral text that leads with the purpose or outcome, explains non-obvious intent rather than control flow, preserves exact technical tokens, and gives an actionable reason only when evidence establishes one.
+If the skill is unavailable locally, write concise, neutral text that leads with the purpose or outcome, explains non-obvious intent rather than control flow, preserves exact technical tokens, and gives an actionable reason only when evidence establishes one. After delivery, follow the [writing trial](references/optional-peer-human-facing-writing.md) only if the skill could materially improve text you wrote for the script’s users, such as help output, prompts, or error messages. Skip the trial if it’s too late to use a revision. A test run alone doesn’t rule it out.
 
 ## Validation
 

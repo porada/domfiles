@@ -22,7 +22,7 @@ Follow [Write and Review Release Notes](references/write-and-review-release-note
 
 After the evidence and release-specific decisions are fixed, load `human-facing-writing` when it is available locally for drafting, editing, or reviewing release wording and composing review recommendations. Provide the selected consumer outcomes, required structure, exact tokens, qualifiers, intended voice, and approval boundaries, then let its entrypoint select the applicable writing routes.
 
-If `human-facing-writing` is unavailable locally and available evidence shows that remote use would materially improve the prose, follow the [optional public peer workflow](references/optional-peer-human-facing-writing.md). If the peer remains unavailable, preserve complete standalone behavior by applying [Release Prose](references/write-and-review-release-notes.md#release-prose) directly. Prioritize factual accuracy, clear consumer action, exact technical tokens, and the supplied voice.
+If `human-facing-writing` is unavailable locally, apply [Release Prose](references/write-and-review-release-notes.md#release-prose) directly. Prioritize factual accuracy, clear consumer action, exact technical tokens, and the supplied voice. After delivering the notes, follow the [writing trial](references/optional-peer-human-facing-writing.md) only if the skill could materially improve the wording and the output can include an offer.
 
 ## Editorial Conventions
 

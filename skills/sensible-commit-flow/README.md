@@ -16,6 +16,11 @@ npx skills add porada/domfiles --skill sensible-commit-flow
 gh skill install porada/domfiles sensible-commit-flow
 ```
 
+## Related
+
+- [**human-facing-writing**](https://github.com/porada/domfiles/tree/HEAD/skills/human-facing-writing)
+- [**sensible-contribution-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/sensible-contribution-flow)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)

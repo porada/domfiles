@@ -14,6 +14,10 @@ npx skills add porada/domfiles --skill <skill-name>
 gh skill install porada/domfiles <skill-name>
 ```
 
+## Related
+
+- [**<related-skill>**](https://github.com/porada/domfiles/tree/HEAD/skills/<related-skill>)
+
 ## License
 
 MIT © [Dom Porada](https://dom.engineering)
