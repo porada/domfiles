@@ -36,7 +36,7 @@ Use available user-global and project-local knowledge of skill ownership and mai
 
 Lead with an explicit decision on whether you recommend an instruction, check, or workflow change, then answer the examined question with the demonstrated cause or remaining uncertainty. Distinguish changes you endorse from merely possible improvements. If the evidence is insufficient to decide, identify what would resolve that uncertainty. Support the decision with decisive evidence and material limitations, without a mandatory report template or an exhaustive list of possible improvements.
 
-## Apply or Hand Off Improvements
+## Arrange Implementation
 
 Apply improvements only when separately authorized, using the affected domain workflow. For authorized agent documentation changes, identify their canonical owner, preserve applicable maintenance requirements, and validate the changed guidance and affected references. Ask only when there’s a material decision, an effect outside current authorization, or a separately required approval, not merely because examination is complete.
 

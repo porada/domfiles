@@ -84,7 +84,7 @@ Apply the [editorial conventions](../SKILL.md#editorial-conventions). Distinguis
 
 ## Supporting Material
 
-Make every material claim specific enough to check. Use exact names, values, conditions, or observable results as evidence only when they are appropriate to expose under the entrypoint’s [Secrets and Authentication](../SKILL.md#secrets-and-authentication) policy.
+Make every material claim specific enough to check. Use exact names, values, conditions, or observable results as evidence only when they’re appropriate to share and reveal no secrets or private machine or account values.
 
 Evidence and illustration aren’t substitutes for each other. Neither an unnamed category nor a generic scenario is a concrete case. Include an example only when it clarifies non-obvious behavior, a required action, or a meaningful contrast. Use the smallest example that remains complete, and place it next to what it demonstrates.
 

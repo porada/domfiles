@@ -4,7 +4,7 @@
 
 Verify the findings already established in the conversation or explicitly supplied by the user. Honor a selected subset and preserve each finding’s identifier. If you can’t establish the finding set or target, ask for that context rather than reconstructing it. Don’t expand verification into a new audit.
 
-Keep this workflow read-only unless the user expressly requests additional effects under [Agent Conduct](../SKILL.md#agent-conduct). Without that direction, don’t apply fixes, change configuration, create report files, install dependencies, stage or commit changes, or submit results to an external service. Verification itself doesn’t authorize another effect. Route separately authorized work through its owning workflow.
+Keep this workflow read-only unless the user expressly requests additional effects. Without that direction, don’t apply fixes, change configuration, create report files, install dependencies, stage or commit changes, or submit results to an external service. Verification itself doesn’t authorize another effect. Route separately authorized work through its owning workflow.
 
 ## Verify Evidence
 
@@ -16,7 +16,7 @@ Verify claims that depend on evidence outside the inspected files separately, in
 
 Use the consuming environment’s established tools. In the read-only workflow, run only checks whose effects are known to be non-mutating. Inspection and validation can execute code. Disable unrelated executable startup configuration, hooks, and plugins unless their behavior is in scope or required by an established project workflow. Don’t bypass required controls. If a check requires an ungranted permission or unauthorized state change, leave the affected claim unverified and identify what’s needed rather than running it.
 
-Use established access under [Secrets and Authentication](../SKILL.md#secrets-and-authentication) for task-required external evidence. Don’t select other credentials or services, upload local evidence, or invoke optional remote processing. When required evidence is unavailable, continue only the independent checks that remain possible.
+When the task requires external evidence, use established authentication through tools that keep credentials hidden. Don’t select other credentials or services, upload local evidence, or invoke optional remote processing. When required evidence is unavailable, continue only the independent checks that remain possible.
 
 For ordinary technical failures, correct a demonstrated path or invocation mistake, make bounded retries, or use an equivalent method while the target, authorized effects, authentication, and disclosure boundaries remain unchanged. Don’t evade denied access, authentication requirements, or a security control through tool substitution or delegation. Use the supported grant or correction process instead. Ask before changing an explicitly selected source or version or another material task assumption. New dependencies, destinations, or broader effects retain their own approval requirements. Never infer unavailable evidence.
 

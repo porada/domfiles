@@ -2,7 +2,7 @@
 
 These boundaries protect the user’s authorship when a release note draft already exists. Apply them only to text the user supplied or previously approved. Preserve its wording, bullet order, headings, and structure outside the requested revision.
 
-An authorized substantive editing request covers evidence-backed editorial revisions within its scope, including consolidation or restructuring when the request includes them. Proceed under [Agent Conduct](../SKILL.md#agent-conduct) without separate change-by-change approval. A newly inferred draft has no preserved authorial baseline, so organize and consolidate it directly when the evidence supports the result.
+An authorized substantive editing request covers evidence-backed editorial revisions within its scope, including consolidation or restructuring when the request includes them. Don’t ask the user to approve each change separately. A newly inferred draft has no preserved authorial baseline, so organize and consolidate it directly when the evidence supports the result.
 
 ## Approval Requirement
 
