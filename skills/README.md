@@ -34,7 +34,7 @@ Bring meaning into focus and make technical writing easy to follow.
 
 ### Agent Coordination
 
-Keep agent work organized and carry context between conversations.
+Keep agent work organized and responsibilities clear.
 
 - [**agent-task-directories**](agent-task-directories)
 - [**agent-task-relay**](agent-task-relay)

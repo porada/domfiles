@@ -20,7 +20,7 @@
 		},
 		{
 			"title": "Agent Coordination",
-			"description": "Keep agent work organized and carry context between conversations.",
+			"description": "Keep agent work organized and responsibilities clear.",
 			"skills": [
 				"agent-task-directories",
 				"agent-task-relay",

@@ -2,21 +2,25 @@
 
 ## Setup Files
 
-Choose the setup structure by the file’s contents:
+Check which [setup files the project inherits](#state-resets) and whether Vitest runs them in sequence or in parallel. Apply the following rewrites only if they preserve execution order, parallelism, and how often each file runs. Otherwise, keep the current structure.
+
+Static imports run before the importing file’s own code. Moving a later entry into that file can make it run too early. With isolation disabled, Vitest reruns setup files before each test file, but their imports can stay cached.
 
 - **Imports only:** Move runtime imports into the config’s `setupFiles` as package names or paths, preserving their order. Vitest resolves these entries from the configured project root, so adjust relative paths to keep the same targets. Preserve type-only imports and any types supplied by runtime imports through [Type Availability](#type-availability), then delete the setup file.
 - **Other code:** Move the project’s other `setupFiles` entries into the setup file as imports, preserving their order and resolved targets. Keep the setup file itself in `setupFiles`, and leave entries supplied by a shared preset in place.
 
-Check which [setup files the project inherits](#state-resets). Preserve setup order, sequencing, and how often each file runs. With isolation disabled, setup files run before each test file, but their imports can stay cached.
-
 ### Type Availability
 
-When a moved import supplies types, including matcher augmentations through `declare module`, keep those types available to the project’s typecheck:
+When a moved import supplies types, including matcher augmentations through `declare module`, keep them in the TypeScript program that checks the tests.
 
-- **Declaration files:** Add packages that expose declaration files to `compilerOptions.types` in the tsconfig. Preserve the effective existing entries, including inherited ones. When introducing a `types` list, also retain any type packages the project previously included automatically, because an explicit list restricts that inclusion.
-- **TypeScript source only:** Add `import type {} from '<package>';` to the config file, and ensure that the config participates in the project’s typecheck. TypeScript resolves declaration files through `types` and reports `TS2688` for a source-only package there.
+- **Compiler options:** If TypeScript can resolve the package through `compilerOptions.types` in the test project, add it there. Preserve the effective existing entries, including inherited ones. When introducing a `types` list, also retain any type packages the project previously included automatically, because an explicit list restricts that inclusion.
+- **Type-only import:** If TypeScript can’t resolve the package through `types`, add `import type {} from '<package>';` to the Vitest config if it belongs to the program that checks the tests. Otherwise, put the import in a file that does.
 
 Don’t import a setup package for its runtime side effects in the config to preserve its types. That executes the package in the process that loads the config, not in the test runner.
+
+## Snapshot Serializers
+
+For registration covered by [Convention Scope](../SKILL.md#convention-scope), use the config’s `snapshotSerializers`. Avoid per-test `expect.addSnapshotSerializer` calls unless the serializer’s own tests use them to exercise its API.
 
 ## State Resets
 
