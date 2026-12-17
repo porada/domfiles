@@ -18,7 +18,7 @@ gh skill install porada/domfiles simple-github-cli
 
 ## Related
 
-- [**sensible-contribution-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/sensible-contribution-flow)
+- [**sensible-contribution-flow**](https://github.com/porada/domfiles/blob/master/skills/sensible-contribution-flow/README.md)
 
 ## License
 

@@ -18,8 +18,8 @@ gh skill install porada/domfiles sensible-commit-flow
 
 ## Related
 
-- [**human-facing-writing**](https://github.com/porada/domfiles/tree/HEAD/skills/human-facing-writing)
-- [**sensible-contribution-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/sensible-contribution-flow)
+- [**human-facing-writing**](https://github.com/porada/domfiles/blob/master/skills/human-facing-writing/README.md)
+- [**sensible-contribution-flow**](https://github.com/porada/domfiles/blob/master/skills/sensible-contribution-flow/README.md)
 
 ## License
 

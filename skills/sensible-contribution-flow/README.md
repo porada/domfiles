@@ -18,11 +18,11 @@ gh skill install porada/domfiles sensible-contribution-flow
 
 ## Related
 
-- [**human-facing-writing**](https://github.com/porada/domfiles/tree/HEAD/skills/human-facing-writing)
-- [**intentional-dependency-choice**](https://github.com/porada/domfiles/tree/HEAD/skills/intentional-dependency-choice)
-- [**sensible-commit-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/sensible-commit-flow)
-- [**simple-github-cli**](https://github.com/porada/domfiles/tree/HEAD/skills/simple-github-cli)
-- [**subagent-review-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/subagent-review-flow)
+- [**human-facing-writing**](https://github.com/porada/domfiles/blob/master/skills/human-facing-writing/README.md)
+- [**intentional-dependency-choice**](https://github.com/porada/domfiles/blob/master/skills/intentional-dependency-choice/README.md)
+- [**sensible-commit-flow**](https://github.com/porada/domfiles/blob/master/skills/sensible-commit-flow/README.md)
+- [**simple-github-cli**](https://github.com/porada/domfiles/blob/master/skills/simple-github-cli/README.md)
+- [**subagent-review-flow**](https://github.com/porada/domfiles/blob/master/skills/subagent-review-flow/README.md)
 
 ## License
 

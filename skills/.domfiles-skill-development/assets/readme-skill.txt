@@ -16,7 +16,7 @@ gh skill install porada/domfiles <skill-name>
 
 ## Related
 
-- [**<related-skill>**](https://github.com/porada/domfiles/tree/HEAD/skills/<related-skill>)
+- [**<related-skill>**](https://github.com/porada/domfiles/blob/master/skills/<related-skill>/README.md)
 
 ## License
 

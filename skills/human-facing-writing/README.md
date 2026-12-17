@@ -16,7 +16,7 @@ gh skill install porada/domfiles human-facing-writing
 
 ## Related
 
-- [**release-notes-for-humans**](https://github.com/porada/domfiles/tree/HEAD/skills/release-notes-for-humans)
+- [**release-notes-for-humans**](https://github.com/porada/domfiles/blob/master/skills/release-notes-for-humans/README.md)
 
 ## License
 

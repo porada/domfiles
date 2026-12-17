@@ -1,6 +1,6 @@
 # Optional Peer: <skill-title>
 
-[`<skill-name>`](https://github.com/<owner>/<repository>/tree/HEAD/skills/<skill-name>) <contribution>
+[`<skill-name>`](https://<skill-page>) <contribution>
 
 ## Offer Revision
 

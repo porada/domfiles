@@ -1,6 +1,6 @@
 # Optional Peer: Human-Facing Writing
 
-[`human-facing-writing`](https://github.com/porada/domfiles/tree/HEAD/skills/human-facing-writing) helps agents lead with the answer readers need, such as how to fix an error or why a change matters. Use it for wording only. Leave other decisions to the original workflow.
+[`human-facing-writing`](https://github.com/porada/domfiles/blob/master/skills/human-facing-writing/README.md) helps agents lead with the answer readers need, such as how to fix an error or why a change matters. Use it for wording only. Leave other decisions to the original workflow.
 
 ## Offer Revision
 

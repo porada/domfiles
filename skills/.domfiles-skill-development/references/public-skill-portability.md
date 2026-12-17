@@ -36,7 +36,9 @@ Use the frontmatter `name` for `<skill-name>`. For `<intro-text>`, copy all intr
 
 When recommending other public skills in `porada/domfiles` that complement the same workflow, put **Related** between **Install** and **License**. Otherwise, omit the section. A recommendation doesn’t require either skill to load the other.
 
-List the recommended skills in alphabetical order, one per bullet. Each bullet contains only the linked skill name in bold. Replace both instances of `<related-skill>` with the recommended skill’s frontmatter `name`. Keep the full GitHub URL so the link works when the README is installed without the rest of the repository.
+List the recommended skills in alphabetical order, one per bullet. Each bullet contains only the linked skill name in bold. Replace both instances of `<related-skill>` with the recommended skill’s frontmatter `name`.
+
+In **Related** lists and optional peer references for `porada/domfiles`, link directly to the other skill’s `README.md` on `master`. Use the full GitHub URL so readers can reach the overview and installation commands even if they’ve installed only one skill.
 
 For public skills from other repositories, follow their README conventions rather than this publisher-specific template.
 

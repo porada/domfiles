@@ -18,8 +18,8 @@ gh skill install porada/domfiles fish-shell-scripting
 
 ## Related
 
-- [**human-facing-writing**](https://github.com/porada/domfiles/tree/HEAD/skills/human-facing-writing)
-- [**posix-shell-scripting**](https://github.com/porada/domfiles/tree/HEAD/skills/posix-shell-scripting)
+- [**human-facing-writing**](https://github.com/porada/domfiles/blob/master/skills/human-facing-writing/README.md)
+- [**posix-shell-scripting**](https://github.com/porada/domfiles/blob/master/skills/posix-shell-scripting/README.md)
 
 ## License
 

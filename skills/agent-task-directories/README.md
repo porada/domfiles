@@ -18,8 +18,8 @@ gh skill install porada/domfiles agent-task-directories
 
 ## Related
 
-- [**agent-task-relay**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-relay)
-- [**subagent-review-flow**](https://github.com/porada/domfiles/tree/HEAD/skills/subagent-review-flow)
+- [**agent-task-relay**](https://github.com/porada/domfiles/blob/master/skills/agent-task-relay/README.md)
+- [**subagent-review-flow**](https://github.com/porada/domfiles/blob/master/skills/subagent-review-flow/README.md)
 
 ## License
 

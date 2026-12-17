@@ -18,8 +18,8 @@ gh skill install porada/domfiles refine-agent-workflow
 
 ## Related
 
-- [**agent-task-relay**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-relay)
-- [**verify-findings**](https://github.com/porada/domfiles/tree/HEAD/skills/verify-findings)
+- [**agent-task-relay**](https://github.com/porada/domfiles/blob/master/skills/agent-task-relay/README.md)
+- [**verify-findings**](https://github.com/porada/domfiles/blob/master/skills/verify-findings/README.md)
 
 ## License
 

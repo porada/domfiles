@@ -18,9 +18,9 @@ gh skill install porada/domfiles subagent-review-flow
 
 ## Related
 
-- [**agent-task-directories**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-directories)
-- [**agent-task-relay**](https://github.com/porada/domfiles/tree/HEAD/skills/agent-task-relay)
-- [**verify-findings**](https://github.com/porada/domfiles/tree/HEAD/skills/verify-findings)
+- [**agent-task-directories**](https://github.com/porada/domfiles/blob/master/skills/agent-task-directories/README.md)
+- [**agent-task-relay**](https://github.com/porada/domfiles/blob/master/skills/agent-task-relay/README.md)
+- [**verify-findings**](https://github.com/porada/domfiles/blob/master/skills/verify-findings/README.md)
 
 ## License
 
