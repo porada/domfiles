@@ -464,11 +464,6 @@ __is_ci() {
   [ -n "${CI-}" ] || [ -n "${GITHUB_ACTIONS-}" ]
 }
 
-# Returns success when Fisher is installed.
-__is_fisher_installed() {
-  fish --command 'fisher --version' > /dev/null 2>&1
-}
-
 # Returns success on macOS, status 1 elsewhere, or status 2 if detection fails.
 __is_macos() (
   platform="$(uname -s)" || return 2

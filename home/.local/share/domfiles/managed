@@ -106,7 +106,6 @@ managed_links() {
 managed_packages() {
   # Primary dependencies.
   "$1" fish
-  "$1" fisher
   "$1" git
   "$1" node
   "$1" pnpm

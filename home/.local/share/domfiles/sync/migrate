@@ -79,6 +79,39 @@ retire_agent_skills() (
   fi
 )
 
+# Remove the plugin files before the next Fish startup clears their settings.
+retire_fisher() (
+  sync_select_section 'Home directory'
+  directory="$DOMFILES_CONFIG_DIR/fish"
+  if [ -L "$DOMFILES_CONFIG_DIR" ] || [ -L "$directory" ]; then
+    return 0
+  fi
+
+  for file in \
+    conf.d/z \
+    functions/__z \
+    functions/__z_add \
+    functions/__z_clean \
+    functions/__z_complete \
+    functions/fisher; do
+    path="$directory/$file.fish"
+    if [ ! -f "$path" ] || [ -L "$path" ] || [ -L "${path%/*}" ]; then
+      continue
+    fi
+
+    case "$file" in
+      conf.d/z) grep -q '^function __z_on_variable_pwd ' "$path" || continue ;;
+      *) grep -q "^function ${file##*/} " "$path" || continue ;;
+    esac
+    __suppress __ rm -f "$path"
+    sync_changed "Removed $path"
+    if [ "$file" = conf.d/z ]; then
+      sync_warning fish-restart 'The old `z` plugin can cause `cd` to hang in open Fish sessions'
+    fi
+  done
+  rmdir "$directory/conf.d" "$directory/themes" 2> /dev/null || true
+)
+
 # Removes vim-plug and the three plugins from the old `.vimrc`.
 retire_vim_plugins() (
   vim_dir="$HOME/.vim"
@@ -108,10 +141,11 @@ retire_vim_plugins() (
 # domfiles now installs only on macOS.
 sync_migrate() (
   retire_agent_skills
+  retire_fisher
   retire_vim_plugins
 
   sync_select_section Packages
-  set -- ast-grep claude-code node@24
+  set -- ast-grep claude-code fisher node@24
   if ! __is_macos; then
     set -- "$@" just rust
   fi

@@ -950,7 +950,6 @@ test(
 			  macos    Apply preferences and restart affected apps
 			  migrate  Remove retired files and packages
 			  setup    Set up home files, skills, and SSH
-			  update   Update Fish plugins
 			"
 		`);
 		expect(helpResult.stderr).toBe('');

@@ -59,7 +59,6 @@ stage setup
 helper
 stage install
 stage macos
-stage update
 stage clean
 
 Environment

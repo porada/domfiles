@@ -49,6 +49,9 @@ set --global --export VERCEL_TELEMETRY_DISABLED 1
 # Set `$PATH`.
 source "$config/path.fish"
 
+# Finish the Fisher migration after sync removes the old plugin.
+source "$config/retire-fisher.fish"
+
 # Load interactive configuration.
 if status is-interactive
     source "$config/aliases.fish"

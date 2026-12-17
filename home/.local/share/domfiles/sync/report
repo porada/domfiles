@@ -129,6 +129,9 @@ sync_finish() {
   fi
 
   case " $sync_warnings " in
+    *' fish-restart '*) ui_step 'Restart each open Fish session before changing directories' 'exec fish' ;;
+  esac
+  case " $sync_warnings " in
     *' tailscale-links '* | *' tailscale-setup '*)
       if sync_repair="$(tailscale_link_repair)"; then
         ui_step 'Let administrators read the affected Tailscale links' "$sync_repair"
@@ -161,7 +164,6 @@ sync_finish() {
       migrate) ui_step 'Check Homebrew, then retry migration' 'domfiles sync migrate' ;;
       appstore) ui_step 'Review the affected settings in the App Store' ;;
       macos) ui_step 'Check the settings, then retry locally' 'domfiles sync macos' ;;
-      update) ui_step 'Resolve the plugin issue, then retry updates' 'domfiles sync update' ;;
       tailscale)
         ui_step 'Run locally and approve Tailscale setup' 'domfiles sync install'
         ui_step 'Retry cleanup after setup succeeds' 'domfiles sync clean'
@@ -196,7 +198,6 @@ sync_help() {
   ui_line '' 'macos   ' 'Apply preferences and restart affected apps'
   ui_line '' 'migrate ' 'Remove retired files and packages'
   ui_line '' 'setup   ' 'Set up home files, skills, and SSH'
-  ui_line '' 'update  ' 'Update Fish plugins'
 }
 
 # Sets up the report before acquiring the lock. A restart adopts the original

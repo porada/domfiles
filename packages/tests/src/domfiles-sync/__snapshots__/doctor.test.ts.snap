@@ -8,7 +8,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ✓ fish       4.5.0
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -38,8 +37,8 @@ Setup
   ✓ Homebrew packages
 
 Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 ✓ Health check passed
 "
@@ -54,8 +53,8 @@ Setup
   × Missing SSH key pair
 
 Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 × Health check failed with 1 error
 
@@ -69,8 +68,8 @@ domfiles sync setup
 
 exports[`fails \`doctor\` but only warns in \`sync\` when the SSH key pair is missing 2`] = `
 "Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 ▴ Sync complete with 1 warning · <time>
 
@@ -94,8 +93,8 @@ Setup
   ✓ Homebrew packages
 
 Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0     ✓ fisher 4.4.5     ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0    ✓ tailscale 1.106.5
+  ✓ brew 5.1.0     ✓ fish 4.5.0       ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0    ✓ tailscale 1.106.5
 
 ✓ Health check passed
 "
@@ -111,8 +110,8 @@ Setup
   × Failed to read \`user.email\` from the global Git configuration
 
 Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 × Health check failed with 2 errors
 
@@ -138,8 +137,8 @@ Setup
   × Failed to read \`user.email\` from the global Git configuration
 
 Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 × Health check failed with 2 errors
 
@@ -155,7 +154,7 @@ domfiles sync setup
 "
 `;
 
-exports[`reports a missing \`~/.local/bin\` entry, Fisher, and SSH keys in both commands 1`] = `
+exports[`reports a missing \`~/.local/bin\` entry and SSH keys in both commands 1`] = `
 "
 domfiles doctor · <host>
   <directory>/domfiles · master · 0123456
@@ -165,14 +164,10 @@ Setup
   × Missing \`~/.local/bin\` on \`$PATH\`
 
 Environment
-  ✓ brew       5.1.0
-  ✓ fish       4.5.0
-  × fisher     —        Cannot run fisher
-  ✓ git        2.54.0
-  ✓ node       26.4.0
-  ✓ pnpm       11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
-× Health check failed with 3 errors
+× Health check failed with 2 errors
 
 Next steps
   1. Add \`~/.local/bin\` to \`$PATH\` and start a new shell
@@ -181,24 +176,16 @@ Next steps
 
 domfiles sync setup
 
-  3. Refresh managed links and install missing packages:
-
-domfiles sync --core
-
 "
 `;
 
-exports[`reports a missing \`~/.local/bin\` entry, Fisher, and SSH keys in both commands 2`] = `
+exports[`reports a missing \`~/.local/bin\` entry and SSH keys in both commands 2`] = `
 "Environment
   ▴ Missing \`~/.local/bin\` on \`$PATH\`
-  ✓ brew       5.1.0
-  ✓ fish       4.5.0
-  ▴ fisher     —        Cannot run fisher
-  ✓ git        2.54.0
-  ✓ node       26.4.0
-  ✓ pnpm       11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
-▴ Sync complete with 3 warnings · <time>
+▴ Sync complete with 2 warnings · <time>
 
 Next steps
   1. Check the SSH configuration, then retry setup:
@@ -227,7 +214,6 @@ Setup
 Environment
   ✓ brew 5.1.0
   ✓ fish 4.5.0
-  ✓ fisher 4.4.5
   ✓ git 2.54.0
   ✓ node 26.4.0
   ✓ pnpm 11.0.0-beta.20261213
@@ -244,7 +230,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ▴ fish       4.5.0    Zsh is the default shell
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -264,7 +249,6 @@ exports[`shows shell and service warnings alongside the versions with a single r
 "Environment
   ✓ brew       5.1.0
   ▴ fish       4.5.0    Zsh is the default shell
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -290,7 +274,6 @@ Environment
   ✓ brew       5.1.0
   ▴ fish       4.5.0
     Zsh is the default shell
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -314,7 +297,6 @@ exports[`shows shell and service warnings beneath the versions with a single rem
   ✓ brew       5.1.0
   ▴ fish       4.5.0
     Zsh is the default shell
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -340,7 +322,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ✓ fish       4.5.0
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -368,8 +349,8 @@ Setup
   ✓ Homebrew packages
 
 Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 ✓ Health check passed
 "
@@ -377,8 +358,8 @@ Environment
 
 exports[`shows the same tool versions in \`doctor\` and \`sync\` when all checks pass 2`] = `
 "Environment
-  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-  ✓ node 26.4.0    ✓ pnpm 11.0.0
+  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+  ✓ pnpm 11.0.0
 
 ✓ Sync complete · <time>
 "
@@ -395,7 +376,6 @@ Setup
 Environment
   ✓ brew       5.1.0
   ▴ fish       4.5.0    Cannot check the default shell without the Homebrew prefix
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -417,7 +397,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ✓ fish       4.5.0
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -444,7 +423,6 @@ Setup
 Environment
   ✓ brew       5.1.0
   ✓ fish       4.5.0
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ▴ node       22.1.0   Expected <directory>/prefix/bin/node · Found <directory>/other/node
   ✓ pnpm       11.0.0
@@ -465,7 +443,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ✓ fish       4.5.0
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -489,7 +466,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ▴ fish       4.5.0    Failed to determine the default shell
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0
@@ -510,7 +486,6 @@ domfiles doctor · <host>
 Environment
   ✓ brew       5.1.0
   ✓ fish       4.5.0
-  ✓ fisher     4.4.5
   ✓ git        2.54.0
   ✓ node       26.4.0
   ✓ pnpm       11.0.0

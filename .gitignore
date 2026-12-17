@@ -2,13 +2,8 @@
 .hooks/_
 coverage
 home/.config/fish/completions
-home/.config/fish/conf.d
 home/.config/fish/fish_variables
-home/.config/fish/functions/__*.fish
-!home/.config/fish/functions/__domfiles_*.fish
-home/.config/fish/functions/fisher.fish
 home/.config/fish/local.fish
-home/.config/fish/themes
 home/.config/gh
 home/.config/git/allowed_signers
 home/.config/git/allowed_signers.????????

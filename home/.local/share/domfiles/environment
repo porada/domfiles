@@ -4,7 +4,7 @@
 # there’s no version row or the row already shows a problem.
 environment_executable() {
   case "$1" in
-    fisher | tailscale) return ;;
+    tailscale) return ;;
     domfiles) expected="$DOMFILES_BIN_DIR/domfiles" ;;
     *)
       if [ -z "$brew_prefix" ]; then return; fi
@@ -151,7 +151,7 @@ environment_checks() {
   fi
 
   expanded=false
-  for name in brew fish fisher git node pnpm tailscale; do
+  for name in brew fish git node pnpm tailscale; do
     action=packages
     detail=''
     mark='✓'
@@ -160,16 +160,6 @@ environment_checks() {
       brew)
         action=brew
         version="$(brew --version 2> /dev/null)" || mark='×'
-        ;;
-      fisher)
-        if [ "$report" = doctor ]; then
-          # Find Fisher without running the user’s Fish startup files.
-          version="$(fish --no-config --command 'set --prepend fish_function_path $argv; fisher --version' \
-            "$HOME/.config/fish/functions" "${brew_prefix:+$brew_prefix/share/fish/vendor_functions.d}" \
-            2> /dev/null)" || mark='×'
-        else
-          version="$(fish --command 'fisher --version' 2> /dev/null)" || mark='×'
-        fi
         ;;
       tailscale)
         if [ "$tailscale_installed" = false ]; then continue; fi

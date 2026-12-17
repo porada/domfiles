@@ -833,25 +833,27 @@ test('keeps Vim symlinks and unrelated files during migration', async () => {
 });
 
 test(
-	'streams Fish plugin output and passes the warning to a waiting sync',
+	'streams package output and passes the warning to a waiting sync',
 	{ timeout: 20000 },
 	async () => {
 		await using directory = await createTestDirectory();
 		await createFixture(directory.path);
-		await useStage(directory.path, 'update');
-
-		const stubs = join(directory.path, 'stubs');
-		const autoload = join(directory.path, 'home/.vim/autoload');
 		const gate = join(directory.path, 'release');
-
-		// Even with vim-plug installed, `sync update` must not launch Vim.
-		await mkdir(autoload, { recursive: true });
-		await writeFile(join(autoload, 'plug.vim'), 'plug\n');
-		await writeExecutable(join(stubs, 'pnpm'), '#!/bin/sh\nexit 1\n');
+		await writeFile(
+			join(
+				directory.path,
+				'domfiles/home/.local/share/domfiles/sync/install'
+			),
+			`sync_install() (
+  sync_select_section Packages
+  sync_run brew upgrade --overwrite || sync_warning install 'Failed to upgrade Homebrew packages'
+)
+`
+		);
 		await writeExecutable(
-			join(stubs, 'fish'),
+			join(directory.path, 'stubs/brew'),
 			`#!/bin/sh
-if [ "$2" = "fisher update" ]; then
+if [ "$1" = upgrade ]; then
   printf 'First line'
   until [ -e "$RELEASE" ]; do sleep 0.05; done
   printf '\\nLast line\\n'
@@ -859,10 +861,9 @@ if [ "$2" = "fisher update" ]; then
 fi
 `
 		);
-		await writeExecutable(join(stubs, 'vim'), '#!/bin/sh\nexit 1\n');
 
 		const start = () =>
-			startCommand(directory.path, 'domfiles', ['sync', 'update'], {
+			startCommand(directory.path, 'domfiles', ['sync', 'install'], {
 				RELEASE: gate,
 			});
 		const owner = start();
@@ -876,41 +877,41 @@ fi
 		expect(first.status).toBe(0);
 		expect(first.stdout).toMatchInlineSnapshot(`
 		"
-		domfiles sync update · <host>
+		domfiles sync install · <host>
 
-		Extensions
+		Packages
 
 		First line
 		Last line
 
-		  ▴ Failed to update Fish plugins
+		  ▴ Failed to upgrade Homebrew packages
 
 		▴ Sync complete with 1 warning · <time>
 
 		Next steps
-		  1. Resolve the plugin issue, then retry updates:
+		  1. Resolve the package issue, then retry installation:
 
-		domfiles sync update
+		domfiles sync install
 
 		"
 	`);
 		expect(first.stderr).toMatchInlineSnapshot(`
-		"  $ fish --command 'fisher update'
+		"  $ brew upgrade --overwrite
 		"
 	`);
 		expect(second.status).toBe(0);
 		expect(second.stdout).toMatchInlineSnapshot(`
 		"
-		domfiles sync update · <host>
+		domfiles sync install · <host>
 		  Waiting for another sync to finish
 		  Reusing the result of the same sync command
 
 		▴ Sync complete with 1 warning · <time>
 
 		Next steps
-		  1. Resolve the plugin issue, then retry updates:
+		  1. Resolve the package issue, then retry installation:
 
-		domfiles sync update
+		domfiles sync install
 
 		"
 	`);
@@ -973,7 +974,10 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
 	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 	await appendFile(
-		join(directory.path, 'domfiles/home/.local/share/domfiles/sync/update'),
+		join(
+			directory.path,
+			'domfiles/home/.local/share/domfiles/sync/install'
+		),
 		'\nui_width=40\n'
 	);
 	await writeFile(
@@ -982,7 +986,6 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
   ui_environment false \\
     '✓' brew 5.1.0 '' \\
     '✓' fish 4.5.0 '' \\
-    '✓' fisher 4.4.5 '' \\
     '✓' git 2.54.0 '' \\
     '✓' node 26.4.0 '' \\
     '✓' pnpm 11.0.0 '' \\
@@ -1004,14 +1007,12 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
 		stage setup
 		stage install
 		stage macos
-		stage update
 		stage clean
 
 		Environment
-		  ✓ brew 5.1.0       ✓ fish 4.5.0
-		  ✓ fisher 4.4.5     ✓ git 2.54.0
-		  ✓ node 26.4.0      ✓ pnpm 11.0.0
-		  ✓ tailscale 1.106.5
+		  ✓ brew 5.1.0     ✓ fish 4.5.0
+		  ✓ git 2.54.0     ✓ node 26.4.0
+		  ✓ pnpm 11.0.0    ✓ tailscale 1.106.5
 
 		✓ Sync complete · <time>
 		"
@@ -1019,49 +1020,48 @@ test('fits dependency checks into two columns on a narrow terminal', async () =>
 	expect(result.stderr).toBe('');
 });
 
-test('separates Fisher version output from the update command in CI', async () => {
+test('separates unterminated output from the next command in CI', async () => {
 	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
-	await useStage(directory.path, 'update');
 
-	// Check the spacing between commands on stderr and output on stdout.
-	await appendFile(
-		join(directory.path, 'domfiles/home/.local/share/domfiles/sync/update'),
-		'\nexec 2>&1\n'
+	await writeFile(
+		join(
+			directory.path,
+			'domfiles/home/.local/share/domfiles/sync/install'
+		),
+		`exec 2>&1
+sync_install() (
+  sync_select_section Packages
+  sync_run brew --version
+  sync_run brew update --quiet
+)
+`
 	);
-
-	const stubs = join(directory.path, 'stubs');
 	await writeExecutable(
-		join(stubs, 'pnpm'),
-		'#!/bin/sh\necho pnpm >> "$COMMAND_LOG"\n'
-	);
-	await writeExecutable(
-		join(stubs, 'fish'),
+		join(directory.path, 'stubs/brew'),
 		`#!/bin/sh
-if [ "$2" = "fisher --version" ]; then printf 'Fisher version'; fi
+if [ "$1" = --version ]; then printf 'Homebrew version'; fi
 `
 	);
 
 	const result = await runCommand(
 		directory.path,
 		'domfiles',
-		['sync', 'update'],
+		['sync', 'install'],
 		{ CI: '1' }
 	);
 
 	expect(result.status).toBe(0);
-	expect(result.commands).not.toContain('pnpm');
 	expect(result.stdout).toMatchInlineSnapshot(`
 		"
-		domfiles sync update · <host>
+		domfiles sync install · <host>
 
-		Extensions
-		  $ fish --version
-		  $ fish --command 'fisher --version'
+		Packages
+		  $ brew --version
 
-		Fisher version
+		Homebrew version
 
-		  $ fish --command 'fisher update'
+		  $ brew update --quiet
 
 		✓ Sync complete · <time>
 		"

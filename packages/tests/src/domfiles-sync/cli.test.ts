@@ -76,7 +76,6 @@ test.each([
 		stage setup
 		stage install
 		stage macos
-		stage update
 		stage clean
 
 		Environment
@@ -230,7 +229,6 @@ test.each([
 			  macos    Apply preferences and restart affected apps
 			  migrate  Remove retired files and packages
 			  setup    Set up home files, skills, and SSH
-			  update   Update Fish plugins
 			"
 		`);
 		expect(result.stderr).toBe('');
@@ -242,6 +240,7 @@ test.each([
 	{ label: 'an unknown stage', params: ['foo'] },
 	{ label: 'an empty argument', params: [''] },
 	{ label: '`-h` in place of `--help`', params: ['-h'] },
+	{ label: 'the retired `update` stage', params: ['update'] },
 	{ label: 'a sync module that isn’t a stage', params: ['repository'] },
 	{ label: 'a stage name with a trailing space', params: ['install '] },
 	{ label: 'an argument after a stage', params: ['install', 'foo'] },
@@ -360,7 +359,7 @@ test('stops a full sync at its first failing stage', async () => {
 		stage install
 
 		× Sync failed · <time>
-		  Sync stopped before macOS settings, updates, and cleanup
+		  Sync stopped before macOS settings and cleanup
 
 		Next steps
 		  1. Resolve the error, then retry the sync:

@@ -208,7 +208,6 @@ stage migrate
 stage setup
 stage install
 stage macos
-stage update
 
 Maintenance
 

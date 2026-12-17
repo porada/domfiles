@@ -118,7 +118,6 @@ export const FORMULAS = [
 	'coreutils',
 	'fd',
 	'fish',
-	'fisher',
 	'gh',
 	'git',
 	'jq',
@@ -250,14 +249,7 @@ until [ -e "$STAGE_GATE" ]; do
 done
 `;
 
-export const STAGES = [
-	'clean',
-	'install',
-	'macos',
-	'migrate',
-	'setup',
-	'update',
-];
+export const STAGES = ['clean', 'install', 'macos', 'migrate', 'setup'];
 
 export async function writeExecutable(
 	path: string,

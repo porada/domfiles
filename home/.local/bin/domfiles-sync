@@ -14,7 +14,7 @@ case "$#:${1-}" in
   1:--help)
     show_help=true
     ;;
-  1:clean | 1:install | 1:macos | 1:migrate | 1:setup | 1:update)
+  1:clean | 1:install | 1:macos | 1:migrate | 1:setup)
     stage="$1"
     ;;
   *)
@@ -136,8 +136,6 @@ fi
 . "$DOMFILES_BIN_DIR/../share/domfiles/sync/migrate"
 # shellcheck source=../share/domfiles/sync/setup
 . "$DOMFILES_BIN_DIR/../share/domfiles/sync/setup"
-# shellcheck source=../share/domfiles/sync/update
-. "$DOMFILES_BIN_DIR/../share/domfiles/sync/update"
 
 # Run stages as plain commands to keep strict mode active within them.
 if [ "$core" = true ]; then
@@ -154,16 +152,14 @@ if [ -n "$stage" ]; then
   exit
 fi
 
-sync_remaining='home setup, package installation, macOS settings, updates, and cleanup'
+sync_remaining='home setup, package installation, macOS settings, and cleanup'
 sync_migrate
-sync_remaining='package installation, macOS settings, updates, and cleanup'
+sync_remaining='package installation, macOS settings, and cleanup'
 sync_setup
-sync_remaining='macOS settings, updates, and cleanup'
+sync_remaining='macOS settings and cleanup'
 sync_install
-sync_remaining='updates and cleanup'
-sync_macos
 sync_remaining=cleanup
-sync_update
+sync_macos
 sync_remaining=''
 sync_clean
 

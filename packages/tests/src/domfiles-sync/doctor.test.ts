@@ -113,7 +113,6 @@ esac
 		`#!/bin/sh
 case "$1" in
  --version) echo 'fish, version 4.5.0' ;;
- --command | --no-config) [ "$NO_FISHER" != 1 ] || exit 1; echo 'fisher version 4.4.5' ;;
  *) exit 1 ;;
 esac
 `
@@ -239,8 +238,8 @@ test.each([
 		label: 'fails `doctor` but only warns in `sync` when the SSH key pair is missing',
 	},
 	{
-		errors: 3,
-		label: 'reports a missing `~/.local/bin` entry, Fisher, and SSH keys in both commands',
+		errors: 2,
+		label: 'reports a missing `~/.local/bin` entry and SSH keys in both commands',
 	},
 ])('$label', { timeout: TIMEOUT }, async ({ errors }) => {
 	await using directory = await createTestDirectory();
@@ -250,10 +249,7 @@ test.each([
 		await rm(join(home, '.ssh/id_ed25519'));
 	}
 
-	const options =
-		errors === 3
-			? { ...env, PATH: fixturePath(root), NO_FISHER: '1' }
-			: env;
+	const options = errors === 2 ? { ...env, PATH: fixturePath(root) } : env;
 
 	const doctor = await runCommand(
 		directory.path,
@@ -515,8 +511,8 @@ test(
 			  × Failed to run \`jq --version\`
 
 			Environment
-			  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-			  ✓ node 26.4.0    ✓ pnpm 11.0.0
+			  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+			  ✓ pnpm 11.0.0
 
 			× Health check failed with 1 error
 
@@ -591,7 +587,6 @@ test.skipIf(IS_ROOT)(
 				Environment
 				  ✓ brew       5.1.0
 				  ✓ fish       4.5.0
-				  ✓ fisher     4.4.5
 				  ✓ git        2.54.0
 				  ✓ node       26.4.0
 				  ✓ pnpm       11.0.0
@@ -685,7 +680,6 @@ test(
 			Environment
 			  ✓ brew       5.1.0
 			  ▴ fish       4.5.0    Default shell is /bin/sh
-			  ✓ fisher     4.4.5
 			  ✓ git        2.54.0
 			  ✓ node       26.4.0
 			  ✓ pnpm       11.0.0
@@ -758,8 +752,8 @@ test(
 			  × Failed to read the Homebrew package list
 
 			Environment
-			  ✓ brew 5.1.0     ✓ fish 4.5.0    ✓ fisher 4.4.5    ✓ git 2.54.0
-			  ✓ node 26.4.0    ✓ pnpm 11.0.0
+			  ✓ brew 5.1.0    ✓ fish 4.5.0    ✓ git 2.54.0    ✓ node 26.4.0
+			  ✓ pnpm 11.0.0
 
 			× Health check failed with 1 error
 
