@@ -14,7 +14,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
 - [Skill migrations](#agent-discovery) remove later global installations of `vitest` and discard the global `skills` CLI lockfile, including entries for other skills.
-- A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-as-work-progresses) can remain after a different workflow integrates the task branch.
+- A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-incrementally) can remain after a different workflow integrates the task branch.
 
 ## Compatibility
 
