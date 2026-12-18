@@ -40,7 +40,8 @@ retire_agent_skills() (
       repository-harmonization \
       subagent-review \
       technical-copy \
-      verify; do
+      verify \
+      vitest-conventions; do
       path="$directory/$name"
       if [ -L "$path" ]; then
         __suppress __ rm -f "$path"

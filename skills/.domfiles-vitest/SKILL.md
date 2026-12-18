@@ -1,5 +1,5 @@
 ---
-name: vitest-conventions
+name: vitest
 description: |-
     Use when writing, refactoring, reviewing, or auditing JavaScript or TypeScript tests that use Vitest, including through Vite+ and `vite-plus/test`. This includes fixtures, assertions, snapshots, mocks, and cleanup.
 
@@ -11,7 +11,7 @@ metadata:
     internal: true
 ---
 
-# Vitest Conventions
+# Vitest
 
 ## Convention Scope
 
@@ -182,6 +182,18 @@ spy.mockReturnValue(value);
 ```
 
 When a test body finishes within its timeout, `using` and `await using` dispose each scope’s resources in reverse declaration order before Vitest runs `onTestFinished`. Before removing a disposable directory, stop the processes and descendants that can write there and wait for them to exit. For tests that start subprocesses, follow [Process Cleanup](references/process-cleanup.md).
+
+## Module Mocks
+
+Replace only what the test needs to control. A test can’t detect changes in code it bypasses. Use an existing parameter or spy on a method when that’s enough. By default, `vi.spyOn` calls the original function and records its result. To adjust the result, wrap the original function.
+
+When a module calls one of its exported functions directly, a spy on the export won’t record the call. Replacing the export leaves that call unchanged.
+
+In Browser Mode, use `vi.mock(import('./module.ts'), { spy: true })` to track calls to exported functions while keeping their real implementations.
+
+In a partial mock factory, override only the exports the test controls. This lets you replace an export even when `vi.spyOn` can’t redefine it. Spread the result of `await importOriginal()` when copying the other exports’ current values is enough. If the test depends on a live binding, verify that it still sees updates.
+
+Replace a module’s entire implementation only when the test controls everything the module contributes or needs to prevent all calls to its real functions. For example, a test might replace a module’s sole export, simulate a missing optional package, or stub every process launcher in `node:child_process`.
 
 Pass `import('./module.ts')` to `vi.mock` and `vi.doMock` so TypeScript checks the factory’s return type. Use a string path when TypeScript can’t resolve the module.
 

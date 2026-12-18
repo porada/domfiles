@@ -607,6 +607,7 @@ test('removes only symlinks with retired skill names from each client', async ()
 	await writeFile(join(skills, 'commit'), 'foo');
 	await symlink(target, join(skills, 'technical-copy'));
 	await symlink(target, join(claude, 'vitest'));
+	await symlink(target, join(claude, 'vitest-conventions'));
 
 	const migrate = async () =>
 		runCommand(directory.path, 'domfiles', ['sync', 'migrate']);
@@ -619,7 +620,7 @@ test('removes only symlinks with retired skill names from each client', async ()
 		domfiles sync migrate · <host>
 
 		Home directory
-		  ✓ Removed 4 retired skill links
+		  ✓ Removed 5 retired skill links
 
 		✓ Sync complete · <time>
 		"

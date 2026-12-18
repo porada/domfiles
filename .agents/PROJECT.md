@@ -146,9 +146,9 @@ In a sample of 30 review runs, 27 had follow-up reports. Corrections accounted f
 
 A retrospective test recorded where two consecutive qualifying reports from one reviewer would have triggered the [stall rule](../skills/subagent-review-flow/SKILL.md#detect-and-resolve-review-stalls) in this sample. It used the 149 attributed findings that coordinators later corrected as a proxy for validated findings. Each run had two reviewers, and run length was their combined number of follow-up reports assessing a correction. In all seven runs with ten or more such reports, the rule fired by a reviewer’s fourth follow-up report. It fired by that point in three of the other 20 runs with follow-ups. Counting all 156 attributed findings gave the same result. Both counts excluded findings of uncertain origin. Runs with few follow-up reports had fewer opportunities to trigger the rule, and the test examined only this threshold.
 
-### Vitest Conventions
+### Vitest Skill
 
-The project checks [`vitest-conventions`](../skills/.domfiles-vitest-conventions/SKILL.md) against Vitest 5 and makes no compatibility guarantees for earlier versions. Most conventions apply across releases, so the skill’s description and scope omit a version requirement.
+The project checks the [`vitest` skill](../skills/.domfiles-vitest/SKILL.md) against Vitest 5 and makes no compatibility guarantees for earlier versions. Most conventions apply across releases, so the skill’s description and scope omit a version requirement.
 
 ### Writing Skill Organization
 
@@ -176,7 +176,7 @@ Before rollback, recovery identifies any check it cannot finish and stops with t
 
 ### Synchronization Tests
 
-The `domfiles sync` integration tests in `packages/tests/src/domfiles-sync/` are split by area so Vitest can run the files in parallel. Each area exercises the same sync workflow. Copying its Git checkout setup and subprocess controls into the area files would leave several versions of that environment to keep in sync. The sibling [`fixtures.ts`](../packages/tests/src/domfiles-sync/fixtures.ts) holds the shared fixture builders, command runners, command stubs, and output normalization. File-specific helpers stay with their tests. This exception to the **Local helpers** convention in [`vitest-conventions`](../skills/.domfiles-vitest-conventions/SKILL.md#test-structure) applies only to these integration tests.
+The `domfiles sync` integration tests in `packages/tests/src/domfiles-sync/` are split by area so Vitest can run the files in parallel. Each area exercises the same sync workflow. Copying its Git checkout setup and subprocess controls into the area files would leave several versions of that environment to keep in sync. The sibling [`fixtures.ts`](../packages/tests/src/domfiles-sync/fixtures.ts) holds the shared fixture builders, command runners, command stubs, and output normalization. File-specific helpers stay with their tests. This exception to the **Local helpers** convention in the [`vitest` skill](../skills/.domfiles-vitest/SKILL.md#test-structure) applies only to these integration tests.
 
 ### Synchronization Workflow
 

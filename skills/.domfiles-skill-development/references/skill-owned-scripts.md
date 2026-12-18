@@ -77,7 +77,7 @@ Don’t add `--dry-run`, a machine-readable `--contract` operation, standalone d
 
 ## Test Contracts
 
-For JavaScript and TypeScript script tests, apply each convention from `vitest-conventions` when its intended test behavior can be preserved with the script runner’s supported APIs. Preserve the script’s required runner, file layout, concurrency model, and dependency constraints. Translate Vitest-specific examples where needed, and skip conventions that conflict with those constraints.
+For JavaScript and TypeScript script tests, apply each convention from the `vitest` skill when its intended test behavior can be preserved with the script runner’s supported APIs. Preserve the script’s required runner, file layout, concurrency model, and dependency constraints. Translate Vitest-specific examples where needed, and skip conventions that conflict with those constraints.
 
 When the runner has no parameterization API and lint rejects generated tests, group independent rows inside one test with independent fixtures and row-identifying assertion messages.
 

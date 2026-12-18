@@ -74,7 +74,7 @@ managed_links() {
     .domfiles-super-flow \
     .domfiles-super-push \
     .domfiles-super-review \
-    .domfiles-vitest-conventions \
+    .domfiles-vitest \
     agent-task-directories \
     agent-task-relay \
     fish-shell-scripting \

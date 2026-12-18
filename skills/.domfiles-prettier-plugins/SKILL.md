@@ -46,6 +46,6 @@ The JSON/JSONC, TypeScript, and YAML plugins have related implementations. Check
 
 When the plugin itself maps another parser’s source locations, put `😀` before a node, preferably on the same line. Compare the node’s `locStart` and `locEnd` results directly with its expected indices in the string passed to the plugin’s `parse` hook. JavaScript counts these offsets in UTF-16 code units. Correct formatting can hide a mismatch.
 
-Keep guaranteed parser, printer, and option keys directly accessible to TypeScript consumers. Check standalone behavior where supported. Follow `vitest-conventions` for Vitest assertions and fixtures.
+Keep guaranteed parser, printer, and option keys directly accessible to TypeScript consumers. Check standalone behavior where supported. Follow the `vitest` skill for assertions and fixtures.
 
 Keep documentation comments in public type declarations and omit them from published JavaScript. Preserve legal notices and required annotations.

@@ -31,4 +31,4 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `super-push`: Review the current task and push it with any required ancestors once cleared.
 - `super-review`: Review changes thoroughly and resolve validated findings.
 - `verify-findings`: Verify earlier findings and identify what still needs attention.
-- `vitest-conventions`
+- `vitest`
