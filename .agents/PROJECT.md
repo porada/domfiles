@@ -8,7 +8,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`domfiles-format`](project/shell-integration.md#domfiles-format-command) writes files individually and does not support paths containing control characters.
 - The [Fish hostname helper](project/shell-integration.md#cross-shell-helper-differences) can show the previous hostname after a rename until a new shell session starts.
 - The [Fish `ls` alias](project/shell-integration.md#fish-ls-alias) bypasses the colors and file-type indicators supplied by Fish’s built-in function.
-- The [Fish Prettier plugin](#fish-prettier-plugin) supports whole files with LF line endings. Limits apply to comment wrapping, cursor positions, partial ranges, indentation options, pragmas, second-pass stability, Markdown code blocks, and standalone use.
+- The [Fish Prettier plugin](#fish-prettier-plugin) supports whole files with LF line endings. Limits apply to comment wrapping, cursor positions, partial ranges, indentation options, plugin registration, pragmas, second-pass stability, Markdown code blocks, and standalone use.
 - [`git l`](project/shell-integration.md#git-log-search-coloring) cannot match text across color boundaries.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
@@ -223,6 +223,7 @@ The plugin supports only LF line endings for input and output. Prettier normaliz
 - **Markdown:** Prettier can strip significant trailing spaces from fenced Fish code, including escaped spaces, even with embedded formatting disabled.
 - **Native formatting:** `fish_indent` controls indentation regardless of `tabWidth` and `useTabs`. Some blocks and line continuations change on a second pass. This limitation covers only changes that `fish_indent` reproduces.
 - **Partial ranges:** `fish_indent` has no range API, and Prettier’s range calculation does not recognize the `fish` parser. Prettier leaves LF text unchanged if the range stays partial after normalization. Removing a byte order mark or normalizing CRLF can turn a partial range into a whole-file request. Prettier can also change line endings outside the range.
+- **Plugin registration:** The plugin supports only one registration per formatting call. This limit covers repeated entries for the same object and separately loaded copies of any version.
 - **Pragmas:** `checkIgnorePragma` and `requirePragma` do not gate formatting, and `insertPragma` adds no pragma. The corresponding optional plugin hooks are absent.
 - **Shebangs:** The plugin inserts an empty line after the shebang and any consecutive `#!` lines when code or a comment follows them directly.
 - **Standalone mode:** Unsupported because the wrapper needs Node.js to execute the formatter binary.

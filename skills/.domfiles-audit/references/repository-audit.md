@@ -21,7 +21,7 @@ When choices remain open, show the repository, target, path scope, and material 
 Accept names, numbers, ranges, combinations, and exclusions. A range such as `1–4` or `1-4` selects all applicable areas from 1 through 4. “All” means every applicable area within the agreed boundaries. Ask only for undecided choices and start once they’re settled, without a second confirmation.
 
 - `/audit` asks the user to select areas for the current repository.
-- `/audit packages/parser` limits the proposal to that directory. “All except 6” then selects every applicable area there except Tests.
+- `/audit packages/parser` limits the proposal to that directory. “All except 7” then selects every applicable area there except Tests.
 - `/audit dependencies` starts only the dependency audit when the target is otherwise clear.
 
 If the user changes a constraint, update the affected choices. Don’t silently add areas or paths that became eligible after selection.
@@ -36,9 +36,9 @@ Use the following numbers as selection identifiers. Each area stands alone. Appl
 | 2 | Project rules | Check conformance with applicable instructions, conventions, and architectural constraints. Revisit in-scope exemptions whose documented rationale no longer holds. Review agent instructions and skills for authority, ownership, routing, discovery, supported installations, and workflow consistency. Use `agent-documentation` for both and `skill-development` for skills. |
 | 3 | Documentation | Check comments, examples, and documentation against the implementation, supported environment, and current rationale. Look for typos, contradictions, duplicated durable details, and misplaced guidance. Report every incorrect claim. Apply **Marketing omissions** when judging what a curated README leaves out. |
 | 4 | Code quality | Look for dead or unused code and assets, redundancy, inconsistencies, typos, and structural issues. Identify reimplementations of language, standard library, or existing shared functionality. With a comparison baseline, apply the reimplementation check to new code. |
-| 5 | Dependencies | Check declarations against actual usage, ownership, and distribution. Account for runtime and type imports, peers, tests, builds, scripts, configuration, bundled code, and workspace consumers. Identify missing, redundant, unused, or misplaced dependencies. |
-| 6 | Tests | Compare coverage with supported behavior, including failure paths. Check what assertions establish, reliability, isolation, and unnecessary complexity. |
-| 7 | Types | Check type precision, inference, consistency, duplication of semantic contracts, unused exports, and public compatibility. Trace shared types through their consumers and run applicable type checks. |
+| 5 | Types | Check type precision, inference, consistency, duplication of semantic contracts, unused exports, and public compatibility. Trace shared types through their consumers and run applicable type checks. |
+| 6 | Dependencies | Check declarations against actual usage, ownership, and distribution. Account for runtime and type imports, peers, tests, builds, scripts, configuration, bundled code, and workspace consumers. Identify missing, redundant, unused, or misplaced dependencies. |
+| 7 | Tests | Compare coverage with supported behavior, including failure paths. Check what assertions establish, reliability, isolation, and unnecessary complexity. |
 
 For projects using JavaScript, TypeScript, Knip, or pnpm catalogs, apply the relevant checks in [JavaScript and TypeScript Audits](javascript-and-typescript-audits.md) within the selected areas.
 
@@ -63,6 +63,8 @@ Keep tracked artifacts unchanged in the audited and shared tool checkouts, inclu
 ### Establish Findings
 
 Apply **Validation evidence** to the revision, inputs, settings, dependencies, and execution conditions actually checked. Verify that tools examined the intended inputs, accounting for ignored files, partial runs, and empty input sets. Validate diagnostics individually. A clean result establishes only what that check covered.
+
+Check findings and proposed edits against the linter and formatter rules that apply to each affected file, including those required by agent instructions. Don’t suggest edits the tools would undo. Flag an enforced convention only if it causes a demonstrable problem. Report the conflict at its source when that source is in scope. Otherwise, report the effect within scope and cite the rule as evidence.
 
 - **Defects:** Reproduce the broken guarantee within supported scope. Give the input, relevant settings, expected behavior, and observed result. When the project extends a tool, compare the tool alone under equivalent settings and establish the project’s contribution before attributing the defect. Apply **Upstream bugs**. Use authoritative installed behavior, official documentation, or source when checking tool behavior.
 - **Violations:** Show the concrete contradiction with a rule or factual claim. Direct inspection can establish a static violation. If the wording of a supported scope condition or accepted limitation leaves a concrete case undecidable, report the ambiguity as a violation and name the input, configuration, or environment that exposes it.
