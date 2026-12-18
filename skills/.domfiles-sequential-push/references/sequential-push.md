@@ -21,33 +21,37 @@ Walk the agreed final commit’s first-parent history oldest first. Select commi
 
 If planning stopped, finish it. Keep agreed batches unless the user supplies SHAs or changes the publication limit. In either case, [replan the unpublished commits](#select-batches) through the current local tip unless an explicit limit applies. New batch boundaries alone don’t change an explicit limit.
 
-[Reconcile changes](#handle-branch-and-remote-changes) and finish outstanding CI checks in push order, even if nothing remains to push.
+[Reconcile changes](#handle-branch-and-remote-changes). If nothing remains to push, finish without checking CI. Otherwise, check CI in order for every push in this run, including any that was final under an earlier plan. Reuse verified results.
 
 After a failure or cancellation, check whether a rerun passed. If CI is still cancelled, hold further pushes and ask how to proceed.
 
 While a failure stands, push only a batch containing the fix. Ask whether to push everything through the fix as one batch unless the supplied SHAs already specify it. If the fix lies beyond an explicit limit, always name the additional commits and get approval to extend the limit before pushing. Record the approved final commit.
 
-Passing CI for the fix clears the failure. If no CI applies to the fix, pause and ask how to verify it.
-
 ## Push and Verify Each Batch
+
+If you plan multiple pushes and already expect CI, verify read access to CI results before the first push. Reuse recent evidence from the same repository and CI service when it still applies. Pause if you can’t confirm access.
 
 1. Verify fast-forward ancestry or agreed branch creation. Under **Git publication**, push only the exact batch tip to the agreed branch, conditional on the expected remote tip or absence. Exclude tags.
 2. Verify the update and resulting tip. If another push got there first, [reconcile the change](#handle-branch-and-remote-changes), including on a stale tip rejection or an unexpected “up to date” result. Stop on other rejections or uncertain outcomes.
-3. [Check CI](#check-ci) only after each actual push, including the last.
+3. If the agreed final commit is published, finish without looking up or waiting for CI, even for a single batch or a fix. Otherwise, [check CI](#check-ci) before pushing again.
 
 ### Report Progress
 
-Announce the destination and planned range once before pushing. Give one short update per completed batch with its tip and CI outcome. Keep routine polling, individual job transitions, and intermediate verification silent. Immediately flag failures, unexpected changes, and decisions the user needs to make.
+Announce the destination and planned range once before pushing. Give one short update per completed batch with its tip and any CI outcome. Keep routine polling, individual job transitions, and intermediate verification silent. Immediately flag failures, unexpected changes, and decisions the user needs to make.
 
-Retain each update’s previous and resulting tips, CI outcome, and available run IDs in the conversation. Use the final update to report the last published commit, its CI result, any failing checks, and what remains.
+Retain each update’s previous and resulting tips, available run IDs, and results in the conversation. In the final update, report the last published commit, any known failures, and what remains. Say if you didn’t check CI for that commit.
 
 ## Check CI
 
 Immediately after the push, identify all expected checks, even if some have passed. Check workflow triggers and filters at the pushed commit and any applicable skip instructions such as `[skip ci]`. Look for relevant external CI results on the previous remote tip or agreed base.
 
-Count only checks triggered by this push on this branch and commit. Include code scanning even when the event is `dynamic`. Ignore suites with no runs, intentionally skipped checks, and unrelated automation such as Dependabot. If no CI applies, proceed immediately unless [recovering from a failure](#resume-unfinished-runs).
+Count only checks triggered by this push on this branch and commit. Include code scanning even when the event is `dynamic`. Ignore suites with no runs, intentionally skipped checks, and unrelated automation such as Dependabot.
 
-Wait for all applicable checks to pass under the project’s CI rules. If results disagree, hold the next push and recheck the individual runs and their latest attempts for this commit. Stop on failure or cancellation. A timeout reported by CI counts as a failure. Ask if applicability or results remain uncertain.
+If no CI applies, proceed immediately unless [recovering from a failure](#resume-unfinished-runs). In that case, ask how to verify the fix before pushing again.
+
+Track each check by run ID as soon as one is available. Keep looking for expected checks that haven’t appeared.
+
+Wait for all applicable checks to pass under the project’s CI rules. Passing CI for a fix clears the earlier failure. If results disagree, hold the next push and use each run’s latest attempt for this commit to resolve the discrepancy. Stop on failure or cancellation. A timeout reported by CI counts as a failure. Ask if applicability or results remain uncertain.
 
 Allow 2 minutes after the push for each expected check to appear. If a check depends on results from other checks, count those 2 minutes from when the last prerequisite finishes. Allow each check 30 minutes from registration to finish. At either limit, pause and ask whether to keep waiting. Act on conclusive results that arrive while awaiting an answer.
 
@@ -55,9 +59,9 @@ Allow 2 minutes after the push for each expected check to appear. If a check dep
 
 With or without SHAs, keep the destination and batch tips fixed. Recheck the branch, history, and destination before each push, during CI waits, and before finishing. Uncommitted edits don’t change which commits to push.
 
-If someone else fast-forwards the destination, skip batch tips already published. Adopt the verified new tip without asking if it matches the agreed final commit or the next batch can still land by fast-forward, even through a merge’s second parent.
+If someone else fast-forwards the destination, skip batch tips already published. If the verified new tip matches the agreed final commit, end any CI wait and finish. Otherwise, adopt the new tip without asking if the next batch can still land by fast-forward, even through a merge’s second parent.
 
-Check CI in push order, even for a partial batch. For one push across several boundaries, check CI once at its tip. Ask if you can’t establish which updates occurred.
+Before pushing again, check CI once at the tip of each push in order, even if it covers only part of a batch or crosses several boundaries. Ask if you can’t establish which updates occurred.
 
 If the remote branch moves outside the agreed sequence, including a rewind or deletion, pause pushes and ask immediately how to proceed. For divergence, use the [rebase question](assess-divergence.md).
 

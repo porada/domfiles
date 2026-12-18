@@ -1,7 +1,7 @@
 ---
 name: sequential-push
 description: |-
-    Push commits individually or in batches, waiting for CI after each push.
+    Push commits individually or in batches, waiting for CI between pushes.
 
 disable-model-invocation: true
 metadata:

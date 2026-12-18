@@ -22,7 +22,7 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `release-notes-for-humans`: Write or review package release notes and changelog entries.
 - `sensible-commit-flow`
 - `sensible-contribution-flow`
-- `sequential-push`: Push commits individually or in batches, waiting for CI after each push.
+- `sequential-push`: Push commits individually or in batches, waiting for CI between pushes.
 - `simple-github-cli`
 - `skill-development`
 - `subagent-delegation`
