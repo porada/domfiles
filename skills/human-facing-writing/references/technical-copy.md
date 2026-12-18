@@ -18,6 +18,8 @@ Verify documented defaults against shipped values, not merely another documentat
 
 Lead with the answer, action, identity, failure, or observable behavior. Put the useful point before introductory context, but keep every distinction that affects behavior.
 
+Code may accept inputs the project doesn’t support. When describing a limit, distinguish what the code enforces from what the project guarantees. Preserve these distinctions when shortening copy or aligning related descriptions.
+
 When describing current behavior in documentation, source comments, or test titles, write for readers who have never seen an earlier version. State the observable outcome or guarantee and when it applies. When explaining a decision or constraint, show what could go wrong without it.
 
 Keep historical context when the change itself is the subject or when readers need it to judge compatibility, plan a migration, or make another decision today. Otherwise, leave superseded behavior, rejected alternatives, and implementation history to commit messages.
@@ -63,11 +65,11 @@ When behavior changes, revise the complete affected passage or workflow into a c
 
 ### Validation
 
-After writing or inspecting the implementation, reread the copy from the reader’s perspective. Would this passage still make sense to someone who had never seen an earlier version? Where does the wording assume knowledge you gained from the code? Name the concepts readers would otherwise have to reconstruct. Describe behavior in terms they can recognize.
+After writing or inspecting the implementation, re-read the copy from the reader’s perspective. Would this passage still make sense to someone who had never seen an earlier version? Where does the wording assume knowledge you gained from the code? Name the concepts readers would otherwise have to reconstruct. Describe behavior in terms they can recognize.
 
 Does the explanation introduce a concept or distinction that the behavior itself doesn’t require? If so, try describing the operation without it. Even when a sentence is accurate and grammatically sound, consider whether you can express the idea more directly.
 
-After any applicable formatting, validate the final copy against the evidence, related wording, complete rendered output, and project formatting constraints. Search the authorized writing unit for stale variants and review every project-authored human-facing string in scope, including failure-only test diagnostics. For a code change, include every comment, docstring, test title, and runtime message it adds or edits.
+After any applicable formatting, validate the final copy against the evidence, related wording, complete rendered output, and project formatting constraints. Search the authorized writing unit for stale variants and review every project-authored human-facing string in scope, including failure-only test diagnostics. For a code change, include every comment, docstring, test title, and runtime message it adds or edits. Review unchanged runtime messages if the change affects which inputs or conditions trigger them.
 
 Apply the [editorial conventions](../SKILL.md#editorial-conventions). Distinguish prose from machine syntax, fixture payloads, and preserved upstream text so exact data remains unchanged.
 

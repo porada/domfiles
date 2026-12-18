@@ -207,7 +207,11 @@ Prioritize structural and meaning problems before line-level polish. Report conc
 
 ## Delivery
 
-Before delivering drafted or revised prose, check hyphenated modifiers and prefixed words against the [editorial conventions](#editorial-conventions).
+Before delivering a draft, revision, or review, check [hyphenated modifiers](#hyphenation) and [prefixed words](#prefixes).
+
+Search all in-scope prose for closed spellings that may need a hyphen. Include the prefixes named in the rules and any others used in the text. Match each prefix at the start of a word, immediately followed by the letters or digits the rule covers. Ignore case only when matching the prefix. For example, searching for `multi` followed by a letter catches both `multiline` and `Multiline`.
+
+Search complete comments and docstrings, including unchanged lines. For test titles, search both the template and the values interpolated into it. Check each match in context. Preserve identifiers, literal examples, and established technical names.
 
 When authorized, edit the target in its context. Without a file target, put the ready-to-use writing first and don’t create a file. Provide one best version unless the user requests alternatives or material intent remains unresolved.
 

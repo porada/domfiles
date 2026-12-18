@@ -158,8 +158,8 @@ check_added_switch_path() (
   # Check that `find` produced a complete directory listing.
   find "$node" ! -type d -print > "$repository_update_scratch/replaced.entries" || return 2
 
-  # Keep these loop results in scratch files. Bash 3.2 can misparse a multiline
-  # command substitution that contains a `case` statement.
+  # Use scratch files for the next two loops. Bash 3.2 can mistake the `)` in
+  # `case` patterns like `0)` for the end of a command substitution.
   while IFS= read -r entry; do
     entry="${entry#"$DOMFILES/"}"
     name_status=0

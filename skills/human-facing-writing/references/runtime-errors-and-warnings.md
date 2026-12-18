@@ -12,7 +12,7 @@ Add a module name prefix only when a message may appear in a shared or ambient c
 
 ## Project-Authored Context
 
-Check that the message remains accurate for every input or condition that can trigger it.
+Check that the message remains accurate for every input or condition that can trigger it. When an existing error or warning starts appearing for new inputs or under new conditions, re-read the message. Could someone in that situation reasonably think they’d already met the stated requirement? If so, explain what they need to change.
 
 For an operation failure, use a `Failed to …` headline rather than `Cannot …` or `Can’t …`.
 

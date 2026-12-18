@@ -84,7 +84,9 @@ When documentation review exposes an unnecessarily long internal name, report th
 
 When editing comments, follow project wrapping policy. If the project has a formatter, run it on the in-scope files before judging line breaks. When no project or formatter owns wrapping, wrap prose at 80 columns, including indentation. When neither specifies tab width, count each leading tab as four columns.
 
-Read the prose in line comments, block comments, documentation comments such as JSDoc, and docstrings at its actual indentation. Read both sides of each line break. At the end of each paragraph or tag description, fix breaks that strand a lone word or detach a short phrase from what it completes. When a line ends in “a” or “an”, including “A” and “An”, keep the article with the phrase it introduces.
+Use a text search to find standalone `a`, `an`, `A`, or `An` at the end of a physical line, allowing trailing whitespace. Search every line of each in-scope comment and docstring, including unchanged lines and breaks within paragraphs. Check each match in context. Keep an article with the phrase it introduces. Preserve literal examples and non-prose such as code tokens.
+
+Read the prose in line comments, block comments, documentation comments such as JSDoc, and docstrings at its actual indentation. Read both sides of each line break. At the end of each paragraph or tag description, fix breaks that strand a lone word or detach a short phrase from what it completes.
 
 Where manual wrapping is accepted, first try moving the line break. If the formatter controls wrapping or the break still reads awkwardly, add or cut words while keeping the sentence natural and its meaning precise.
 
@@ -99,7 +101,7 @@ When a formatter wraps this comment at 63 columns, a check for one-word lines mi
 
 “Stops if the first blank line interrupts another HTML block.” expresses the same condition in one line at this width.
 
-After editing, rerun the formatter if configured and read the complete comment again.
+After editing, rerun the formatter if configured. Whenever edits or formatting change the text, repeat the search across all in-scope comments and docstrings. Re-read each changed comment or docstring in full.
 
 ## Validation
 
