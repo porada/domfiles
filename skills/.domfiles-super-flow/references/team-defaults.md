@@ -18,4 +18,4 @@ If a separate director was assigned as editor, address its editorial assignments
 
 Choose a very short flow title from the agreed task, usually two or three words. Choose it without consulting the invoking thread’s title. Use it for the invoking thread and throughout the flow, independently of Git branch names.
 
-Give every member, including the director and coordinator, a short name unique within the team. Title each new member thread `⤷ <Role> <Name>: <flow title>` using the title in the flow record. Keep a reused member thread’s title unless the user requests a change.
+Give every member, including the director and coordinator, a short name unique within the team. For each new member thread, apply global **Thread titles** to `<Role> <Name>: <flow title>` using the title in the flow record. Keep a reused member thread’s title unless the user requests a change.
