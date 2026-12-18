@@ -1,12 +1,11 @@
 #!/bin/sh
 
-# Removes retired skill links and files left by the `skills` CLI.
+# Removes symlinks with retired skill names, regardless of where they point.
 retire_agent_skills() (
   sync_select_section 'Home directory'
   removed=0
 
   # Following a symlink in the path could remove a project’s own skills.
-  set --
   for directory in \
     "$HOME/.agents/skills" \
     "$HOME/.claude/skills" \
@@ -18,34 +17,30 @@ retire_agent_skills() (
       fi
       parent="${parent%/*}"
     done
-    set -- "$@" "$directory"
-  done
 
-  for name in \
-    awesome-vitest-entry \
-    browser-automation \
-    claude-cli-subagent \
-    claude-collaboration \
-    cli-subagent \
-    commit \
-    commit-flow \
-    contribution-flow \
-    diagnose \
-    examine-workflow \
-    full-review \
-    git-worktrees \
-    github-cli \
-    harmonize \
-    package-release-notes \
-    prompt-relays \
-    prose \
-    release-notes \
-    repository-harmonization \
-    subagent-review \
-    technical-copy \
-    verify \
-    vitest; do
-    for directory; do
+    for name in \
+      awesome-vitest-entry \
+      browser-automation \
+      claude-cli-subagent \
+      claude-collaboration \
+      cli-subagent \
+      commit \
+      commit-flow \
+      contribution-flow \
+      diagnose \
+      examine-workflow \
+      full-review \
+      git-worktrees \
+      github-cli \
+      harmonize \
+      package-release-notes \
+      prompt-relays \
+      prose \
+      release-notes \
+      repository-harmonization \
+      subagent-review \
+      technical-copy \
+      verify; do
       path="$directory/$name"
       if [ -L "$path" ]; then
         __suppress __ rm -f "$path"
@@ -59,75 +54,9 @@ retire_agent_skills() (
   elif [ "$removed" -gt 1 ]; then
     sync_changed "Removed $removed retired skill links"
   fi
-
-  # The `skills` CLI installed `vitest` under `~/.agents` and linked the other
-  # clients to that copy.
-  if [ -L "$HOME/.agents" ]; then
-    return 0
-  fi
-
-  path="$HOME/.agents/skills/vitest"
-  if [ ! -L "$HOME/.agents/skills" ] && [ -d "$path" ]; then
-    __suppress __ rm -rf "$path"
-    sync_changed "Removed $path"
-  fi
-
-  path="$HOME/.agents/.skill-lock.json"
-  if [ -f "$path" ] || [ -L "$path" ]; then
-    __suppress __ rm -f "$path"
-    sync_changed "Removed $path"
-  fi
 )
 
-# Removes vim-plug and the three plugins from the old `.vimrc`.
-retire_vim_plugins() (
-  vim_dir="$HOME/.vim"
-  if [ ! -d "$vim_dir" ] || [ -L "$vim_dir" ]; then
-    return 0
-  fi
-
-  sync_select_section 'Home directory'
-  for path in \
-    "$vim_dir/autoload/plug.vim" \
-    "$vim_dir/autoload/plug.vim.old" \
-    "$vim_dir/plugged/vim-polyglot" \
-    "$vim_dir/plugged/vim-rsi" \
-    "$vim_dir/plugged/vim-sensible"; do
-    parent="${path%/*}"
-    if [ -L "$parent" ] || [ -L "$path" ] || [ ! -e "$path" ]; then
-      continue
-    fi
-
-    __suppress __ rm -rf "$path"
-    sync_changed "Removed $path"
-    rmdir "$parent" "$vim_dir" 2> /dev/null || true
-  done
-)
-
-# Removes retired files and packages. On Linux, this includes packages that
-# domfiles now installs only on macOS.
-sync_migrate() (
+# Removes retired links so each skill appears under one name.
+sync_migrate() {
   retire_agent_skills
-  retire_vim_plugins
-
-  sync_select_section Packages
-  set -- ast-grep claude-code node@24
-  if ! __is_macos; then
-    set -- "$@" just rust
-  fi
-
-  inventory="$(brew list)" || {
-    sync_warning migrate 'Failed to check for retired Homebrew packages'
-    return 0
-  }
-  newline='
-'
-  for formula; do
-    case "$newline$inventory$newline" in
-      *"$newline$formula$newline"*)
-        sync_run brew uninstall "$formula"
-        sync_changed "Removed \`$formula\`"
-        ;;
-    esac
-  done
-)
+}

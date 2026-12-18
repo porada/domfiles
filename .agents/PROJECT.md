@@ -12,7 +12,6 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`git l`](project/shell-integration.md#git-log-search-coloring) cannot match text across color boundaries.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
-- [Skill migrations](#agent-discovery) remove later global installations of `vitest` and discard the global `skills` CLI lockfile, including entries for other skills.
 - A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-incrementally) can remain after a different workflow integrates the task branch.
 
 ## Compatibility
@@ -77,9 +76,9 @@ Antigravity’s [24,000-byte rule limit](https://antigravity.google/docs/rules#s
 
 None of the `skills/` source namespaces is a project-local discovery surface. Project discovery remains backed by `.agents/skills/*`. Hidden source directories keep global skills, including personal overlays, out of `gh skill`’s default repository discovery. Client-specific roots and differing source and installed names motivate the [distributed skill link contract](../skills/.domfiles-skill-development/references/skill-installation.md#distributed-links).
 
-Full sync, `domfiles sync --core`, and `domfiles sync migrate` run the same [skill migrations](../home/.local/share/domfiles/sync/migrate). They remove retired links and avoid compatibility aliases so each skill appears under one name.
+Full sync, `domfiles sync --core`, and `domfiles sync migrate` [remove symlinks with retired skill names](../home/.local/share/domfiles/sync/migrate). Sync avoids compatibility aliases so each skill appears under one name.
 
-Each run also removes the files left by the retired global `skills` CLI installation, including `~/.agents/skills/vitest`, its client links, and the entire `~/.agents/.skill-lock.json` file. The migrations skip paths whose parent directories below `~` are symlinks so they can’t remove skills from a linked project.
+To protect skills in linked projects, the migration skips a client’s skills directory if the directory itself or any parent below `~` is a symlink.
 
 ### Claude Agent Integration
 

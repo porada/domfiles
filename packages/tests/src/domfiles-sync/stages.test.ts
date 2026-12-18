@@ -1,7 +1,6 @@
 import {
 	appendFile,
 	copyFile,
-	lstat,
 	mkdir,
 	readdir,
 	readFile,
@@ -588,36 +587,29 @@ fi
 	}
 );
 
-test('removes the global Vitest skill, its links, and the lockfile after each install', async () => {
+test('removes only symlinks with retired skill names from each client', async () => {
 	await using directory = await createTestDirectory();
 	await createFixture(directory.path);
 	await useStage(directory.path, 'migrate');
 	const home = join(directory.path, 'home');
 	const skills = join(home, '.agents/skills');
-	const vitest = join(skills, 'vitest');
-	const lockfile = join(home, '.agents/.skill-lock.json');
 	const claude = join(home, '.claude/skills');
 	const antigravity = join(home, '.gemini/config/skills');
-	const domfleet = join(directory.path, 'domfleet');
+	const target = join(skills, 'verify');
+	const prose = join(directory.path, 'prose');
 
-	const install = async () => {
-		await mkdir(vitest, { recursive: true });
-		await writeFile(join(vitest, 'SKILL.md'), 'Vitest');
-		await writeFile(lockfile, '{"skills":{"foo":{},"vitest":{}}}');
+	for (const client of [skills, claude, antigravity]) {
+		await mkdir(client, { recursive: true });
+		await symlink(prose, join(client, 'prose'));
+	}
 
-		for (const client of [antigravity, claude]) {
-			await mkdir(client, { recursive: true });
-			await symlink(vitest, join(client, 'vitest'));
-		}
-	};
+	await mkdir(target);
+	await writeFile(join(skills, 'commit'), 'foo');
+	await symlink(target, join(skills, 'technical-copy'));
+	await symlink(target, join(claude, 'vitest'));
 
 	const migrate = async () =>
 		runCommand(directory.path, 'domfiles', ['sync', 'migrate']);
-
-	await install();
-	await mkdir(join(skills, 'prose'));
-	await symlink(domfleet, join(skills, 'domfleet'));
-
 	const first = await migrate();
 	const remaining = await readdir(skills);
 
@@ -627,19 +619,22 @@ test('removes the global Vitest skill, its links, and the lockfile after each in
 		domfiles sync migrate · <host>
 
 		Home directory
-		  ✓ Removed 2 retired skill links
-		  ✓ Removed ~/.agents/skills/vitest
-		  ✓ Removed ~/.agents/.skill-lock.json
+		  ✓ Removed 4 retired skill links
 
 		✓ Sync complete · <time>
 		"
 	`);
 	expect(first.stderr).toBe('');
-	await expect(lstat(lockfile)).rejects.toMatchObject({ code: 'ENOENT' });
+	expect(first.commands).toMatchInlineSnapshot(`
+		"git -C <directory>/domfiles/home/.local/bin/../../.. rev-parse HEAD
+		brew --version
+		git -C <directory>/domfiles rev-parse HEAD
+		"
+	`);
+	expect(remaining.toSorted()).toStrictEqual(['commit', 'verify']);
 	await expect(readdir(antigravity)).resolves.toStrictEqual([]);
-	await expect(readdir(claude)).resolves.toStrictEqual([]);
-	expect(remaining.toSorted()).toStrictEqual(['domfleet', 'prose']);
-	await expect(readlink(join(skills, 'domfleet'))).resolves.toBe(domfleet);
+	await expect(readdir(claude)).resolves.toStrictEqual(['vitest']);
+	await expect(readlink(join(claude, 'vitest'))).resolves.toBe(target);
 
 	const second = await migrate();
 
@@ -652,58 +647,6 @@ test('removes the global Vitest skill, its links, and the lockfile after each in
 		"
 	`);
 	expect(second.stderr).toBe('');
-
-	await install();
-	const third = await migrate();
-
-	expect(third.status).toBe(0);
-	expect(third.stdout).toBe(first.stdout);
-	expect(third.stderr).toBe('');
-	await expect(lstat(vitest)).rejects.toMatchObject({ code: 'ENOENT' });
-	await expect(lstat(lockfile)).rejects.toMatchObject({ code: 'ENOENT' });
-	await expect(readdir(antigravity)).resolves.toStrictEqual([]);
-	await expect(readdir(claude)).resolves.toStrictEqual([]);
-});
-
-test.each([
-	{
-		expected: ['.skill-lock.json', 'skills'],
-		outcome: 'keeps the Vitest skill and the lockfile',
-		parent: '.agents',
-	},
-	{
-		expected: ['skills'],
-		outcome: 'keeps the Vitest skill but removes the lockfile',
-		parent: '.agents/skills',
-	},
-])('$outcome when `~/$parent` is a symlink', async ({ expected, parent }) => {
-	await using directory = await createTestDirectory();
-	await createFixture(directory.path);
-	await useStage(directory.path, 'migrate');
-	const home = join(directory.path, 'home');
-	const link = join(home, parent);
-	const target = join(directory.path, 'foo');
-	const vitest = join(home, '.agents/skills/vitest');
-	const lockfile = join(home, '.agents/.skill-lock.json');
-
-	await mkdir(dirname(link), { recursive: true });
-	await mkdir(target);
-	await symlink(target, link);
-	await mkdir(vitest, { recursive: true });
-	await writeFile(join(vitest, 'SKILL.md'), 'Vitest');
-	await writeFile(lockfile, '{}');
-
-	const result = await runCommand(directory.path, 'domfiles', [
-		'sync',
-		'migrate',
-	]);
-	const remaining = await readdir(join(home, '.agents'));
-
-	expect(result.status).toBe(0);
-	await expect(readFile(join(vitest, 'SKILL.md'), 'utf8')).resolves.toBe(
-		'Vitest'
-	);
-	expect(remaining.toSorted()).toStrictEqual(expected);
 });
 
 test.each([
@@ -723,12 +666,12 @@ test.each([
 		const link = join(directory.path, 'home', parent);
 		const project = join(directory.path, 'project');
 		const skills = join(project, subdirectory);
-		const vitest = join(skills, 'vitest');
-		const target = join(directory.path, 'vitest');
+		const prose = join(skills, 'prose');
+		const target = join(directory.path, 'prose');
 		await mkdir(dirname(link), { recursive: true });
 		await mkdir(skills, { recursive: true });
 		await symlink(project, link);
-		await symlink(target, vitest);
+		await symlink(target, prose);
 
 		const result = await runCommand(directory.path, 'domfiles', [
 			'sync',
@@ -736,101 +679,9 @@ test.each([
 		]);
 
 		expect(result.status).toBe(0);
-		await expect(readlink(vitest)).resolves.toBe(target);
+		await expect(readlink(prose)).resolves.toBe(target);
 	}
 );
-
-test('removes vim-plug and the three retired Vim plugins only once', async () => {
-	await using directory = await createTestDirectory();
-	await createFixture(directory.path);
-	await useStage(directory.path, 'migrate');
-	const vim = join(directory.path, 'home/.vim');
-	const autoload = join(vim, 'autoload');
-	await mkdir(autoload, { recursive: true });
-	await writeFile(join(autoload, 'plug.vim'), 'foo');
-	await writeFile(join(autoload, 'plug.vim.old'), 'bar');
-
-	for (const name of ['vim-polyglot', 'vim-rsi', 'vim-sensible']) {
-		const plugin = join(vim, 'plugged', name);
-		await mkdir(plugin, { recursive: true });
-		await writeFile(join(plugin, 'foo.vim'), 'foo');
-	}
-
-	const migrate = async () =>
-		runCommand(directory.path, 'domfiles', ['sync', 'migrate']);
-	const first = await migrate();
-
-	expect(first.status).toBe(0);
-	expect(first.stdout).toMatchInlineSnapshot(`
-		"
-		domfiles sync migrate · <host>
-
-		Home directory
-		  ✓ Removed ~/.vim/autoload/plug.vim
-		  ✓ Removed ~/.vim/autoload/plug.vim.old
-		  ✓ Removed ~/.vim/plugged/vim-polyglot
-		  ✓ Removed ~/.vim/plugged/vim-rsi
-		  ✓ Removed ~/.vim/plugged/vim-sensible
-
-		✓ Sync complete · <time>
-		"
-	`);
-	expect(first.stderr).toBe('');
-	await expect(lstat(vim)).rejects.toMatchObject({ code: 'ENOENT' });
-
-	const second = await migrate();
-
-	expect(second.status).toBe(0);
-	expect(second.stdout).toMatchInlineSnapshot(`
-		"
-		domfiles sync migrate · <host>
-
-		✓ Sync complete · <time>
-		"
-	`);
-	expect(second.stderr).toBe('');
-});
-
-test('keeps Vim symlinks and unrelated files during migration', async () => {
-	await using directory = await createTestDirectory();
-	await createFixture(directory.path);
-	await useStage(directory.path, 'migrate');
-	const vim = join(directory.path, 'home/.vim');
-	const plugged = join(vim, 'plugged');
-	const target = join(directory.path, 'foo');
-	await mkdir(plugged, { recursive: true });
-	await mkdir(target);
-	await writeFile(join(target, 'plug.vim'), 'foo');
-	await symlink(target, join(vim, 'autoload'));
-	await symlink(target, join(plugged, 'vim-rsi'));
-	await mkdir(join(plugged, 'vim-sensible'));
-	await mkdir(join(plugged, 'vim-foo'));
-
-	const result = await runCommand(directory.path, 'domfiles', [
-		'sync',
-		'migrate',
-	]);
-	const remaining = await readdir(plugged);
-
-	expect(result.status).toBe(0);
-	expect(result.stdout).toMatchInlineSnapshot(`
-		"
-		domfiles sync migrate · <host>
-
-		Home directory
-		  ✓ Removed ~/.vim/plugged/vim-sensible
-
-		✓ Sync complete · <time>
-		"
-	`);
-	expect(result.stderr).toBe('');
-	await expect(readFile(join(target, 'plug.vim'), 'utf8')).resolves.toBe(
-		'foo'
-	);
-	await expect(readlink(join(vim, 'autoload'))).resolves.toBe(target);
-	await expect(readlink(join(plugged, 'vim-rsi'))).resolves.toBe(target);
-	expect(remaining.toSorted()).toStrictEqual(['vim-foo', 'vim-rsi']);
-});
 
 test(
 	'streams package output and passes the warning to a waiting sync',

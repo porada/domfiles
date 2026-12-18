@@ -948,7 +948,7 @@ test(
 			  clean    Prune caches and stale files
 			  install  Upgrade packages and run setup hooks
 			  macos    Apply preferences and restart affected apps
-			  migrate  Remove retired files and packages
+			  migrate  Remove retired skill links
 			  setup    Set up home files, skills, and SSH
 			"
 		`);

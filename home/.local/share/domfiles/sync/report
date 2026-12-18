@@ -158,7 +158,6 @@ sync_finish() {
           *) ui_step 'Resolve the package issue, then retry installation' 'domfiles sync install' ;;
         esac
         ;;
-      migrate) ui_step 'Check Homebrew, then retry migration' 'domfiles sync migrate' ;;
       appstore) ui_step 'Review the affected settings in the App Store' ;;
       macos) ui_step 'Check the settings, then retry locally' 'domfiles sync macos' ;;
       tailscale)
@@ -193,7 +192,7 @@ sync_help() {
   ui_line '' 'clean   ' 'Prune caches and stale files'
   ui_line '' 'install ' 'Upgrade packages and run setup hooks'
   ui_line '' 'macos   ' 'Apply preferences and restart affected apps'
-  ui_line '' 'migrate ' 'Remove retired files and packages'
+  ui_line '' 'migrate ' 'Remove retired skill links'
   ui_line '' 'setup   ' 'Set up home files, skills, and SSH'
 }
 
