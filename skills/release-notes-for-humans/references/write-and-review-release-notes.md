@@ -14,7 +14,7 @@ Follow the project’s applicable release note instructions for scope statements
 
 Before drafting or editing a non-initial release, look in the package’s changelog or published releases. Read the notes for the latest release before the target and the last one that made the same kind of change. If either is unavailable or there’s no comparable release, proceed with what you have.
 
-Follow the layout, item order, voice, and recurring wording of earlier notes where they fit. Include recurring items when the current evidence supports them. For example, if the last comparable release opened with an item naming the overall change, do the same for this release. Use this skill’s presentation defaults wherever the project and available precedents leave a choice open.
+Follow the layout, item order, voice, and recurring wording of earlier notes where they fit. Use this skill’s presentation defaults wherever the project and available precedents leave a choice open.
 
 In reviews, consult earlier notes only as requested or to resolve a specific question about presentation.
 
@@ -95,6 +95,8 @@ In [synchronized releases](release-structures.md#synchronized-multi-package-rele
 
 Before grouping items by theme or type of change, combine all changes to the same function, option, or feature, including new capabilities, fixes, and changes in behavior. Write one item that names the function, option, or feature and describes what changed for readers. Keep a change separate only when readers must act on it differently.
 
+When a new or replacement component such as a plugin, parser, or underlying tool matters to readers, give it one headline item. Identify the component and what it replaces, if anything. Describe its main benefits in order of importance. Summarize relevant defaults, changes in behavior, and corresponding configuration changes. If the details won’t fit, the headline item can point to a [subsection](release-structures.md#structured-releases) when the release format allows one. Spell out breaking effects and required migration steps in the headline item or, when readers must act on a change separately, in its own item.
+
 Combine changes across the same consumer-facing area when they share a [consumer outcome](#consumer-outcomes). Use a familiar category when the evidence supports it for every change in the group. Don’t use broad labels such as compatibility, integration, interoperability, or workflow to justify merging unrelated items. Make any breaking effect clear.
 
 Treat exact rule identifiers as material outcomes. Keep distinct rules in separate, sortable bullets rather than replacing them with a category summary. Multiple changes to the same rule may share one bullet when they form one coherent change and splitting them would obscure the relationship.
@@ -121,17 +123,18 @@ Read applicable sections of [Release Structures](release-structures.md) for init
 
 ## Release Prose
 
-- By default, write one sentence per item naming what changed for the reader. Add a second sentence only to tell readers what they must do, describe a visible change in behavior they rely on, or clarify that such behavior is unchanged when the first sentence could suggest otherwise. Never use it to explain how a fix works or what the package does internally.
+- By default, write one sentence per item naming what changed for the reader. Add a second sentence only to tell readers what they must do, describe a visible change in behavior they rely on, or clarify that such behavior is unchanged when the first sentence could suggest otherwise. [Component headline items](#thematic-consolidation) are an exception and can take a few sentences. Never add sentences to explain how a fix works or what the package does internally.
 - Use one consistent unordered list marker unless preserving a supplied draft or applying a narrower surface convention.
 - Write complete sentences with final punctuation, using past tense for completed changes and appropriate tense and modality for warnings, package status, and required consumer actions. Treat the status items in the [release structure reference](release-structures.md#status-items) as deliberate exceptions.
 - Start bullets describing completed changes with precise action verbs such as `Added`, `Bumped`, `Disabled`, `Dropped`, `Enabled`, `Expanded`, `Fixed`, `Improved`, `Lowered`, `Marked`, `Moved`, `Preserved`, `Re-enabled`, `Removed`, or `Updated`.
 - Prefer the most informative verb. For example, write “Lowered the `engines` baseline” when a runtime minimum decreases rather than the vaguer “Updated the `engines` baseline.”
 - Use `Fixed` only when a report, failing case, or before-and-after reproduction establishes a specific defect. In a `Fixed` item, describe what went wrong in the fewest words that let affected readers recognize it. Use `Improved` for broader stability or newly handled cases that weren’t established as a defect.
-- Use `support` for a named control or workflow.
+- Use `support` for a named control or workflow. When support ends, say what it covered, as in “Dropped support for formatting Dockerfiles.”
+- Prefer a familiar category or file pattern to an enumeration when it conveys the same scope and readers can still tell whether the change affects them. For example, use `.vscode/*.json` only if the change covers every matching file.
 - When an exact identifier is material, lead with it and its necessary qualifiers before broader package or integration context. Remove a generic phrase such as “handling of” when the sentence remains accurate without it.
 - Include the changed concept when it improves parallel wording. For example, write “Lowered `<rule-name>` severity to `warn`.”
-- Omit scope the release surface or heading already establishes. State a narrower scope such as “in test files” unless the project or the package’s earlier notes treat it as implicit. Repeat the package, rule, or configuration identifier when a pronoun would make the scope ambiguous.
-- Keep a concise, evidence-backed rationale when it identifies a replacement, temporary upstream limitation, or responsibility transfer that helps consumers interpret a disablement or removal. For a replacement, use the parenthetical form `Disabled <old-item> (in favor of <replacement>).`
+- Omit scope the release surface or heading already establishes. If moving an item or removing a heading would lose that scope, state it in the item. State a narrower scope such as “in test files” unless the project or the package’s earlier notes treat it as implicit. Repeat the package, rule, or configuration identifier when a pronoun would make the scope ambiguous.
+- Keep a concise, evidence-backed rationale when it identifies a replacement, temporary upstream limitation, or responsibility transfer that helps consumers interpret a disablement or removal. When a `Disabled` item names a replacement, use the parenthetical form `Disabled <old-item> (in favor of <replacement>).`
 - Verification doesn’t make every identifier release-worthy. Name the capability rather than its module or API entry point when consumers don’t need that identifier to act. Preserve the domain syntax of identifiers that remain, such as `<element>`, `--flag`, or `@scope/package`.
 - Use parallel wording for parallel changes without erasing intentional exceptions.
 - Outside headings, format package names as code unless a narrower surface convention adds a verified link. Wrap versions, options, rules, file patterns, errors, and other machine-readable tokens in backticks. Follow the canonical heading forms in the release structure reference without adding code formatting.
@@ -141,7 +144,7 @@ Apply [Writing Composition](../SKILL.md#writing-composition) once the evidence a
 
 ## Final Review
 
-Check finished copy against the established scope, evidence, approvals, and structure. Account for each consumer-visible change in an item, a shared outcome, the [list of changes left out by default](#delivery), or an omission the user approved. Confirm every claim is supported. Check that each distinct outcome in the notes appears once, or once in each affected package’s section when [separate items are required](#thematic-consolidation). Keep an established opening item that names the overall change even when later items give its details. Reopen investigation only for changed or uncertain premises, including new or stronger claims.
+Check finished copy against the established scope, evidence, approvals, and structure. Account for each consumer-visible change in an item, a shared outcome, the [list of changes left out by default](#delivery), or an omission the user approved. Confirm every claim is supported. Check that each distinct outcome in the notes appears once, or once in each affected package’s section when [separate items are required](#thematic-consolidation). Reopen investigation only for changed or uncertain premises, including new or stronger claims.
 
 Unless the user explicitly requests it, omit:
 
