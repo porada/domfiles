@@ -27,6 +27,7 @@ When no current branch or configured upstream exists, no pull applies: keep the 
 
 - **Candidates:** Classify corresponding items using the shared wording rules below. When a confirmed baseline expresses an item that a destination lacks, treat that item as a candidate only when it may supply a required output property, not merely because the maintainer uses it. Treat an item the baseline doesn’t express as a consistency candidate only when at least two in-scope surfaces express the same observable meaning and role. Preserve intentionally different requirements. Ambiguous policy and general quality defects remain outside scope unless the named family explicitly includes them. Inspect implementation and tests only as bounded evidence needed to establish observable meaning.
 - **Canonical form and placement:** Use the [shared wording rules](../../../../skills/.domfiles-agent-documentation/references/repository-independence.md#align-shared-wording) to select and reproduce equivalent formulations. Outside agent documentation, retain the applicable domain’s semantic owner and distribution model. Don’t resolve an unsettled acceptance requirement by silently copying the baseline or hoisting it into the maintainer’s global instructions.
+- **Wording proposals:** When proposing a wording change, name each destination repository and file alongside the exact text that would appear there.
 
 A review-only pass records findings rather than applying changes.
 
