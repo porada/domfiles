@@ -40,13 +40,15 @@ For several entries, name each range as “the commits in `<range>`” and each 
 Review the commits in `8a31d7c2^..b74e290f` and the single commit `d0526ac1`. Consider each commit and how the changes work together.
 ```
 
-When the reviewer can message the coordinator, append this paragraph to the request, substituting the coordinator’s thread ID:
+For a delegated reviewer in T3 Code, append only the paragraph under **Delegated Reviewers** in `super-review`’s `references/review-execution.md`.
+
+For all other reviewers, including those in top-level threads, check whether they can message the coordinator. If so, append the following paragraph with the coordinator’s thread ID. Otherwise, send the request alone and collect the report through the interface.
 
 ```text
 When your report is ready, send “Report ready” to thread `<coordinator-thread-id>` without reading that thread. Leave the full report here.
 ```
 
-If the reviewer and coordinator are in different T3 Code environments, add `` in environment `<coordinator-environment-id>` `` after the thread ID. On an interface without direct messaging, send the request alone and collect the report through the interface. Keep all other coordination state outside the prompt.
+If the reviewer and coordinator are in different T3 Code environments, add `` in environment `<coordinator-environment-id>` `` after the thread ID. Keep all other coordination state outside the prompt.
 
 Retain the initial response for [repeat accounting](#repeat-when-required). Use the shared review process for findings and disputes throughout the cycle.
 
@@ -86,4 +88,4 @@ Continuing a reviewer role through the shared continuity process does not create
 
 Account for every selected change in the cleared committed targets and their integration boundaries, every required repeat, and validation across groups and repositories. Report the resulting commits, any deferrals the caller permits, and material limitations. Claim clearance only for the work it covers.
 
-Use the shared lifecycle in `super-review`’s `references/review-execution.md` to settle each reviewer and probe. Return the result in the invoking thread and leave it open for the user or calling workflow.
+Use the shared lifecycle in `super-review`’s `references/review-execution.md` to settle each reviewer. Return the result in the invoking thread and leave it open for the user or calling workflow.

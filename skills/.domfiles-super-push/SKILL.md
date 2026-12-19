@@ -10,6 +10,6 @@ metadata:
 
 # Super Push
 
-When I invoke `super-push` in T3 Code, I explicitly request separate top-level threads by default for the selected review stages. Use one thread per peer reviewer in each peer review group and one per cold review group. This includes new threads for required reviewer replacements and repeated cold reviews. The agent in my invoking thread coordinates the review and push.
+When I invoke `super-push` in T3 Code, I explicitly request one session per peer reviewer in each selected peer review group and one per selected cold review group. I request a delegated reviewer when the group’s target is my invoking thread’s checkout, and a separate top-level thread otherwise. This includes new sessions for required reviewer replacements and repeated cold reviews. The agent in my invoking thread coordinates the review and push.
 
-Follow [Super Push](references/super-push.md) for every invocation.
+First apply the T3 Code requirement in the installed `super-review` skill’s `references/review-execution.md`. Then follow [Super Push](references/super-push.md).

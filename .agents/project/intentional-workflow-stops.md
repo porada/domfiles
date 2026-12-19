@@ -20,7 +20,7 @@ The harmonization workflow’s [**Atomicity** rule](../skills/harmonize/referenc
 
 ### Required Capabilities and Evidence
 
-The [review execution requirements](../../skills/.domfiles-super-review/references/review-execution.md), [reviewer continuity contract](../../skills/subagent-review-flow/SKILL.md#establish-reviewer-continuity), and [handoff delivery requirements](../../skills/agent-task-relay/references/outgoing-prompts.md#deliver-prompts) preserve the selected environment, assessment context, and observable result. Required capabilities cannot be silently replaced by a different review or handoff. The review workflow permits [verified equivalent interfaces](../../skills/.domfiles-super-review/references/review-execution.md#verify-equivalent-review-capabilities) within existing authority while retaining explicit interface selections and every required capability. When the [evidence validation](../../skills/verify-findings/references/verify-findings.md) workflow exhausts authorized alternatives and complete fallbacks, it reports which conclusions still lack support or which work can’t proceed without more evidence.
+The [review execution requirements](../../skills/.domfiles-super-review/references/review-execution.md), [reviewer continuity contract](../../skills/subagent-review-flow/SKILL.md#establish-reviewer-continuity), and [handoff delivery requirements](../../skills/agent-task-relay/references/outgoing-prompts.md#deliver-prompts) preserve the selected environment, assessment context, and observable result. Required capabilities cannot be silently replaced by a different review or handoff. When the [evidence validation](../../skills/verify-findings/references/verify-findings.md) workflow exhausts authorized alternatives and complete fallbacks, it reports which conclusions still lack support or which work can’t proceed without more evidence.
 
 ### Required Review
 
@@ -36,7 +36,7 @@ The review workflow’s [dispute limits](../../skills/subagent-review-flow/SKILL
 
 ### Review Thread Settlement
 
-The [coordinating thread settlement rules](../../skills/.domfiles-super-review/references/super-review.md#settle-coordinating-threads) distinguish review clearance from coordinating thread settlement. [Reviewer session cleanup](../../skills/.domfiles-super-review/references/review-execution.md#settle-reviewer-sessions) permits subsequent review work during verified transient cleanup failures when assessments are complete, evidence is retained, and execution state is safe. Keeping reported optional opportunities outstanding until the owner’s disposition requirements are satisfied prevents them from disappearing at handoff without making acceptance a prerequisite for review clearance.
+The [coordinating thread settlement rules](../../skills/.domfiles-super-review/references/super-review.md#settle-coordinating-threads) distinguish review clearance from coordinating thread settlement. Keeping reported optional opportunities outstanding until the owner’s disposition requirements are satisfied prevents them from disappearing at handoff without making acceptance a prerequisite for review clearance.
 
 ## Security Boundaries
 

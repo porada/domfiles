@@ -28,7 +28,7 @@ When authoring or revising a reusable prompt for ordinary assignments, follow [P
 
 Before selecting an execution interface, establish its supported lifecycle and context retention from documented capabilities and applicable retained evidence. Select an interface allowed by the host, user, and calling workflow that supports the required provider, model, runtime settings, and execution environment. Satisfy its authorization requirements before dispatch.
 
-Resume the same conversation when available and permitted, with prior findings, rationale, objections, and dispositions retained. A matching provider, model, or identifier alone doesn’t establish retained context. Distinguish top-level threads from delegate tasks when interpreting host rules. Read retained top-level conversations and reopen them when required. A completed turn or settled thread alone doesn’t require replacement.
+Resume the same conversation when available and permitted, with prior findings, rationale, objections, and dispositions retained. A matching provider, model, or identifier alone doesn’t establish retained context. Read retained conversations and reopen them when required. A completed turn or settled thread alone doesn’t require replacement.
 
 When the required conversation can’t continue, use [Transfer Reviews to Fresh Sessions](references/reviewer-continuity.md#transfer-reviews-to-fresh-sessions) if the prior evidence supports a handoff. Use [Recover Reviewer Continuity](references/reviewer-continuity.md#recover-reviewer-continuity) for unavailable reviewers or missing material evidence. A replacement isn’t retained conversation context.
 

@@ -62,7 +62,7 @@ Reassess every group whose reviewed result or integration boundaries changed, ev
 
 Complete the run only when every group in every participating unit has its selected stage’s required clearance, no repeat is pending, and no accepted work or required verification remains, including checks spanning groups and repositories. For each unit that includes cold review, verify that every task-owned change in its review target has been committed and that the cleared cold review groups cover those commits and their integration boundaries. Account explicitly for any deferrals the calling workflow permits.
 
-Apply [Settle Reviewer Sessions](review-execution.md#settle-reviewer-sessions) to every reviewer and capability probe session created for the run, including peer reviewers, cold reviewers, their replacements, and any repeated cold reviews. Distinguish review clearance from any remaining settlement limitation.
+Apply [Settle Reviewer Sessions](review-execution.md#settle-reviewer-sessions) to every reviewer session created for the run, including peer reviewers, cold reviewers, their replacements, and any repeated cold reviews. Distinguish review clearance from any remaining settlement limitation.
 
 When this is the outermost command, [land each unit’s reviewed commit](worktree-integration.md#land-reviewed-commits) on its approved separate base before handoff. Report the resulting commits, destination, permitted deferrals, and material remaining limitations under the governing reporting policy. Do not claim clearance for deferred scope.
 

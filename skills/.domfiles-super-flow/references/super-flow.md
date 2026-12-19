@@ -71,7 +71,7 @@ On resumption, use your thread and the flow record to recover the next unfinishe
 
 For each correction you expect within a few minutes, default to a bounded in-turn wait on the member’s run with `t3_thread_wait`. Stop waiting when the correction’s handoff reaches your thread, even if the run continues. If the run ends first, read the member’s final message in their thread before acting. You may also use a bounded in-turn wait for other results expected within a few minutes.
 
-Otherwise, when you can schedule a check-in, enable it and end your turn while waiting for members or reviewers. A member’s message can start your next turn sooner.
+Otherwise, when you can schedule a check-in, enable it and end your turn while waiting for members or reviewers. A message from a member or reviewer can start your next turn sooner, as can a delegated reviewer’s report.
 
 Without a schedulable check-in, an expected member message does not schedule a continuation. Yield only for a user decision or a host continuation covering all runs that can unblock work. Otherwise wait in bounded intervals. For one run, use `t3_thread_wait` and follow its `next` directive. For several, use a wait covering them all or pause briefly and check each run’s status.
 

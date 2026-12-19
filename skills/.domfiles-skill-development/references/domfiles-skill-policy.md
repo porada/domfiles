@@ -26,7 +26,7 @@ T3 Code requires an explicit user request to open new top-level threads. When a 
 
 Trace the routes through every skill the command calls. The outermost command and each independently invocable command-only skill along the way must carry the full request for the routes it can start. Name the roles, when each needs a separate thread, any required replacements or repeats, and who coordinates the work.
 
-Preserve the caller’s scope and approvals. If a model-invocable workflow already has the user’s request for a review through T3 Code, the review command can state the user’s standing choice of top-level threads for that review. Ask before opening threads outside an established request. A command that only offers to open a thread leaves that decision to the user.
+Preserve the caller’s scope and approvals. If a model-invocable workflow already has the user’s request for a review through T3 Code, the review command can state when the user wants a delegated reviewer and when they want a separate top-level thread. Ask before opening threads outside an established request. A command that only offers to open a thread leaves that decision to the user.
 
 ## Move Tasks Into Worktrees
 
