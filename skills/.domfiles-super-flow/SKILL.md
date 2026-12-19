@@ -20,6 +20,8 @@ When resuming a flow, including after handoff, keep its recorded roles. If the i
 
 When planned commits span repositories, both director and coordinator apply [Multi-Repository Flows](references/multi-repository-flows.md) at startup and on resumption.
 
-As director, start with [Plan Work Together](references/super-flow.md#plan-work-together). If interrupted before dispatch, use your conversation and any flow record to recover the start decision. Check which startup steps have taken effect before resuming. After dispatch, use [Director Instructions](references/director-instructions.md) for rulings and follow-up work. Resume there with the flow record after compaction, a T3 restart, or a change of model or provider.
+As director, read [Flow Planning](references/flow-planning.md) at startup and whenever you resume before dispatch. If interrupted before dispatch, use your conversation and any flow record to recover the start decision. Check which startup steps have taken effect before resuming. After dispatch, use [Director Instructions](references/director-instructions.md) for rulings and follow-up work. Resume there with the flow record after compaction, a T3 restart, or a change of model or provider.
 
-As coordinator, begin at [Set Up Your Team](references/super-flow.md#set-up-your-team). On resumption, [recover the current step](references/super-flow.md#coordinate-ongoing-work). For further work on the flow’s commits after final handoff, go directly to [Continue After Handoff](references/super-flow.md#continue-after-handoff). In either role, read [Team Defaults](references/team-defaults.md) before selecting team settings or creating member threads.
+As coordinator, read [Super Flow](references/super-flow.md) at startup and on resumption, including after compaction, a T3 restart, or a change of model or provider. Follow its links to read the instructions for your stage, including any follow-up after final handoff.
+
+In either role, read [Team Defaults](references/team-defaults.md) before selecting team settings or creating member threads.
