@@ -1,6 +1,6 @@
 # Prepare Commit Proposal
 
-Use `sensible-commit-flow`’s **Inspect Changes**, **Group Hunks**, **Compose Messages**, and **Update Commit History** routes. Do not invoke **Automatic commits** during proposal preparation or add a second commit offer alongside the proposal.
+Use `sensible-commit-flow`’s **Inspect Changes**, **Group Hunks**, **Compose Messages**, and **Update Commit History** routes. Do not invoke **Automatic commits** during proposal preparation.
 
 ## Recommend Commit Grouping and Order
 

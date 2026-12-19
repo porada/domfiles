@@ -13,9 +13,9 @@ Load `sensible-commit-flow` and apply these personal defaults under the global *
 
 ## Record Task Work
 
-Resolve the operation through the global **Automatic commits**, **Commit corrections**, and **Commit offers** policies. Pass the actual governing grant, task scope, applicable review evidence or reviewed findings and their bounded corrections, and current target into the base’s **Alternative Approval Modes** route. Include any separate **Checkpoint quality** permission and its remaining hard gates. This overlay supplies neither authorization nor a review result.
+At delivery, apply global **Task authorization** before preparing commits. Identify the changes covered by **Commit gate**, including those eligible for **Automatic commits**. Pass the actual governing grant, task scope, applicable review evidence or reviewed findings and their bounded corrections, and current target into the base’s **Alternative Approval Modes** route. Include any separate **Checkpoint quality** permission and its remaining hard gates. This overlay supplies neither authorization nor a review result.
 
-Use the base’s history-update route for amendments and replay under **Commit corrections**, carrying the verified affected range and concurrent-work constraints. Use its new-commit route for retained fixups and independent changes.
+Use the base’s history-update route for requested rewrites and for amendments and replay under **Commit corrections**, carrying the verified affected range and concurrent-work constraints. Use its new-commit route for retained fixups and independent changes.
 
 ### Corrections and History Updates
 

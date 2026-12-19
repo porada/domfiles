@@ -52,10 +52,6 @@ These stops preserve a user decision, authorization, or human-only action. An ex
 
 The [audit scope checkpoint](../../skills/.domfiles-audit/references/repository-audit.md#ask-about-open-choices) keeps each run focused on one repository and the areas the user chooses. A path limits where to look but leaves the choice of areas open. A request that settles the scope, such as a dependency audit of one package, needs no further confirmation.
 
-### Commit Offers
-
-The commit-offer checkpoint is intentionally retained so the user decides whether to commit changes outside existing commit authority, including work without the independent review required for automatic committing. This decision is due for reconsideration when T3 Code restores continuation with the same reviewer context. The global [**Automatic commits**](../GLOBAL.md#standing-grants) and [**Commit offers**](../GLOBAL.md#gates) policies own the requirements.
-
 ### Contribution Implementation
 
 The contribution workflow’s [execution authority checkpoint](../../skills/sensible-contribution-flow/references/propose-pull-requests.md#resolve-execution-authority) preserves the user’s choice when scope or design requires a decision or an effect needs approval. The [**Straightforward pull requests** grant](../GLOBAL.md#contribution-preparation-authorization) lets preparation proceed on the original request when its conditions hold.
