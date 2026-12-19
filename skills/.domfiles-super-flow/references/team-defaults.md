@@ -2,9 +2,9 @@
 
 ## Profiles
 
-The director keeps the invoking thread’s model and effort. By default, use Codex GPT Sol for the coordinator, Claude Opus for engineers, Codex Astra for the editor, and Codex Daybreak for a security engineer. Daybreak is costly for what it delivers, so use that role sparingly. Use `medium` effort for the coordinator and `high` for Opus engineers. Apply global **Thread effort** to other new team threads.
+The director keeps the invoking thread’s model and effort. By default, use Codex GPT Sol for the coordinator, Claude Opus for engineers, and Codex Astra for the editor. Use `medium` effort for the coordinator and `high` for Opus engineers. Apply global **Thread effort** to other new team threads.
 
-Resolve models against the current catalog in the invoking thread’s T3 environment. Honor the user’s model and effort overrides. For an unpinned model, select the newest version in its family, searching the catalog if the listing is partial. If a selected model or effort is unavailable, the director brings that choice to the user.
+Apply global **T3 Code models** in the invoking thread’s environment. Honor the user’s model and effort overrides. If a selected model or effort is unavailable, the director asks the user what to use.
 
 Give the director, coordinator, and each repository’s editor distinct threads. Honor the user’s choice of a separate editor thread and resolve any incompatibility before assigning work.
 

@@ -8,7 +8,7 @@ By default, use the Claude profile for every peer review group. Add the Codex pr
 
 Each cold review group uses the Claude profile in a fresh reviewer session.
 
-For each new assessment, resolve the reviewer’s model against the current catalog in that review unit’s bound environment. Honor an explicitly requested version. Otherwise, identify the newest available version within the selected provider and model family. If the initial listing is partial, search the catalog for that family and verify the version order. If the required version cannot be established or run at the selected effort, pause the affected reviewer and report the limitation. Keep the resolved profile when resuming or replacing a reviewer for the same assessment.
+Apply global **T3 Code models** in each review unit’s bound environment. Keep the resolved profile when resuming or replacing a reviewer for the same assessment.
 
 ## Titles
 
