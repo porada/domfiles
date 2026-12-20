@@ -34,10 +34,12 @@ retire_agent_skills() (
       github-cli \
       harmonize \
       package-release-notes \
+      parallel-implementation \
       prompt-relays \
       prose \
       release-notes \
       repository-harmonization \
+      subagent-delegation \
       subagent-review \
       technical-copy \
       verify \

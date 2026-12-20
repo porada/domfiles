@@ -66,11 +66,11 @@ managed_links() {
     .domfiles-audit \
     .domfiles-cli-design \
     .domfiles-cold-review \
+    .domfiles-parallel-execution \
     .domfiles-prepush \
     .domfiles-prettier-plugins \
     .domfiles-sequential-push \
     .domfiles-skill-development \
-    .domfiles-subagent-delegation \
     .domfiles-super-flow \
     .domfiles-super-push \
     .domfiles-super-review \

@@ -86,7 +86,7 @@ An [optional peer trial](../../skills/.domfiles-skill-development/references/opt
 
 ### Parallel Implementation
 
-The [**Subagent delegation** policy](../GLOBAL.md#working-with-other-agents) preserves the user’s choice of who implements a change. Approving a split lets the user weigh the benefit of parallel work against the extra sessions and worktrees. The parent can keep working while the decision is pending.
+The [**Parallel implementation** policy](../GLOBAL.md#working-with-other-agents) preserves the user’s choice of who implements a change. Approving a split lets the user weigh the benefit of parallel work against the extra sessions and worktrees. The parent can keep working while the decision is pending.
 
 ### Prepush History Plan
 

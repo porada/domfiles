@@ -140,6 +140,10 @@ The [skill description policy](../skills/.domfiles-skill-development/references/
 
 The [`human-facing-writing`](../skills/human-facing-writing/SKILL.md) description and its [GitHub Collaboration route](../skills/human-facing-writing/SKILL.md#specialized-routes) intentionally frame GitHub material as copy within the authorized writing unit to avoid Snyk Agent Scan’s [W011 warning](https://github.com/snyk/agent-scan/blob/main/docs/issue-codes.md#W011) on [skills.sh](https://www.skills.sh/porada/domfiles). This framing preserves the skill’s applicability, but its effect on the scan remains unverified.
 
+### Subagent Delegation
+
+The [**Subagent delegation** policy](GLOBAL.md#working-with-other-agents) lives in the global instructions because agents check whether to delegate evidence gathering across many kinds of tasks. Keeping **Model selection** and **Evidence briefs** there lets agents delegate that work without loading a separate skill or announcing its use.
+
 ### Subagent Review Corrections
 
 In a sample of 30 review runs, 27 had follow-up reports. Corrections accounted for 156 of the 204 follow-up findings by introducing a defect or leaving an earlier finding unresolved. By position in a reviewer’s sequence, the share of follow-up reports with at least one new finding was 27/54 for the first report, 16/41 for the second, 13/24 for the third, 10/17 for the fourth, and 29/65 for the fifth and later reports. New findings persisted across the sequence, supporting the same depth of [correction verification](../skills/subagent-review-flow/SKILL.md#coordinate-fixes-and-re-review) throughout a review.

@@ -15,6 +15,7 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `fish-shell-scripting`
 - `human-facing-writing`
 - `intentional-dependency-choice`
+- `parallel-execution`
 - `posix-shell-scripting`
 - `prepush`: Prepare commits for publication.
 - `prettier-plugins`
@@ -25,7 +26,6 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `sequential-push`: Push commits individually or in batches, waiting for CI between pushes.
 - `simple-github-cli`
 - `skill-development`
-- `subagent-delegation`
 - `subagent-review-flow`
 - `super-flow`: Coordinate a team of agents to carry out an agreed plan.
 - `super-push`: Review the current task and push it with any required ancestors once cleared.
