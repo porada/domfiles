@@ -9,12 +9,14 @@ type BlockOptions = WrapOptions & {
 type WrapOptions = Pick<ParserOptions, 'printWidth' | 'tabWidth'>;
 
 const CSPELL_MARKER_PATTERN = /\b(?:c?spell(?:-?checker)?|LocalWords):/i;
+
 const CSPELL_NEXT_LINE_PATTERN = /\bc?spell(?:-?checker)?::?\s*disable-next\b/i;
 
 // An opening backtick fence can’t hold a backtick after its marker.
 const FENCE_PATTERN = /^(?:`{3,}(?!.*`)|~{3,})/;
 
 const IGNORE_MARKER_PATTERN = /^#+[ \t]*prettier-ignore[ \t]*$/;
+
 const LIST_MARKER_PATTERN = /^([*+-]|\d+[).])(?:[ \t]+|$)/;
 
 /**
