@@ -197,8 +197,8 @@ catalogs:
       specifier: ^3.10.3
       version: 3.10.3
     tinyexec:
-      specifier: ^1.5.1
-      version: 1.5.1
+      specifier: ^1.6.0
+      version: 1.6.0
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -277,7 +277,7 @@ importers:
     dependencies:
       tinyexec:
         specifier: 'catalog:'
-        version: 1.5.1
+        version: 1.6.0
     devDependencies:
       '@standard-config/tsconfig':
         specifier: 'catalog:'
@@ -1829,8 +1829,8 @@ packages:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
 
-  tinyexec@1.5.1:
-    resolution: {integrity: sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==}
+  tinyexec@1.6.0:
+    resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -3473,7 +3473,7 @@ snapshots:
 
   tinybench@6.2.5: {}
 
-  tinyexec@1.5.1: {}
+  tinyexec@1.6.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -3610,7 +3610,7 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.5
-      tinyexec: 1.5.1
+      tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(typescript@6.0.3)(yaml@2.9.1)'
       why-is-node-running: 3.2.1
