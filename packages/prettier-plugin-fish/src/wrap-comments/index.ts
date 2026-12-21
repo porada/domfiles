@@ -8,8 +8,12 @@ type BlockOptions = WrapOptions & {
 
 type WrapOptions = Pick<ParserOptions, 'printWidth' | 'tabWidth'>;
 
+const CSPELL_MARKER_PATTERN = /\b(?:c?spell(?:-?checker)?|LocalWords):/i;
+const CSPELL_NEXT_LINE_PATTERN = /\bc?spell(?:-?checker)?::?\s*disable-next\b/i;
+
 // An opening backtick fence can’t hold a backtick after its marker.
 const FENCE_PATTERN = /^(?:`{3,}(?!.*`)|~{3,})/;
+
 const IGNORE_MARKER_PATTERN = /^#+[ \t]*prettier-ignore[ \t]*$/;
 const LIST_MARKER_PATTERN = /^([*+-]|\d+[).])(?:[ \t]+|$)/;
 
@@ -46,6 +50,12 @@ export default async function wrapComments(
 			continue;
 		}
 
+		// With LF line endings, a CSpell next-line suppression can skip one
+		// blank line, including the one the plugin adds after a shebang.
+		const previousIndex = lines[index - 1] === '' ? index - 2 : index - 1;
+		const followsSuppression =
+			previousIndex >= 0 &&
+			CSPELL_NEXT_LINE_PATTERN.test(lines[previousIndex]!);
 		const indentation = getIndentation(line);
 		const block: string[] = [];
 
@@ -58,11 +68,11 @@ export default async function wrapComments(
 			index += 1;
 		}
 
-		for (const commentLine of formatCommentBlock(block, {
-			indentation,
-			printWidth,
-			tabWidth,
-		})) {
+		const commentLines = followsSuppression
+			? block
+			: formatCommentBlock(block, { indentation, printWidth, tabWidth });
+
+		for (const commentLine of commentLines) {
 			outputLines.push(indentation + commentLine);
 		}
 	}
@@ -127,8 +137,8 @@ async function findCommentColumns(text: string): Promise<Map<number, number>> {
 
 /**
  * Reflows paragraphs in a comment block supplied without its outer indentation.
- * Preserves the whole block for `#!` lines, standalone `prettier-ignore`
- * markers, indented text, or lines starting with a fence or list marker.
+ * Preserves the whole block for `#!` lines, CSpell markers, standalone
+ * `prettier-ignore` markers, indented text, fences, or list markers.
  */
 function formatCommentBlock(
 	lines: ReadonlyArray<string>,
@@ -148,10 +158,10 @@ function formatCommentBlock(
 			continue;
 		}
 
-		// Preserve blocks with a `#!` line in case they hold license text. Also
-		// preserve blocks marked with `prettier-ignore` or containing markup.
+		// A `#!` line can mark license text.
 		if (
 			line.startsWith('#!') ||
+			CSPELL_MARKER_PATTERN.test(line) ||
 			IGNORE_MARKER_PATTERN.test(line) ||
 			indentation.length > 1 ||
 			indentation === '\t' ||

@@ -352,6 +352,73 @@ test('wraps comments that `fish_indent` moves to their own line', async () => {
 	await expect(format(output, options)).resolves.toBe(output);
 });
 
+test('wraps paragraphs on either side of a block with a CSpell directive', async () => {
+	const block = `# foo
+# bar
+#
+# cspell:disable-next-line
+# foo bar baz qux quux corge grault`;
+	const input = `# foo
+# bar baz qux quux corge grault
+#
+# garply
+# waldo fred
+
+${block}
+
+# foo
+# bar
+`;
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+		printWidth: 19,
+	};
+
+	const output = await format(input, options);
+
+	expect(output).toBe(`# foo bar baz qux
+# quux corge grault
+#
+# garply waldo fred
+
+${block}
+
+# foo bar
+`);
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
+test('preserves the comment targeted by a trailing CSpell directive', async () => {
+	const input =
+		'echo foo # cspell:disable-next-line\n# foo bar baz qux quux corge grault\n';
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+		printWidth: 19,
+	};
+
+	const output = await format(input, options);
+
+	expect(output).toBe(input);
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
+test('preserves the comment CSpell targets across the blank line after a shebang', async () => {
+	const header = '#!/usr/bin/env fish\n#! cspell:disable-next-line\n';
+	const comment = '# foo bar baz qux quux corge grault\n';
+	const options = {
+		parser: 'fish' as const,
+		plugins: [pluginFish],
+		printWidth: 19,
+	};
+
+	const output = await format(header + comment, options);
+
+	expect(output).toBe(`${header}\n${comment}`);
+	await expect(format(output, options)).resolves.toBe(output);
+});
+
 test('formats newline-only files as empty', async () => {
 	const input = '\n';
 	const options = {

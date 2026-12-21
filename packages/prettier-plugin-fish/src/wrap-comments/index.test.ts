@@ -79,7 +79,7 @@ test('separates comment blocks with different indentation', async () => {
 	await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
 });
 
-test('treats directives as prose', async () => {
+test('treats Vim modelines as prose', async () => {
 	await expect(
 		wrapComments('# foo\n# vim: set filetype=fish:\n', {
 			...OPTIONS,
@@ -193,6 +193,15 @@ test('keeps blocks that contain lists, code fences, or indented lines as written
 		inputWithTabIndentedLine
 	);
 });
+
+test.each(['LocalWords:', 'spell-checker:words'])(
+	'keeps the CSpell word list after `%s` on one line',
+	async (marker) => {
+		const input = `# foo\n# bar ${marker} baz qux quux corge\n`;
+
+		await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
+	}
+);
 
 test('keeps blocks that contain `prettier-ignore` as written', async () => {
 	const input = '# prettier-ignore\n## foo   bar\n#\n#\n';
