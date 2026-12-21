@@ -16,6 +16,7 @@ gh skill install porada/domfiles human-facing-writing
 
 ## Related
 
+- [**cli-design**](https://github.com/porada/domfiles/blob/master/skills/cli-design/README.md)
 - [**release-notes-for-humans**](https://github.com/porada/domfiles/blob/master/skills/release-notes-for-humans/README.md)
 
 ## License

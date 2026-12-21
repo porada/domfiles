@@ -3,9 +3,10 @@
 	"notGrouped": "bottom",
 	"groupings": [
 		{
-			"title": "Shell Scripting",
-			"description": "Work with the shell, not against it.",
+			"title": "Command Line",
+			"description": "Write reliable, idiomatic shell scripts with clear output.",
 			"skills": [
+				"cli-design",
 				"fish-shell-scripting",
 				"posix-shell-scripting"
 			]

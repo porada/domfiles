@@ -18,6 +18,7 @@ gh skill install porada/domfiles posix-shell-scripting
 
 ## Related
 
+- [**cli-design**](https://github.com/porada/domfiles/blob/master/skills/cli-design/README.md)
 - [**fish-shell-scripting**](https://github.com/porada/domfiles/blob/master/skills/fish-shell-scripting/README.md)
 - [**human-facing-writing**](https://github.com/porada/domfiles/blob/master/skills/human-facing-writing/README.md)
 

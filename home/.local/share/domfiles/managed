@@ -64,7 +64,6 @@ managed_links() {
     .dom-sensible-contribution-flow \
     .domfiles-agent-documentation \
     .domfiles-audit \
-    .domfiles-cli-design \
     .domfiles-cold-review \
     .domfiles-parallel-execution \
     .domfiles-prepush \
@@ -77,6 +76,7 @@ managed_links() {
     .domfiles-vitest \
     agent-task-directories \
     agent-task-relay \
+    cli-design \
     fish-shell-scripting \
     human-facing-writing \
     intentional-dependency-choice \

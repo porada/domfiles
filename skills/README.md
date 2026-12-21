@@ -18,10 +18,11 @@ Global installation is recommended. Both [`skills`](https://www.skills.sh/docs/c
 
 ## Available Skills
 
-### Shell Scripting
+### Command Line
 
-Work with the shell, not against it.
+Write reliable, idiomatic shell scripts with clear output.
 
+- [**cli-design**](cli-design)
 - [**fish-shell-scripting**](fish-shell-scripting)
 - [**posix-shell-scripting**](posix-shell-scripting)
 

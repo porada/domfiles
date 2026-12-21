@@ -809,7 +809,7 @@ test(
 
 		const target = await readlink(link);
 
-		expect(target).toBe(join(checkout, 'skills/.domfiles-cli-design'));
+		expect(target).toBe(join(checkout, 'skills/cli-design'));
 
 		await writeFile(log, '');
 

@@ -6,6 +6,18 @@ My daily drivers: [agent skills](skills) and [configs](home).
 
 ## Featured Skills
 
+- ### [cli-design](skills/cli-design)
+
+    Design and preview your CLI before your agent builds it.
+
+    ```sh
+    npx skills add porada/domfiles --skill cli-design
+    ```
+
+    ```sh
+    gh skill install porada/domfiles cli-design
+    ```
+
 - ### [fish-shell-scripting](skills/fish-shell-scripting)
 
     Write Fish as intended: without bashisms.
@@ -28,18 +40,6 @@ My daily drivers: [agent skills](skills) and [configs](home).
 
     ```sh
     gh skill install porada/domfiles human-facing-writing
-    ```
-
-- ### [refine-agent-workflow](skills/refine-agent-workflow)
-
-    Find out why a five-minute task took your agent half an hour and what to change next time.
-
-    ```sh
-    npx skills add porada/domfiles --skill refine-agent-workflow
-    ```
-
-    ```sh
-    gh skill install porada/domfiles refine-agent-workflow
     ```
 
 ## License

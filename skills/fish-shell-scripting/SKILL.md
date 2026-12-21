@@ -91,13 +91,28 @@ end
 
 ## Human-Facing Text
 
+Load applicable local skills before drafting. Reuse any you’ve already loaded.
+
+When designing, prototyping, revising, or reviewing a command’s human-facing output or requests for input, use `cli-design` if installed locally. Make clear what happened, what the reader is approving, and what to do next. For a single message, apply `cli-design` only when the wording affects one of those points.
+
 Function descriptions, source docstrings, explanatory comments, help and usage text, diagnostics, warnings, prompts, completion descriptions, interactive labels, and test titles are human-facing technical copy.
 
 If `human-facing-writing` is available locally, load it whenever a Fish task creates, changes, or reviews human-facing text whose contract is in scope, including adjacent tests written in another language. Provide the Fish surface, required semantics, and relevant evidence, then let that skill select its applicable routes.
 
-Fish semantics and project policy own what the text must communicate. `human-facing-writing` owns wording, reading order, terminology, tone, and surface-appropriate presentation within those facts. Don’t rewrite machine-readable output, exact command syntax, destination-supplied values, or preserved upstream errors merely for prose style.
+Fish semantics and project policy own what the text must communicate. `human-facing-writing` owns wording, reading order, terminology, tone, and surface-appropriate presentation within those facts. When both skills apply, use `cli-design` for order and emphasis across the run and `human-facing-writing` within each message. Don’t rewrite machine-readable output, exact command syntax, destination-supplied values, or preserved upstream errors merely for prose style.
 
-If the skill is unavailable locally, write concise, neutral text that leads with the purpose or outcome, explains non-obvious intent rather than control flow, preserves exact technical tokens, and gives an actionable reason only when evidence establishes one. After delivery, follow the [writing trial](references/optional-peer-human-facing-writing.md) only if the skill could materially improve text you wrote for the script’s users, such as help output, prompts, or error messages. Skip the trial if it’s too late to use a revision. A test run alone doesn’t rule it out.
+If `human-facing-writing` is unavailable locally, write concise, neutral text that leads with the purpose or outcome, explains non-obvious intent rather than control flow, preserves exact technical tokens, and gives an actionable reason only when evidence establishes one.
+
+### Offer Optional Revisions
+
+After delivering the finished work, consider a trial only while the user can still compare and use a revision. The peer skill must be unavailable locally and able to materially improve text you wrote for the script’s users.
+
+Skip trials for drafts, posted text, or one-off scripts that have served their purpose. A test run alone doesn’t rule out a trial. Skip the offer if the user has declined, the output must stand alone, or a trial is already underway.
+
+If several skills qualify, choose the one that would help most. Load only its trial reference and make one offer per result.
+
+- Use the [CLI design trial](references/optional-peer-cli-design.md) for the order and emphasis of the script’s output or requests for input.
+- Use the [writing trial](references/optional-peer-human-facing-writing.md) for wording, such as help text, prompts, or error messages.
 
 ## Validation
 
