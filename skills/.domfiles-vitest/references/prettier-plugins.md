@@ -28,4 +28,6 @@ Follow **Grouping** under [Test Structure](../SKILL.md#test-structure) for parse
 
 When a plugin supports both Prettier’s `markdown` parser and its `remark` alias, run their shared formatting cases under `markdown`. Compare the output under both names for one representative Markdown input.
 
+If a fixture uses a cursor marker such as `|`, choose one that appears nowhere else in the input. Record its index as `cursorOffset` and remove it before calling `formatWithCursor` so Prettier can’t use it to align the input and output. Verify the formatting change, then locate the expected cursor position in `formatted` and compare it with the returned `cursorOffset`.
+
 For parser lifecycle fixtures, narrow parser entries to direct parser objects when that’s the form the test needs. Use `as unknown as ParserOptions` for intentionally partial parser options.

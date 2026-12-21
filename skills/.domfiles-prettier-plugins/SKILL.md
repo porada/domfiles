@@ -40,6 +40,8 @@ When testing a plugin transformation through standalone Prettier or another inte
 
 If the plugin affects embedded formatting and supports custom printers, test a custom printer whose callback combines the affected embed with an unrelated fragment. Verify that the fragment is formatted as expected and that the surrounding document retains its data.
 
+If the plugin reflows comments, follow [Check Comment Wrapping](references/check-comment-wrapping.md).
+
 When a plugin delegates parsing or uses lazy parser registrations, follow [Check Parser Delegation](references/parser-delegation.md).
 
 The JSON/JSONC, TypeScript, and YAML plugins have related implementations. Check whether each needs the same fix under its own contract. Similarity alone doesn’t justify a shared dependency.

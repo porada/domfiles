@@ -53,5 +53,5 @@ Write link text that reads naturally within the sentence, even when it uses the 
 ## Technical Text
 
 - **Documentation syntax:** Write named placeholders as `<lower-kebab-case>`. Use `…` only to indicate omitted or repeatable content, or for ordinary ellipses. Preserve exact language, markup, regex, and quoted source syntax.
-- **Code tokens:** In prose, wrap identifiers, paths, commands, literal values such as `NaN`, signal names such as `HUP`, and other quoted code tokens in backticks. Use plain text for product names and the standard stream names stdin, stdout, and stderr.
+- **Code tokens:** In prose, wrap identifiers, paths, commands, literal values such as `NaN`, signal names such as `HUP`, Unicode code points such as `U+2028`, and other quoted code tokens in backticks. Use plain text for product names and the standard stream names stdin, stdout, and stderr.
 - **Commit references:** Use 8 characters for abbreviated commit hashes by default. Use a full object ID only when disambiguation or an external format requires it.
