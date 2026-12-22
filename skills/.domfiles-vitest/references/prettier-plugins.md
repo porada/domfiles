@@ -14,12 +14,14 @@ For direct access, assignability is enough. Use the entry where a defined value 
 
 If the plugin’s `PluginOptions` type lists exactly the guaranteed option names, a helper with a `key: keyof PluginOptions` parameter can check them all with `expectTypeOf(plugin.options[key]).toExtend<SupportOption>()`. Check the lookup itself. A `Record<string, SupportOption>` can satisfy `Record<keyof PluginOptions, SupportOption>` even when the lookup can return `undefined`.
 
+The `SupportOption` check can pass even when choice values widen to `string`. For a plugin’s own fixed choices, see the literal union check under **Check Plugin Integration** in the `prettier-plugins` skill.
+
 ## Formatting Contracts
 
 Apply the general [transformation and parity checks](../SKILL.md#transformation-and-parity-checks) to Prettier’s interfaces:
 
 - **Baselines:** For native Prettier compatibility, use the output from formatting without the plugin as `expectedOutput`. If the parser requires the plugin, retain it in the baseline and compare its normal invocation with the option variation.
-- **Idempotence:** Prettier formatting is an idempotent contract. Use `await expect(format(output, options)).resolves.toBe(output);` for the second formatting pass. The idempotence exemptions for source positions include tests of `cursorOffset` and input-relative `rangeEnd` and `rangeStart` offsets.
+- **Idempotence:** Check that the next pass is stable unless a documented formatter behavior calls for a change on that pass. For stable fixtures, use `await expect(format(output, options)).resolves.toBe(output);`. For a documented change or rejection, assert the expected full output or the specific error. If text outside the plugin’s stability guarantee can vary and its exact layout is unspecified, compare the text covered by the guarantee. The idempotence exemptions for source positions include tests of `cursorOffset` and input-relative `rangeEnd` and `rangeStart` offsets.
 - **Standalone parity:** Compare standalone output with the Node `format` output.
 
 ## Parser Matrices and Fixtures

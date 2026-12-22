@@ -38,6 +38,10 @@ A constructed example can prove a broken guarantee. Prefer a real document or us
 
 When testing a plugin transformation through standalone Prettier or another integration, choose input and options so skipping the transformation would change the asserted result. Check the formatting change alongside any cursor or range behavior. Preserve tests for unchanged output and for parity with plain Prettier or the underlying formatter. For embedded code, verify which parser the host invokes before claiming coverage.
 
+When Prettier reparses a selection without its enclosing syntax, test range formatting in the full file. Choose input that reveals whether the right parser ran. If a token’s role matters, use the same token in another role as a control. If the plugin attempts recovery, check that it preserves whole-file diagnostics and propagates errors from earlier parser hooks.
+
+When the embedded printer controls line breaks, test a change to the host layout at a width that would expose unintended rewrapping. Compare the embedded output with a baseline that isolates the layout change and check for stability on the next pass.
+
 If the plugin affects embedded formatting and supports custom printers, test a custom printer whose callback combines the affected embed with an unrelated fragment. Verify that the fragment is formatted as expected and that the surrounding document retains its data.
 
 If the plugin reflows comments, follow [Check Comment Wrapping](references/check-comment-wrapping.md).
@@ -49,5 +53,7 @@ The JSON/JSONC, TypeScript, and YAML plugins have related implementations. Check
 When the plugin itself maps another parser’s source locations, put `😀` before a node, preferably on the same line. Compare the node’s `locStart` and `locEnd` results directly with its expected indices in the string passed to the plugin’s `parse` hook. JavaScript counts these offsets in UTF-16 code units. Correct formatting can hide a mismatch.
 
 Keep guaranteed parser, printer, and option keys directly accessible to TypeScript consumers. Check standalone behavior where supported. Follow the `vitest` skill for assertions and fixtures.
+
+When a plugin declares an option as a literal union of its own fixed choices, preserve that union in the exported choice values. Checking against `SupportOption` alone can miss widening to `string`. The public API test can check that the inferred choice value type matches the option’s declared type after excluding `undefined`.
 
 Keep documentation comments in public type declarations and omit them from published JavaScript. Preserve legal notices and required annotations.
