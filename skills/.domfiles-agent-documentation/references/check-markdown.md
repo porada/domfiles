@@ -39,6 +39,8 @@ Verify external URLs, path capitalization, symlinked paths, renderer-specific an
 
 ## Check Changed References
 
+When linking to source code that can change, prefer a file link and name the relevant identifier. Line numbers can shift after unrelated edits. Use a line anchor when the exact location helps the reader, and verify that it points to the intended code.
+
 For in-scope heading changes or content moves, search for inbound references and include affected referencing documents in validation. Separately recheck containing-document references, directional references, and terms defined only at the original location. In change workflows, repair affected references and apply the destination’s policies in the same change.
 
 ## Interpret Results
