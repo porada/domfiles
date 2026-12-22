@@ -54,7 +54,7 @@ Zed Agent’s terminal sandbox is deliberately disabled through `allow_unsandbox
 
 T3 Code manages the Antigravity CLI and runs it with an isolated profile. The profile links selected rules and skills from `~/.gemini/`, including the locations used by domfiles below.
 
-`claude` and `codex` are intentionally installed through Homebrew’s `claude-code@latest` and `codex` casks rather than declared as `@anthropic-ai/claude-code` or `@openai/codex` project dependencies. Both CLIs remain machine-level development Homebrew dependencies, so dependency installation in CI excludes them. Claude Code follows Anthropic’s latest release channel. Homebrew’s unversioned `claude-code` cask tracks the stable channel. The Homebrew CLI installations are separate from the agent packages Zed manages, such as the `claude-acp` registry package.
+`claude` and `codex` are intentionally installed through Homebrew’s `claude-code@latest` and `codex` casks rather than declared as `@anthropic-ai/claude-code` or `@openai/codex` project dependencies. Both CLIs remain machine-level development Homebrew dependencies, so dependency installation in CI excludes them. Claude Code follows Anthropic’s latest release channel. Homebrew’s unversioned `claude-code` cask tracks the stable channel.
 
 ### Agent Discovery
 
@@ -65,7 +65,7 @@ T3 Code manages the Antigravity CLI and runs it with an isolated profile. The pr
 | Antigravity global instructions | `.agents/GLOBAL.md` | `~/.gemini/AGENTS.md` | Synchronization symlink to the [bridge](ANTIGRAVITY.md), which tells Antigravity to read the canonical file through the `~/.agents/GLOBAL.md` symlink |
 | Antigravity project instructions and skills | [`AGENTS.md`](../AGENTS.md) and `.agents/skills/` | Repository root | Native workspace discovery |
 | Claude global instructions | `.agents/GLOBAL.md` | `~/.claude/CLAUDE.md` | Synchronization symlink |
-| Claude project instructions | [`AGENTS.md`](../AGENTS.md) | Repository `AGENTS.md` | Direct loading by Claude Code and Zed’s Claude Agent in the default project instruction mode |
+| Claude project instructions | [`AGENTS.md`](../AGENTS.md) | Repository `AGENTS.md` | Direct loading by Claude Code in the default project instruction mode |
 | Claude project skills | `.agents/skills/` | [`.claude/skills`](../.claude/skills) | Tracked directory symlink |
 | Claude settings | [`home/.claude/settings.json`](../home/.claude/settings.json) | `~/.claude/settings.json` | Synchronization symlink |
 | Codex global instructions | `.agents/GLOBAL.md` | `~/.codex/AGENTS.md` | Synchronization symlink |
@@ -80,11 +80,11 @@ Full sync, `domfiles sync --core`, and `domfiles sync migrate` [remove symlinks 
 
 To protect skills in linked projects, the migration skips a client’s skills directory if the directory itself or any parent below `~` is a symlink.
 
-### Claude Agent Integration
+### Claude Code Settings
 
-The [Claude user settings](../home/.claude/settings.json) are shared, non-secret preferences managed as mutable public configuration. Claude Code [writes configuration updates to this user settings path](https://code.claude.com/docs/en/settings), exposed through [agent discovery](#agent-discovery).
+Claude Code [writes user preferences](https://code.claude.com/docs/en/settings) through the [settings symlink](#agent-discovery). The [tracked settings file](../home/.claude/settings.json) is public and contains only shared, non-secret preferences.
 
-The [`claude-acp` registry entry](../home/.config/zed/settings.json) registers Claude Agent as a Zed External Agent. Claude Agent owns its authentication, model selection, tools, native permission system, sandbox, and configuration. When subscription-backed Claude Code authentication is selected, `/login` acquires credentials interactively and stores them in macOS Keychain without placing them in tracked files. Claude’s remaining runtime state under `~/.claude`, together with `~/.claude.json`, remains machine-local outside the repository.
+On macOS, `/login` [stores subscription credentials](https://code.claude.com/docs/en/authentication#credential-management) in Keychain by default. Credentials, `~/.claude.json`, and other runtime state under `~/.claude` stay outside the repository.
 
 ### Global System-Available Tooling
 

@@ -1,5 +1,4 @@
 {
-	"agent_buffer_font_size": 13,
 	"autosave": "on_focus_change",
 	"buffer_font_features": {
 		"calt": false
@@ -226,7 +225,7 @@
 		},
 		"show_merge_conflict_indicator": false,
 		"threads_sidebar": {
-			"auto_open": true,
+			"auto_open": false,
 			"default_width": 200,
 			"position": "right"
 		},

@@ -8,6 +8,7 @@ home/.config/gh
 home/.config/git/allowed_signers
 home/.config/git/allowed_signers.????????
 home/.config/npm/user.npmrc
+home/.config/zed/development_credentials
 home/.config/zed/prompts
 home/.config/zed/themes
 home/.local/bin/git-diff-highlight
