@@ -8,7 +8,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`domfiles-format`](project/shell-integration.md#domfiles-format-command) writes files individually and does not support paths containing control characters.
 - The [Fish hostname helper](project/shell-integration.md#cross-shell-helper-differences) can show the previous hostname after a rename until a new shell session starts.
 - The [Fish `ls` alias](project/shell-integration.md#fish-ls-alias) bypasses the colors and file-type indicators supplied by Fish’s built-in function.
-- The [Fish Prettier plugin](#fish-prettier-plugin) supports whole files with LF line endings. Limits apply to comment wrapping, cursor positions, partial ranges, indentation options, plugin registration, pragmas, second-pass stability, Markdown code blocks, and standalone use.
+- The [Fish Prettier plugin](#fish-prettier-plugin) supports whole files with LF line endings. Limits apply to comment wrapping, cursor positions, indentation options, line continuations, Markdown code blocks, partial ranges, plugin registration, pragmas, second-pass stability, and standalone use.
 - [`git l`](project/shell-integration.md#git-log-search-coloring) cannot match text across color boundaries.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
@@ -220,18 +220,31 @@ The [Shell Integration](project/shell-integration.md) reference document records
 
 ### Fish Prettier Plugin
 
-The plugin supports only LF line endings for input and output. Prettier normalizes carriage returns before the plugin sees them, which can end a comment or change a quoted string. Writing CR or CRLF can change command boundaries or break line continuations.
+The plugin runs `fish_indent` through Node.js, so it cannot run in Prettier’s standalone mode. The plugin has no pragma hooks, so `checkIgnorePragma` and `requirePragma` do not gate formatting and `insertPragma` adds no pragma.
 
-- **Comments:** After `fish_indent` runs, the plugin wraps consecutive full-line comments as one paragraph at the target `printWidth`. It leaves trailing comments alone and uses one `#` per reflowed line. Within a block, a line of one or more `#` characters separates paragraphs, even with trailing spaces or tabs. The plugin writes a single `#` line between paragraphs. An empty line or a change in indentation separates blocks. If token offsets disagree with the source length, the plugin skips wrapping throughout the file.
-- **Cursor mapping:** `fish_indent` supplies no source map, so Prettier estimates cursor positions by comparing the input and output. Interior positions can shift. A cursor at the end of the input can land before added text, even when the input ends in an escaped newline. Prettier returns `-1` for blank input.
-- **Directives and markup:** The plugin leaves a whole block intact if it contains a CSpell marker, a standalone `prettier-ignore` marker, or [protected markup](../packages/prettier-plugin-fish/src/wrap-comments/index.ts). A CSpell next-line suppression also protects the following block, even across one empty line. Other directives, including Vim modelines, can wrap as prose.
+The plugin supports only one registration per formatting call. This limit covers repeated entries for the same object and separately loaded copies of any version.
+
+#### Input and Output
+
+- **Line endings:** The plugin supports only LF for input and output. Prettier normalizes carriage returns before the plugin sees them, which can end a comment or change a quoted string. Writing CR or CRLF can change command boundaries or break line continuations.
 - **Markdown:** Prettier can strip significant trailing spaces from fenced Fish code, including escaped spaces, even with embedded formatting disabled.
-- **Native formatting:** `fish_indent` controls indentation regardless of `tabWidth` and `useTabs`. Some blocks and line continuations change on a second pass. This limitation covers only changes that `fish_indent` reproduces.
+
+#### Whole-File Formatting
+
+- **Cursor mapping:** `fish_indent` supplies no source map, so Prettier estimates cursor positions by comparing the input and output. Interior positions can shift. A cursor at the end of the input can land before added text, even when the input ends in an escaped newline. Prettier returns `-1` for blank input.
+- **Indentation and stability:** `fish_indent` controls indentation regardless of `tabWidth` and `useTabs`. Some blocks and line continuations change on a second pass. This limitation covers only changes that `fish_indent` reproduces.
+- **Line continuations:** When a comment follows `&&`, `||`, or a pipe operator, `fish_indent` can duplicate the first character of the next unindented command. This can happen even with more comment lines in between. For example, `echo a` becomes `e echo a`.
 - **Partial ranges:** `fish_indent` has no range API, and Prettier’s range calculation does not recognize the `fish` parser. Prettier leaves LF text unchanged if the range stays partial after normalization. Removing a byte order mark or normalizing CRLF can turn a partial range into a whole-file request. Prettier can also change line endings outside the range.
-- **Plugin registration:** The plugin supports only one registration per formatting call. This limit covers repeated entries for the same object and separately loaded copies of any version.
-- **Pragmas:** `checkIgnorePragma` and `requirePragma` do not gate formatting, and `insertPragma` adds no pragma. The corresponding optional plugin hooks are absent.
-- **Shebangs:** The plugin inserts an empty line after the shebang and any consecutive `#!` lines when code or a comment follows them directly.
-- **Standalone mode:** Unsupported because the wrapper needs Node.js to execute the formatter binary.
+
+#### Comment Wrapping
+
+After `fish_indent` runs, the plugin separates the shebang and any consecutive `#!` lines from the code or comment immediately below them with an empty line. If token offsets disagree with the source length, the plugin skips wrapping throughout the file.
+
+The plugin wraps full-line comments, including trailing comments that `fish_indent` moves onto their own lines. Comments that remain on the same line as code stay unchanged. Wrapping targets `printWidth` but can exceed it for unbreakable text or to avoid creating markup or a `prettier-ignore` marker.
+
+An empty line or a change in indentation separates blocks. Within a block, consecutive lines form a paragraph. A line of one or more `#` characters separates paragraphs, even with trailing spaces or tabs. When reflowing a block, the plugin writes one `#` per line and a single `#` line between paragraphs. It drops leading and trailing separators. A block of only separators becomes a single `#` line.
+
+A `#!` line, a CSpell marker, a standalone `prettier-ignore` marker, or [protected markup](../packages/prettier-plugin-fish/src/wrap-comments/index.ts) keeps the whole block intact. A CSpell next-line suppression also protects the following block, even across one empty line. Other directives, including Vim modelines, can wrap as prose.
 
 ### Metal Toolchain
 
