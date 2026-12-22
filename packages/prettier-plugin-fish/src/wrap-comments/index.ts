@@ -36,17 +36,14 @@ export default async function wrapComments(
 		return text;
 	}
 
-	const commentColumns = await findCommentColumns(text);
-	const isFullLineComment = (index: number) =>
-		!isShebang(lines[index]!, index) &&
-		commentColumns.get(index) === getIndentation(lines[index]!).length;
+	const fullLineComments = await findFullLineComments(text, lines);
 	const outputLines: string[] = [];
 	let index = 0;
 
 	while (index < lines.length) {
 		const line = lines[index]!;
 
-		if (!isFullLineComment(index)) {
+		if (!fullLineComments.has(index)) {
 			outputLines.push(line);
 			index += 1;
 			continue;
@@ -63,7 +60,7 @@ export default async function wrapComments(
 
 		while (
 			index < lines.length &&
-			isFullLineComment(index) &&
+			fullLineComments.has(index) &&
 			getIndentation(lines[index]!) === indentation
 		) {
 			block.push(lines[index]!.slice(indentation.length));
@@ -83,11 +80,14 @@ export default async function wrapComments(
 }
 
 /**
- * Maps each line index to the UTF-16 column of its first comment. Fish’s
- * tokenizer skips `#` inside quoted strings. Returns an empty map if the token
- * offsets disagree with the source length in code points.
+ * Finds full-line comments, excluding the shebang and `#` in quoted strings.
+ * Returns an empty set if Fish’s token offsets disagree with the length of
+ * the source in code points.
  */
-async function findCommentColumns(text: string): Promise<Map<number, number>> {
+async function findFullLineComments(
+	text: string,
+	lines: ReadonlyArray<string>
+): Promise<Set<number>> {
 	const { stdout } = await exec('fish_indent', ['--pygments'], {
 		nodePath: false,
 		stdin: text,
@@ -108,33 +108,30 @@ async function findCommentColumns(text: string): Promise<Map<number, number>> {
 		tokensEnd = Math.max(tokensEnd, Number(end ?? 0));
 	}
 
-	const commentColumns = new Map<number, number>();
-	let line = 0;
-	let column = 0;
+	const fullLineComments = new Set<number>();
 	let offset = 0;
 
-	for (const character of text) {
-		if (commentOffsets.has(offset) && !commentColumns.has(line)) {
-			commentColumns.set(line, column);
+	for (const [index, line] of lines.entries()) {
+		if (index > 0) {
+			offset += 1;
 		}
 
-		if (character === '\n') {
-			line += 1;
-			column = 0;
-		} else {
-			column += character.length;
+		// Fish counts code points. Indentation contains only spaces and tabs.
+		if (
+			!isShebang(line, index) &&
+			commentOffsets.has(offset + getIndentation(line).length)
+		) {
+			fullLineComments.add(index);
 		}
 
-		offset += 1;
+		for (const _ of line) {
+			offset += 1;
+		}
 	}
 
 	// Fish counts some reserved code points as several characters. A mismatch
 	// leaves us unable to tell which comment offsets have shifted.
-	if (offset !== tokensEnd) {
-		return new Map();
-	}
-
-	return commentColumns;
+	return offset === tokensEnd ? fullLineComments : new Set();
 }
 
 /**

@@ -391,7 +391,7 @@ ${block}
 
 test('preserves the comment targeted by a trailing CSpell directive', async () => {
 	const input =
-		'echo foo # cspell:disable-next-line\n# foo bar baz qux quux corge grault\n';
+		'echo foo # cSpell:disable-next-line\n# foo bar baz qux quux corge grault\n';
 	const options = {
 		parser: 'fish' as const,
 		plugins: [pluginFish],
@@ -401,7 +401,6 @@ test('preserves the comment targeted by a trailing CSpell directive', async () =
 	const output = await format(input, options);
 
 	expect(output).toBe(input);
-	await expect(format(output, options)).resolves.toBe(output);
 });
 
 test('preserves the comment CSpell targets across the blank line after a shebang', async () => {

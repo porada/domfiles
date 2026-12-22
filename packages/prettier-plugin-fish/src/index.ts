@@ -11,9 +11,7 @@ type FishAST = {
 const parser: Parser<FishAST> = {
 	astFormat: 'fish-text',
 
-	/* v8 ignore next -- @preserve */
 	locStart: () => 0,
-	/* v8 ignore next -- @preserve */
 	locEnd: (node) => node.sourceLength,
 
 	parse: async (text, options) => {
@@ -67,12 +65,8 @@ function reportFormattingError(error: unknown): never {
 	let message = '[prettier-plugin-fish] Failed to format Fish code';
 	let details = error instanceof Error && error.message ? error.message : '';
 
-	if (
-		error instanceof NonZeroExitError &&
-		error.output?.stderr &&
-		!details.includes(error.output.stderr)
-	) {
-		details += `${details ? '\n\n' : ''}${error.output.stderr}`;
+	if (error instanceof NonZeroExitError && error.output?.stderr) {
+		details += `\n\n${error.output.stderr}`;
 	}
 
 	if (details) {

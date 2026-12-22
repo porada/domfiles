@@ -73,6 +73,20 @@ test('removes redundant `#` characters and empty comment lines', async () => {
 	);
 });
 
+test('separates paragraphs at comment lines containing only whitespace', async () => {
+	const input = '# foo\n# \t\n# bar\n';
+
+	await expect(wrapComments(input, OPTIONS)).resolves.toBe(
+		'# foo\n#\n# bar\n'
+	);
+});
+
+test('removes trailing whitespace when wrapping prose', async () => {
+	await expect(wrapComments('# foo bar  \t\n', OPTIONS)).resolves.toBe(
+		'# foo bar\n'
+	);
+});
+
 test('separates comment blocks with different indentation', async () => {
 	const input = '  # foo\n# bar\n';
 
@@ -104,6 +118,36 @@ test('keeps code spans that continue on the next line together', async () => {
 			printWidth: 20,
 		})
 	).resolves.toBe('# foo bar baz\n# `qux quux`\n');
+});
+
+test('wraps prose after unmatched backticks and inline tag openers', async () => {
+	const inputWithBacktick = '# foo ` bar   baz\n';
+	const inputWithTagOpener = '# foo {@ bar   baz\n';
+
+	await expect(wrapComments(inputWithBacktick, OPTIONS)).resolves.toBe(
+		'# foo ` bar\n# baz\n'
+	);
+	await expect(wrapComments(inputWithTagOpener, OPTIONS)).resolves.toBe(
+		'# foo {@ bar\n# baz\n'
+	);
+});
+
+test('treats a tab between words as a space', async () => {
+	await expect(wrapComments('# foo\tbar    baz\n', OPTIONS)).resolves.toBe(
+		'# foo bar baz\n'
+	);
+});
+
+test('allows line breaks inside plain braces', async () => {
+	await expect(wrapComments('# foo bar { baz }\n', OPTIONS)).resolves.toBe(
+		'# foo bar {\n# baz }\n'
+	);
+});
+
+test('wraps prose after a leading triple-backtick span', async () => {
+	await expect(
+		wrapComments('# ```foo```   bar baz\n', OPTIONS)
+	).resolves.toBe('# ```foo```\n# bar baz\n');
 });
 
 test('keeps inline tags on one line', async () => {
@@ -194,22 +238,73 @@ test('keeps blocks that contain lists, code fences, or indented lines as written
 	);
 });
 
-test.each(['LocalWords:', 'spell-checker:words'])(
-	'keeps the CSpell word list after `%s` on one line',
-	async (marker) => {
-		const input = `# foo\n# bar ${marker} baz qux quux corge\n`;
+test('preserves blocks with two spaces of indentation or a multi-digit list', async () => {
+	const indented = '# foo   bar\n#  baz\n';
+	const ordered = '# foo   bar\n# 10. baz\n';
 
-		await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
-	}
-);
+	await expect(wrapComments(indented, OPTIONS)).resolves.toBe(indented);
+	await expect(wrapComments(ordered, OPTIONS)).resolves.toBe(ordered);
+});
+
+test('keeps CSpell word lists on one line', async () => {
+	const cSpell = '# foo\n# bar cSpell:words baz qux quux corge\n';
+	const localWords = '# foo\n# bar LocalWords: baz qux quux corge\n';
+	const spell = '# spell:words foo   bar\n';
+	const unhyphenated = '# spellchecker:words foo   bar\n';
+	const spellChecker =
+		'# foo\n# bar spell-checker:words baz qux quux corge\n';
+
+	await expect(wrapComments(cSpell, OPTIONS)).resolves.toBe(cSpell);
+	await expect(wrapComments(localWords, OPTIONS)).resolves.toBe(localWords);
+	await expect(wrapComments(spell, OPTIONS)).resolves.toBe(spell);
+	await expect(wrapComments(unhyphenated, OPTIONS)).resolves.toBe(
+		unhyphenated
+	);
+	await expect(wrapComments(spellChecker, OPTIONS)).resolves.toBe(
+		spellChecker
+	);
+});
+
+test('preserves the line after a trailing `spell-checker::` directive', async () => {
+	const input =
+		'echo foo # spell-checker:: disable-next-line\n# foo   bar baz qux quux\n';
+
+	await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
+});
+
+test('keeps prose targeted by a trailing next-line spelling directive', async () => {
+	const short = 'echo foo # cspell:disable-next\n# foo   bar\n';
+	const long = 'echo foo # spellchecker:disable-next-line\n# foo   bar\n';
+
+	await expect(wrapComments(short, OPTIONS)).resolves.toBe(short);
+	await expect(wrapComments(long, OPTIONS)).resolves.toBe(long);
+});
+
+test('wraps the line after a trailing `cspell:disable-line` directive', async () => {
+	const input = 'echo foo # cspell:disable-line\n# foo   bar\n';
+
+	await expect(wrapComments(input, OPTIONS)).resolves.toBe(
+		'echo foo # cspell:disable-line\n# foo bar\n'
+	);
+});
+
+test('preserves a block with a tab after a list marker', async () => {
+	const input = '# foo   bar\n# -\tbaz\n';
+
+	await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
+});
 
 test('keeps blocks that contain `prettier-ignore` as written', async () => {
+	const inputWithExtraHash = '# foo   bar\n## prettier-ignore\n';
 	const input = '# prettier-ignore\n## foo   bar\n#\n#\n';
 	const inputWithLaterIgnore = '# foo   bar\n# prettier-ignore\n## baz\n';
 	const inputWithLooseIgnore = '#prettier-ignore\n#\n## foo   bar\n';
 	const inputWithTrailingWhitespace = '# prettier-ignore \n# foo   bar\n';
 
 	await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
+	await expect(wrapComments(inputWithExtraHash, OPTIONS)).resolves.toBe(
+		inputWithExtraHash
+	);
 	await expect(wrapComments(inputWithLaterIgnore, OPTIONS)).resolves.toBe(
 		inputWithLaterIgnore
 	);
