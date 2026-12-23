@@ -17,6 +17,10 @@ At delivery, apply global **Task authorization** before preparing commits. Ident
 
 Use the base’s history-update route for requested rewrites and for amendments and replay under **Commit corrections**, carrying the verified affected range and concurrent-work constraints. Use its new-commit route for retained fixups and independent changes.
 
+### Group Dependency Changes
+
+Keep peer dependency bumps separate from implementation changes and routine dependency updates. A bump may include directly related compatibility adjustments and documentation.
+
 ### Corrections and History Updates
 
 Fold a covered correction into its original commit when the conditions under **Commit corrections** are met. Before folding, confirm that the original commit is an ancestor of the current `HEAD`. Leave target message corrections to separately authorized history updates through the base’s history route.
@@ -51,7 +55,8 @@ For newly authored wording, replace the conditional lookup in [Compose Messages]
 
 ## Recurring Subjects
 
-- **Dependencies:** Use `Update dependencies` for a dependency maintenance batch, including directly caused compatibility, configuration, or generated changes. Name one package when its update is deliberately singled out. Use `Use` when adopting a selected tool or version is the dominant decision.
+- **Dependencies:** Use `Update dependencies` for a routine dependency maintenance batch, including directly caused compatibility, configuration, or generated changes. Name one package when its update is deliberately singled out. Use `Use` when adopting a selected tool or version is the dominant decision.
 - **Fixups:** Prefer `fixup! <target-subject>`, preserving the target commit’s complete subject without applying **Message Form**’s wording rules to the copied subject. Use `fixup! <full-commit-oid>` when another ancestor of `HEAD` has the same subject. Select and record the target by its full object ID in either case.
+- **Peer dependency bumps:** For one peer, use `` Bump peer dependency to `<package>@<range>` `` with the package name and new range, as in `` Bump peer dependency to `prettier@^3.9.0` ``. If the subject exceeds the length limit, shorten the wording before the package name. Keep the full name and range. When one commit bumps several peers, use `Bump peer dependencies`.
 - **Root commits:** Use `Initial commit` for a commit with no parents.
 - **Releases:** Use a bare semantic version only for an actual release commit when that form is established in the repository.

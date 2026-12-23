@@ -14,18 +14,28 @@ If the branch doesn’t track the destination or the remote branch is absent, co
 
 Walk the agreed final commit’s first-parent history oldest first. Select commits that would fast-forward the destination or agreed base. A merge includes all commits it introduces. If the remote tip enters through a second parent, start with that merge. For divergent histories, plan from the common base and [assess divergence](assess-divergence.md) before pushing.
 
-- **Without SHAs**, push each eligible commit separately.
+If the user describes a batch tip, resolve it to a single SHA. When the user revises part of a proposed or agreed plan, keep the unaffected boundaries even if they supply a SHA.
+
+- **Without SHAs**, default to one push per eligible commit. Unless the user explicitly requests individual pushes, [consider grouping documentation changes](#suggest-fewer-pushes).
 - **With SHAs**, push through each supplied commit in turn, then push the remainder through the agreed final commit together. Resolve all SHAs before pushing. Accept unambiguous abbreviations. Require distinct eligible commits in history order. Ask for corrections to invalid boundaries.
+
+#### Suggest Fewer Pushes
+
+Inspect what each separate push would add, including through merges. Compare the first eligible commit with the remote tip, the agreed base for a new branch, or the common base for divergent histories. Compare each later commit with the preceding eligible one.
+
+End a batch at each commit that touches source code, tests, dependencies, or configuration, even for wording changes. Keep a separate boundary when the project requires an independent check or you’re unsure. Include documentation-only commits that need no separate CI result in the next batch. Group any remaining documentation commits in one final batch.
+
+If this would save pushes, name each proposed batch tip and explain which changes warrant separate CI results and why the others can share a push. Ask once for approval before grouping commits.
 
 ## Resume Unfinished Runs
 
-If planning stopped, finish it. Keep agreed batches unless the user supplies SHAs or changes the publication limit. In either case, [replan the unpublished commits](#select-batches) through the current local tip unless an explicit limit applies. New batch boundaries alone don’t change an explicit limit.
+If planning stopped, finish it. Keep agreed batches by default. SHAs supplied with `sequential-push` on resume replace the remaining plan unless the user limits the revision to specific batches. For a replacement plan or a change to the publication limit, [replan the unpublished commits](#select-batches) through the current local tip unless an explicit limit applies. New batch boundaries alone don’t change an explicit limit.
 
 [Reconcile changes](#handle-branch-and-remote-changes). If nothing remains to push, finish without checking CI. Otherwise, check CI in order for every push in this run, including any that was final under an earlier plan. Reuse verified results.
 
 After a failure or cancellation, check whether a rerun passed. If CI is still cancelled, hold further pushes and ask how to proceed.
 
-While a failure stands, push only a batch containing the fix. Ask whether to push everything through the fix as one batch unless the supplied SHAs already specify it. If the fix lies beyond an explicit limit, always name the additional commits and get approval to extend the limit before pushing. Record the approved final commit.
+While a failure stands, push only a batch containing the fix. Ask whether to push everything through the fix as one batch unless the user already specified or approved that exact batch. In either case, keep later boundaries unless the user changes them. If the fix lies beyond an explicit limit, always name the additional commits and get approval to extend the limit before pushing. Record the approved final commit.
 
 ## Push and Verify Each Batch
 

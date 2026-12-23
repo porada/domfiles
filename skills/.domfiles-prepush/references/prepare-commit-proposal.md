@@ -6,6 +6,14 @@ Use `sensible-commit-flow`’s **Inspect Changes**, **Group Hunks**, **Compose M
 
 Inspect the diff of every commit eligible for regrouping in the selected range, even when the working tree is clean. Look for whole commits or individual hunks that serve the same logical change and recommend grouping them, even across intervening commits or when the commit count stays the same. A mixed commit may contribute to several proposed commits. Pending changes may join an eligible commit or form a new one.
 
+Place commits titled `Update dependencies` last, keeping existing ones in order ahead of any new ones. Preserve each existing commit’s patch and full message, even if it includes a peer dependency bump.
+
+You may propose folding a fixup into one of these commits. Fold it only if the user approves that proposal or existing rewrite authority covers the fold. Keep any retained fixup after its target.
+
+For the remaining work, follow **Group Dependency Changes** in `dom-sensible-commit-flow`.
+
+If this grouping or order would break a prerequisite, alter a protected commit, or change what a release includes, respect the constraint and explain the conflict in the proposal.
+
 Check the proposed series in order. When moving hunks, assess both the destination and what remains in each source commit. Each resulting commit should have one clear purpose, a message that describes its diff, and its prerequisites in place at that point in the series.
 
 Establish that the grouping and order are feasible. If the proposal would rewrite history, identify other local refs containing any commit it would replace, replay, or drop. Exclude tool-managed checkpoint refs that the operation leaves untouched. Preserve all other refs and report shared history only when it affects the decision.
