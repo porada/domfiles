@@ -21,7 +21,7 @@ After repository and role confirmation, pull each selected checkout’s current 
 
 Before pulling, read the checkout’s applicable instructions and inspect its current branch, upstream, and working state. Use fast-forward-only integration with automatic stashing disabled, preserving the selected checkout and unrelated work under global **Concurrent work**. Don’t switch branches, choose a different upstream, create merge commits, or rebase to make the pull succeed. For remote checkouts, use **Remote access** with authority covering the update.
 
-When no current branch or configured upstream exists, no pull applies: keep the selected checkout’s current state and report that limitation. If a pull fails or preserving current work prevents the update, defer its dependent work under [**Atomicity**](apply-harmonization.md#apply-changes) or obtain the user’s decision before proceeding from its current state. A required baseline must be available before its dependent comparisons. After a successful pull, reread applicable instructions changed by the update before continuing.
+When no current branch or configured upstream exists, no pull applies: keep the selected checkout’s current state and report that limitation. If a pull fails or preserving current work prevents the update, defer its dependent work under [**Atomicity**](apply-harmonization.md#apply-changes) or obtain the user’s decision before proceeding from its current state. A required baseline must be available before its dependent comparisons. After a successful pull, re-read applicable instructions changed by the update before continuing.
 
 ## Compare Requirements
 

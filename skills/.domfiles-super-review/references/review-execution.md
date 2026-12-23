@@ -12,7 +12,7 @@ Record each unit’s environment, project, and checkout. Verify that the environ
 
 ### Delegated Reviewers
 
-Call `delegate_task` with `isolation: "shared"` and the prescribed title and profile. Leave `role`, `target.projectId`, and `target.environmentId` unset. Record the task ID and child thread ID. T3 Code delivers the report to the parent thread on completion, replacing the shared workflow’s one-line notice. Append the following paragraph to each delegated review request, including re-checks.
+Call `delegate_task` with `isolation: "shared"` and the prescribed title and profile. Leave `role`, `target.projectId`, and `target.environmentId` unset. Record the task ID and child thread ID. T3 Code delivers the report to the parent thread on completion, replacing the shared workflow’s one-line notice. Append the following paragraph to each delegated review request, including rechecks.
 
 ```text
 Start subagents where global **Subagent delegation** calls for them.
@@ -30,7 +30,7 @@ Select the environment and project explicitly when creating each reviewer and us
 
 ### Reviewer Follow-Ups
 
-I want to keep working with each reviewer. Send every follow-up and re-check to the reviewer’s existing session, whether it is a delegate or a top-level thread. Start a fresh reviewer only when the workflow requires one or the reviewer can’t continue.
+I want to keep working with each reviewer. Send every follow-up and recheck to the reviewer’s existing session, whether it is a delegate or a top-level thread. Start a fresh reviewer only when the workflow requires one or the reviewer can’t continue.
 
 Use `t3_thread_send` with the reviewer’s thread ID, even after settlement. For a finished delegate, record the new task ID against the same child thread. If you’re coordinating from a different thread, retrieve the report from the reviewer’s thread. If the reviewer can’t continue, follow the shared continuity rules.
 

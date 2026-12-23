@@ -61,6 +61,7 @@ For every change, review, or audit:
 1. For each affected proposition or shared wording contract, search the complete applicable documentation family for its distinctive wording and close semantic variants. Apply the [Documentation Boundary Checks](references/documentation-boundary-checks.md) to routed or layered surfaces. When a global instruction changes or is evaluated, identify every affected public skill mirror or standalone default, including rephrased variants, and apply `skill-development` to align each with public policy. Confirm that one normative definition remains and that every secondary occurrence has a distinct required role or links to the canonical owner.
 2. When guidance is added, expanded, or redistributed, assess its effect on the complete context loaded for affected tasks. In a review or audit, report unjustified growth without editing.
 3. When an in-scope change moved guidance from a `SKILL.md` into references, map every removed proposition to its destination and confirm that every task that previously received it still deterministically loads that destination. Treat a missing behavioral distinction, condition, exception, or route as a contract regression.
+4. When [writing guidance applies](#apply-documentation-principles), run the prefix search under **Delivery** in `human-facing-writing` on the final prose in scope. Check that the search covers hidden paths such as `.agents/PROJECT.md`, which tools may skip by default.
 
 For a review or audit, use only read-only diagnostics and identify anything that couldn’t be verified.
 
