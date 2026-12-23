@@ -57,7 +57,7 @@ test.each([
 	);
 });
 
-test.each([0, 1, 2, 3, null])('propagates child status', async (status) => {
+test.each([0, 1, 2, 3])('propagates child exit status `%s`', async (status) => {
 	vi.mocked(spawnSync).mockReturnValue({
 		...SPAWN_RESULT,
 		status,
@@ -65,7 +65,18 @@ test.each([0, 1, 2, 3, null])('propagates child status', async (status) => {
 
 	await import('./doclint.ts');
 
-	expect(process.exitCode).toBe(status ?? 2);
+	expect(process.exitCode).toBe(status);
+});
+
+test('exits with `2` when `spawnSync` reports neither a status nor a signal', async () => {
+	vi.mocked(spawnSync).mockReturnValue({
+		...SPAWN_RESULT,
+		status: null,
+	});
+
+	await import('./doclint.ts');
+
+	expect(process.exitCode).toBe(2);
 });
 
 test('reports a launcher failure', async () => {

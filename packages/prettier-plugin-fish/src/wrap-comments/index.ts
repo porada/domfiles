@@ -80,9 +80,9 @@ export default async function wrapComments(
 }
 
 /**
- * Finds full-line comments, excluding the shebang and `#` in quoted strings.
- * Returns an empty set if Fish’s token offsets disagree with the length of
- * the source in code points.
+ * Returns the indexes of lines containing only a comment. Skips the shebang and
+ * `#` inside quoted strings. Returns an empty set if the end offset of Fish’s
+ * last token differs from the source length in code points.
  */
 async function findFullLineComments(
 	text: string,
@@ -116,7 +116,8 @@ async function findFullLineComments(
 			offset += 1;
 		}
 
-		// Fish counts code points. Indentation contains only spaces and tabs.
+		// Indentation contains only spaces and tabs, so its UTF-16 length
+		// matches Fish’s code point count.
 		if (
 			!isShebang(line, index) &&
 			commentOffsets.has(offset + getIndentation(line).length)

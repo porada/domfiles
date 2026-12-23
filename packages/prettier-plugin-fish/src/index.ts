@@ -38,6 +38,7 @@ const parser: Parser<FishAST> = {
 };
 
 const printer: Printer<FishAST> = {
+	massageAstNode: ({ formattedText }: FishAST) => ({ formattedText }),
 	print: (path) => path.node.formattedText,
 };
 

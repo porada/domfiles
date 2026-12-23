@@ -238,7 +238,7 @@ test('keeps blocks that contain lists, code fences, or indented lines as written
 	);
 });
 
-test('preserves blocks with two spaces of indentation or a multi-digit list', async () => {
+test('preserves blocks with a multi-digit list marker or two spaces after `#`', async () => {
 	const indented = '# foo   bar\n#  baz\n';
 	const ordered = '# foo   bar\n# 10. baz\n';
 
@@ -246,7 +246,7 @@ test('preserves blocks with two spaces of indentation or a multi-digit list', as
 	await expect(wrapComments(ordered, OPTIONS)).resolves.toBe(ordered);
 });
 
-test('keeps CSpell word lists on one line', async () => {
+test('preserves spacing and line breaks in blocks with CSpell word lists', async () => {
 	const cSpell = '# foo\n# bar cSpell:words baz qux quux corge\n';
 	const localWords = '# foo\n# bar LocalWords: baz qux quux corge\n';
 	const spell = '# spell:words foo   bar\n';
@@ -265,14 +265,14 @@ test('keeps CSpell word lists on one line', async () => {
 	);
 });
 
-test('preserves the line after a trailing `spell-checker::` directive', async () => {
+test('preserves the comment after a trailing `spell-checker:: disable-next-line`', async () => {
 	const input =
 		'echo foo # spell-checker:: disable-next-line\n# foo   bar baz qux quux\n';
 
 	await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
 });
 
-test('keeps prose targeted by a trailing next-line spelling directive', async () => {
+test('preserves comments after trailing `disable-next` and `disable-next-line`', async () => {
 	const short = 'echo foo # cspell:disable-next\n# foo   bar\n';
 	const long = 'echo foo # spellchecker:disable-next-line\n# foo   bar\n';
 
@@ -280,7 +280,7 @@ test('keeps prose targeted by a trailing next-line spelling directive', async ()
 	await expect(wrapComments(long, OPTIONS)).resolves.toBe(long);
 });
 
-test('wraps the line after a trailing `cspell:disable-line` directive', async () => {
+test('collapses spaces in the comment after a trailing `cspell:disable-line`', async () => {
 	const input = 'echo foo # cspell:disable-line\n# foo   bar\n';
 
 	await expect(wrapComments(input, OPTIONS)).resolves.toBe(

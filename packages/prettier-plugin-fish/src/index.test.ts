@@ -244,6 +244,24 @@ test('keeps native indentation regardless of `tabWidth` and `useTabs`', async ()
 	await expect(format(output, options)).resolves.toBe(output);
 });
 
+test('passes `--debug-check` when formatting changes the source length', async () => {
+	const result = await exec(
+		'prettier',
+		[
+			'--no-config',
+			'--no-editorconfig',
+			'--plugin',
+			join(import.meta.dirname, 'index.ts'),
+			'--parser',
+			'fish',
+			'--debug-check',
+		],
+		{ stdin: 'echo    foo\n' }
+	);
+
+	expect(result.exitCode).toBe(0);
+});
+
 test('infers Fish from the shebang', async () => {
 	await using directory = await mkdtempDisposable(
 		join(tmpdir(), 'prettier-plugin-fish-')
