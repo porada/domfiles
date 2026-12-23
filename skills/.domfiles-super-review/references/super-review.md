@@ -6,7 +6,9 @@ Resolve the task scope, selected stages, review target, and runtime overrides fr
 
 Apply explicit selections directly. Do not require a particular phrase or fixed option syntax to select stages or change settings. Ask only when materially different interpretations remain.
 
-When the user invokes `super-review` directly, first show them the complete commit messages for the resolved review target. Quote existing messages verbatim and label drafts for uncommitted changes as proposed. Then start the selected stages. The global **Reviews** rule governs the subsequent assessments and findings reports.
+For direct invocations and tasks covered by global **Standing review request**, show the user the complete commit messages as soon as you identify the review target, before starting the selected stages. The global **Reviews** rule governs the subsequent assessments and findings reports.
+
+In the preview, quote existing messages verbatim and label drafts for uncommitted changes as proposed. Reuse unchanged messages already shown for this task. Show any additional or revised messages as soon as you identify them.
 
 Use the global **Review workflow requests** policy for direct invocation. When another workflow invokes this skill, retain its established authority. Preserve read-only and no-commit limits rather than silently dropping uncommitted work from the target. If those limits prevent a selected stage’s prerequisite, report the incompatibility and continue only independent covered work.
 
@@ -25,6 +27,8 @@ Within each unit, choose review groups separately for peer reviews and cold revi
 Peer review groups may cover separate areas of the changes. Each cold review group contains one or more whole commits. Several peer review groups may feed one cold review, or one peer review group may feed several cold reviews. Commits can receive separate cold reviews or one combined cold review. Commit boundaries alone do not establish independence. Keep changes together when separate assessments would miss their combined behavior.
 
 Before dispatch, account for every task-owned change in the unit’s review target, including uncommitted work, and its integration boundaries across the groups. Assign shared contracts and interactions to groups with enough context to assess them. Retain overlapping evidence where necessary. If a boundary cannot be reviewed adequately within separate groups, combine the affected work. When splitting groups, apply the [peer reviewer defaults](reviewer-defaults.md#profiles) to each group. Preserve any broader coverage the user assigned to a profile and cold review coverage of the complete committed target. Do not change commit structure merely to match review groups.
+
+If this task changes a reviewed result or its integration boundaries, match the current stages and reviewer profiles to the affected groups in the earlier review record before dispatch. Under global **Reviewer continuity**, [follow up with matching reviewers](#respond-to-changes) even after handoff. Start fresh assessments for newly required roles.
 
 Keep group scopes, dependencies, reviewer roles, clearance, and each cold review group’s committed target and cycle accounting in the shared review record. Map each cold review group to the peer review groups and validation it depends on. A ready group may advance while independent groups or units remain in an earlier stage. Wait for unfinished work that supplies a prerequisite or affects its reviewed result or integration boundaries.
 

@@ -116,6 +116,8 @@ When an approach stalls, diagnose why the corrections keep failing and change th
 
 Before completing the review, settle all decisions returned by reviewers and finish any required verification. Require a no-standing-findings result from every reviewer role selected for the current stage, or its recorded replacement, supported by evidence valid for that stage’s resulting scope. A role clears a standing finding through a verified correction or an accepted dispute resolution. Coordinator disposition or another reviewer’s clean report can’t substitute for its clearance.
 
+Before delivery, compare each target’s required stages with the completed assessments in the review record. A required stage can go unassigned even if every reviewer clears their part. Account for all task-owned changes in scope, including later corrections, when [checking whether clearance still applies](#coordinate-fixes-and-re-review). Obtain any missing assessments within your authority. If a gap remains, report a limited review.
+
 The calling workflow determines which completed stages must be refreshed after subsequent changes. A later stage doesn’t erase unresolved earlier obligations, but ordinary later corrections don’t automatically reconvene every historical reviewer. Don’t describe earlier clearance as covering changes it did not assess.
 
 When required clearance remains valid, no further reassurance or acknowledgment is needed. Report material role transfers, reused evidence and its basis, remaining actionable opportunities, and verification limitations under the applicable reporting policy. Apply governing thread cleanup requirements when conversations are no longer needed.

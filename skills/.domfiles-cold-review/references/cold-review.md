@@ -2,7 +2,11 @@
 
 ## Define Review Scope
 
-Resolve the target and overrides from the invocation and conversation. A direct invocation defaults to the current task’s commits and pending changes. Ask for the intended target if the conversation does not establish it. On direct invocation, use global **Review workflow requests** and show the user the target’s complete commit messages before starting. Quote existing messages verbatim and label drafts for pending work as proposed. When another workflow calls this skill, retain its authority, title, review groups, dependencies, and validation requirements. Coordinate the review in the invoking thread. Use `subagent-review-flow` for shared coordination and both `sensible-commit-flow` and `dom-sensible-commit-flow` for commit operations.
+Resolve the target and overrides from the invocation and conversation. A direct invocation defaults to the current task’s commits and pending changes. Ask for the intended target if the conversation does not establish it.
+
+On direct invocation, apply global **Review workflow requests** and show the user the complete commit messages as soon as you identify the target. Follow the preview rules under **Interpret Review Requests** in `super-review`’s `references/super-review.md`. When another workflow calls this skill, retain its authority, title, review groups, dependencies, and validation requirements.
+
+Coordinate the review in the invoking thread. Use `subagent-review-flow` for shared coordination and both `sensible-commit-flow` and `dom-sensible-commit-flow` for commit operations.
 
 Honor read-only and no-commit limits. For a read-only review, resolve disputes and return the validated findings that remain standing. Apply correction and repeat steps only when authorized. If the target includes work that must be committed and the invocation prohibits that, identify the affected work and continue with any independent groups the invocation permits.
 
