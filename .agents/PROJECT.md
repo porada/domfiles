@@ -13,6 +13,7 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 - [`git-view`](project/shell-integration.md#git-diff-presentation) skips its split presentation for merge commits that change an excluded lockfile.
 - [Repository-scoped commands](#repository-scoped-commands) do not support parallel copies through global pnpm state.
 - A [`super-flow` recovery ref](../skills/.domfiles-super-flow/references/super-flow.md#clean-up-incrementally) can remain after a different workflow integrates the task branch.
+- T3 Code clients share [one palette](../home/.config/fish/colors.fish) for One Dark and black backgrounds. On light backgrounds, the default text color and several ANSI colors have low contrast. This can make the prompt, syntax highlighting, and command output hard to read. If a client connects after the last prompt was cleared or trimmed from terminal history, T3 Code can show its default colors until the next prompt.
 
 ## Compatibility
 
