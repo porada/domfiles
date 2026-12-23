@@ -54,6 +54,10 @@ The JSON/JSONC, TypeScript, and YAML plugins have related implementations. Check
 
 When the plugin itself maps another parser’s source locations, put `😀` before a node, preferably on the same line. Compare the node’s `locStart` and `locEnd` results directly with its expected indices in the string passed to the plugin’s `parse` hook. JavaScript counts these offsets in UTF-16 code units. Correct formatting can hide a mismatch.
 
+When changing how `--debug-check` compares ASTs, verify that inputs differing only in formatting compare equal. Check that the comparison still distinguishes inputs whose meaning depends on a detail the change could erase. Even a source position can indicate whether a keyword is present.
+
+When two plugins define the same option, check its effective default and accepted values in each supported registration order. If another language uses the option, repeat the check there. Prettier uses the last plugin definition regardless of which parser runs. Built-in language plugins follow this rule, but core definitions take precedence. The plugin supplying the printer can still override defaults through `defaultOptions`.
+
 Keep guaranteed parser, printer, and option keys directly accessible to TypeScript consumers. Check standalone behavior where supported. Follow the `vitest` skill for assertions and fixtures.
 
 When a plugin declares an option as a literal union of its own fixed choices, preserve that union in the exported choice values. Checking against `SupportOption` alone can miss widening to `string`. The public API test can check that the inferred choice value type matches the option’s declared type after excluding `undefined`.
