@@ -16,7 +16,7 @@ For distributed packages, verify that consumers receive every required file. Acc
 
 ## Documentation
 
-For public packages, check that the description and keywords match the README and that the declared license matches the license file.
+For public packages, check that the description and keywords accurately represent the package and that the declared license matches the license file. Keywords help users discover the package. A relevant search term can serve that purpose even when it doesn’t appear in the README.
 
 ## Dependencies
 

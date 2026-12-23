@@ -1,0 +1,34 @@
+# Standing Audit Decisions
+
+## Scope
+
+Apply these decisions only when auditing **My open source projects**. In this reference, TypeScript projects include JavaScript projects.
+
+Within an audit and its follow-ups, apply **Finding continuity**. Carry a dismissal into a separate audit only when the user explicitly makes it a standing decision. Repeated dismissals and deferrals alone don’t establish one.
+
+## Reporting
+
+These decisions cover findings, opportunities, and scope concerns. They leave existing practices in place. For example, a project that already pins its actions can keep doing so.
+
+### All Projects
+
+Don’t recommend changing how often Dependabot checks for updates. Still report configuration errors that prevent the chosen schedule from taking effect.
+
+Treat pinning GitHub Actions to full commit SHAs as a policy decision across projects. Don’t recommend replacing version tags with SHAs in individual audits.
+
+### TypeScript Projects
+
+- An explicit `--coverage` flag keeps test scripts consistent across projects. Don’t recommend removing it just because the configuration already enables coverage.
+- Don’t recommend enabling `exactOptionalPropertyTypes` or adding support for consumers who enable it. Don’t raise a scope concern just because the project omits or excludes this option from its guarantees. Still report failures in configurations the project uses or supports.
+- Supporting an older version of Node.js or a dependency doesn’t by itself warrant a dedicated CI job for that version.
+- The project may use newer `@types/node` declarations for development. Don’t recommend matching their major version to the oldest supported Node.js release.
+
+### Published TypeScript Packages
+
+Check the shipped files when the audit calls for it. Don’t recommend turning those checks into a separate permanent test suite.
+
+## When to Reconsider
+
+Revisit a decision when the user asks or an applicable project requirement conflicts with it. Otherwise, require new evidence that undermines a documented reason for the decision or reveals a concrete problem the choice causes in this project. Explain which condition applies and how it affects the project. Don’t assume which risks the user accepted.
+
+Keep checking the underlying guarantees and report any material limits on verification. For example, if a package calls an API unavailable on its oldest supported Node.js release, report the compatibility defect. That failure alone doesn’t establish that the project needs a new CI job or an older version of `@types/node`.

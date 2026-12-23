@@ -29,6 +29,8 @@ Test package-owned behavior and integration choices rather than unchanged upstre
 
 After a refactor, revisit each assertion and its fixture setup. Remove assertions that only read back values the test supplied, then remove any unused setup. Keep checks that establish a necessary precondition or verify that the code preserves or restores a value.
 
+When support narrows, revisit tests that rely on excluded behavior. Keep tests of intentional safeguards even when unsupported use triggers them. For other assertions that still matter, replace obsolete fixtures with supported ones. Drop cases that only enforce a guarantee the project has withdrawn.
+
 ## Configuration Conventions
 
 For setup files, `setupFiles` entries, and their TypeScript type inclusion, follow [Setup Files](references/configuration-conventions.md#setup-files). For automatic resets or hooks that reset mocks, environment variables, or globals, follow [State Resets](references/configuration-conventions.md#state-resets). Before changing `testTimeout` for a slow test, see [Test Run Time](#test-run-time). For truncated row labels, follow [Test Titles](#test-titles). For snapshot serializer registration, follow [Snapshot Serializers](references/configuration-conventions.md#snapshot-serializers). The lint-override conventions remain in [Convention Scope](#convention-scope).

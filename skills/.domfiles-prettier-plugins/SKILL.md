@@ -38,6 +38,8 @@ A constructed example can prove a broken guarantee. Prefer a real document or us
 
 When testing a plugin transformation through standalone Prettier or another integration, choose input and options so skipping the transformation would change the asserted result. Check the formatting change alongside any cursor or range behavior. Preserve tests for unchanged output and for parity with plain Prettier or the underlying formatter. For embedded code, verify which parser the host invokes before claiming coverage.
 
+When the plugin falls back to native formatting or skips a transformation, check that it does so throughout the intended scope and nowhere else. Verify that any independent transformations the contract guarantees still take effect. Use similar input without the trigger as a control. Verify that the otherwise skipped transformation changes the output.
+
 When Prettier reparses a selection without its enclosing syntax, test range formatting in the full file. Choose input that reveals whether the right parser ran. If a token’s role matters, use the same token in another role as a control. If the plugin attempts recovery, check that it preserves whole-file diagnostics and propagates errors from earlier parser hooks.
 
 When the embedded printer controls line breaks, test a change to the host layout at a width that would expose unintended rewrapping. Compare the embedded output with a baseline that isolates the layout change and check for stability on the next pass.
