@@ -54,4 +54,5 @@ if status is-interactive
     source "$config/aliases.fish"
     source "$config/colors.fish"
     source "$config/local.fish"
+    source "$config/t3.fish"
 end

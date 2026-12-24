@@ -5,7 +5,7 @@ function ffmpeg-wav-png --description 'Convert paired WAV and PNG files in the c
     end
 
     # Ignore all arguments other than `--preset`.
-    argparse --strict-longopts --ignore-unknown 'preset=' -- $argv
+    argparse --strict-longopts --move-unknown 'preset=' -- $argv
     or return
 
     set --local preset "$_flag_preset"

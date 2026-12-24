@@ -110,7 +110,9 @@ Fish deliberately has no `pipefail` mode because a downstream command can close 
 
 ## Paths
 
-Treat variables whose names end in `PATH` as lists internally and as colon-delimited values only when quoted or exported. Derive script-relative paths from `status filename` or `status dirname` and `path` operations rather than the caller’s working directory.
+By default, Fish treats variables whose names end in `PATH` or `_DIRS` as path variables. Both suffixes are case-sensitive. Fish splits assigned values on colons, even inside quotes, and joins the elements with colons when you quote or export the variable. Use `set --unpath` when an element must contain a literal colon.
+
+Derive script-relative paths from `status filename` or `status dirname` and `path` operations rather than the caller’s working directory.
 
 ## Globs
 
