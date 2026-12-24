@@ -29,7 +29,7 @@ Test package-owned behavior and integration choices rather than unchanged upstre
 
 After a refactor, revisit each assertion and its fixture setup. Remove assertions that only read back values the test supplied, then remove any unused setup. Keep checks that establish a necessary precondition or verify that the code preserves or restores a value.
 
-When support narrows, revisit tests that rely on excluded behavior. Keep tests of intentional safeguards even when unsupported use triggers them. Check whether supported inputs also exercise those safeguards. Add a supported case if existing tests would miss a regression specific to those inputs. For other assertions that still matter, replace obsolete fixtures with supported ones. Drop cases that only enforce a guarantee the project has withdrawn.
+When support narrows, revisit tests that rely on excluded behavior. In **My open source projects**, changing or dropping regression tests as part of that decision requires separate approval under **Project guarantees**. Keep tests of intentional safeguards even when unsupported use triggers them. Check whether supported inputs also exercise those safeguards. Add a supported case if existing tests would miss a regression specific to those inputs. For other assertions that still matter, replace obsolete fixtures with supported ones. Drop cases that only enforce a guarantee the project has withdrawn.
 
 ## Configuration Conventions
 
