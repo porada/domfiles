@@ -10,6 +10,8 @@ Look for findings and opportunities in the selected local artifacts and the resu
 
 Limit external verification to what you need to determine which rules apply or check a specific fact about the target. For example, check a workflow setting against official documentation or follow a link in the project instructions to an issue that explains an exemption.
 
+Investigate or report on Dependabot logs, update history, or operational failures only when the user explicitly asks. Still report defects you can establish from the selected local Dependabot configuration.
+
 Honor the user’s constraints and exclusions before proposing any choices. Inspect only the instructions and inventory needed to offer meaningful choices. Leave builds, installations, and substantive checks until the scope is settled.
 
 1. Default to the current contents of Git-tracked regular files. For an audit of what a commit would disclose publicly, follow [Publication Audits](publication-audits.md) before inventorying paths. Publication selects the target independently of the audit areas.
