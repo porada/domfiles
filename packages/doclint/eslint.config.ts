@@ -9,7 +9,7 @@ export default defineConfig([
 	{
 		ignores: [
 			// Skip JavaScript files that ESLint would lint by default.
-			'**/*.{js,cjs,mjs}',
+			'**/*.{cjs,js,mjs}',
 		],
 	},
 	{
@@ -30,8 +30,8 @@ export default defineConfig([
 	{
 		files: [
 			/* prettier-ignore */
-			'**/*.md',
 			'**/*.markdown',
+			'**/*.md',
 		],
 		plugins: {
 			markdown,

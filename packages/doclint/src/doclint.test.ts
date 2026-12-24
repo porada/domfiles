@@ -35,7 +35,14 @@ test.each([
 	{ params: ['--config', 'doclint.config.ts', '--', 'foo bar.md'] },
 	{ params: ['--no-ignore', '--', 'foo.md'] },
 	{ params: ['foo.md', '--format', 'json'] },
-])('forwards arguments to bundled ESLint', async ({ params }) => {
+])('passes arguments and environment to bundled ESLint', async ({ params }) => {
+	const { env } = process;
+	process.env = { FOO: 'bar' };
+
+	onTestFinished(() => {
+		process.env = env;
+	});
+
 	process.argv.push(...params);
 
 	await import('./doclint.ts');
@@ -53,7 +60,15 @@ test.each([
 			'unstable_native_nodejs_ts_config',
 			...params,
 		],
-		{ stdio: 'inherit' }
+		{
+			env: {
+				DOCLINT_IGNORE: params.includes('--no-ignore')
+					? 'false'
+					: 'true',
+				FOO: 'bar',
+			},
+			stdio: 'inherit',
+		}
 	);
 });
 

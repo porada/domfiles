@@ -4,7 +4,7 @@ exports[`defines the default config 1`] = `
 [
   {
     "ignores": [
-      "**/*.{js,cjs,mjs}",
+      "**/*.{cjs,js,mjs}",
     ],
   },
   {
@@ -22,8 +22,8 @@ exports[`defines the default config 1`] = `
   },
   {
     "files": [
-      "**/*.md",
       "**/*.markdown",
+      "**/*.md",
     ],
     "language": "markdown/gfm",
     "languageOptions": {

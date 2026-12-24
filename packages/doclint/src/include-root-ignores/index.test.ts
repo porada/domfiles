@@ -1,5 +1,6 @@
 import type { Linter } from 'eslint';
 import { ESLint } from 'eslint';
+import { execFileSync } from 'node:child_process';
 import {
 	mkdirSync,
 	mkdtempSync,
@@ -145,6 +146,39 @@ test('leaves root ignores out of the config under `--no-ignore`', async () => {
 		expect.objectContaining({ basePath: cwd })
 	);
 });
+
+test.each(['off', '2'])(
+	'skips the root `.gitignore` with `--no-ignore --concurrency %s`',
+	{ timeout: 15_000 },
+	(concurrency) => {
+		// Give ESLint enough files to distribute work across threads.
+		const files = Array.from(
+			{ length: 10 },
+			(_, index) => `foo${index}.md`
+		);
+		const cwd = createFixture(
+			Object.fromEntries(files.map((file) => [file, TEST_MARKDOWN]))
+		);
+		mkdirSync(join(cwd, '.gitignore'));
+
+		const output = execFileSync(
+			process.execPath,
+			[
+				join(import.meta.dirname, '../doclint.ts'),
+				'--no-ignore',
+				'--concurrency',
+				concurrency,
+				'--format',
+				'json',
+				'--',
+				...files,
+			],
+			{ cwd, encoding: 'utf8', stdio: 'pipe' }
+		);
+
+		expect(JSON.parse(output)).toHaveLength(files.length);
+	}
+);
 
 test('inspects the root `.gitignore` while ignoring is enabled', () => {
 	const cwd = createFixture({ 'foo.md': TEST_MARKDOWN });

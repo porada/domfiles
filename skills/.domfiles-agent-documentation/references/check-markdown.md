@@ -27,15 +27,17 @@ The default configuration supports GitHub Flavored Markdown and YAML frontmatter
 - Duplicate, empty, and unused definitions, including footnotes, and invalid or undefined reference labels. Use uppercase GitHub alert labels. Lowercase and mixed-case forms render on GitHub but remain undefined-reference errors here.
 - Duplicate sibling headings, heading level increments, and multiple top-level headings.
 - Empty link and image destinations, reversed link and image syntax, and URLs that look like defined reference labels.
-- Fragment-only links to headings or anchors in the same document.
+- Fragment-only Markdown links to headings or anchors in the same document.
 - Language labels on fenced code blocks, including configured canonical spellings.
-- Local link and image targets, and fragments in linked Markdown or HTML documents.
-- Missing image alt text, except in `README.md` files.
+- Local paths in Markdown links and images, and fragments in linked Markdown or HTML files.
+- Missing alt text on Markdown images and HTML `<img>` elements, except in `README.md` files. For `<img>`, `doclint` accepts `alt=""` and skips elements with `aria-hidden="true"`.
 - Missing spaces after heading markers, spaces inside emphasis markers, and table cells that exceed the header’s column count.
 - Trailing heading punctuation such as periods and colons. Question marks are allowed.
 - Unused disable directives and unused inline configurations, both reported as errors.
 
-Verify external URLs, path capitalization, symlinked paths, renderer-specific anchors, prose conventions, list spacing, and other documentation requirements manually. Line number fragments aren’t range-checked. A clean result establishes only the configured checks, not that every link is correct.
+For Markdown links, `doclint` recognizes HTML targets by `id` with or without a file path. A fragment such as `#details` also matches `<a name="details">` or `<h2>Details</h2>`. For `guide.md#details`, `doclint` reports both as missing even when `guide.md` is the current file.
+
+Manually check `href` on raw HTML links and `src` on raw HTML images, including local paths and fragments. Also verify external URLs, path capitalization, symlinked paths, renderer-specific anchors, prose conventions, list spacing, and other documentation requirements. Line number fragments aren’t range-checked. A clean result establishes only the configured checks, not that every link is correct.
 
 ## Check Changed References
 

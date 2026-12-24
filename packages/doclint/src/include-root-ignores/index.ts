@@ -9,7 +9,12 @@ import isIgnoreEnabled from '../is-ignore-enabled/index.ts';
  * exists and ignore patterns are enabled.
  */
 export default function includeRootIgnores(directory: string): Linter.Config[] {
-	if (!isIgnoreEnabled(process.argv.slice(2))) {
+	const enabled =
+		process.env.DOCLINT_IGNORE === undefined
+			? isIgnoreEnabled(process.argv.slice(2))
+			: process.env.DOCLINT_IGNORE === 'true';
+
+	if (!enabled) {
 		return [];
 	}
 

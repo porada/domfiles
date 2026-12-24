@@ -5,6 +5,9 @@ See [`AGENTS.md`](../AGENTS.md) for project instructions.
 ## Accepted Limitations
 
 - [Development lint wrappers](project/shell-integration.md#development-lint-wrapper-architecture) skip paths that Git quotes during default discovery.
+- [`doclint`](#repository-scoped-commands) can exit with status 2 before reporting any diagnostics. This happens when `@eslint/markdown` loses source positions for autolinks such as `[https://example.com]`, `[a@example.com]`, and `foo/www.example.com`. Explicit links such as `[<https://example.com>]` avoid this crash. An ESLint directive nested inside another HTML comment can also cause this failure.
+- `doclint` can report [missing anchors in linked files](../skills/.domfiles-agent-documentation/references/check-markdown.md#understand-coverage) even when the target exists.
+- `doclint --fix` intentionally changes `tsx` fences to `ts`. Prettier may then leave examples containing JSX unformatted.
 - [`domfiles-format`](project/shell-integration.md#domfiles-format-command) writes files individually and does not support paths containing control characters.
 - The [Fish hostname helper](project/shell-integration.md#cross-shell-helper-differences) can show the previous hostname after a rename until a new shell session starts.
 - The [Fish `ls` alias](project/shell-integration.md#fish-ls-alias) bypasses the colors and file-type indicators supplied by Fish’s built-in function.

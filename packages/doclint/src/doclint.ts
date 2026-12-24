@@ -2,7 +2,10 @@
 
 import eslint from 'eslint/package.json' with { type: 'json' };
 import { spawnSync } from 'node:child_process';
+import isIgnoreEnabled from './is-ignore-enabled/index.ts';
 import resolvePath from './resolve-path/index.ts';
+
+const params = process.argv.slice(2);
 
 const result = spawnSync(
 	process.execPath,
@@ -15,9 +18,16 @@ const result = spawnSync(
 		resolvePath('../eslint.config.ts', import.meta.url),
 		'--flag',
 		'unstable_native_nodejs_ts_config',
-		...process.argv.slice(2),
+		...params,
 	],
-	{ stdio: 'inherit' }
+	{
+		// ESLint workers inherit the environment but not the CLI arguments.
+		env: {
+			...process.env,
+			DOCLINT_IGNORE: String(isIgnoreEnabled(params)),
+		},
+		stdio: 'inherit',
+	}
 );
 
 if (result.error) {
