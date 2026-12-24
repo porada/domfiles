@@ -41,7 +41,7 @@ test('finds comments after characters outside the Basic Multilingual Plane', asy
 });
 
 test('leaves comments as written when Fish counts characters differently', async () => {
-	const input = 'echo "\u{F600}" #\necho foo\n# bar   baz\n';
+	const input = '# foo   bar\necho "\u{F600}" #\necho foo\n# bar   baz\n';
 
 	await expect(wrapComments(input, OPTIONS)).resolves.toBe(input);
 });

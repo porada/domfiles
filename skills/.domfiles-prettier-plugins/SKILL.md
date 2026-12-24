@@ -44,6 +44,8 @@ When Prettier reparses a selection without its enclosing syntax, test range form
 
 When the embedded printer controls line breaks, test a change to the host layout at a width that would expose unintended rewrapping. Compare the embedded output with a baseline that isolates the layout change and check for stability on the next pass.
 
+If the host indents or prefixes the printer’s multi-line output, check that blank lines gain no trailing whitespace and that the embedded code retains significant whitespace.
+
 If the plugin affects embedded formatting and supports custom printers, test a custom printer whose callback combines the affected embed with an unrelated fragment. Verify that the fragment is formatted as expected and that the surrounding document retains its data.
 
 If the plugin reflows comments, follow [Check Comment Wrapping](references/check-comment-wrapping.md).

@@ -328,6 +328,27 @@ test.each([
 	}
 );
 
+test.each([
+	{
+		container: 'a list',
+		input: '- foo\n\n  ```fish\n  echo    foo\n\n  echo bar\n  ```\n',
+	},
+	{
+		container: 'a block quote',
+		input: '> ```fish\n> echo    foo\n>\n> echo bar\n> ```\n',
+	},
+])(
+	'keeps blank lines empty in a Fish fence inside $container',
+	async ({ input }) => {
+		const options = { parser: 'markdown' as const, plugins: [pluginFish] };
+
+		const output = await format(input, options);
+
+		expect(output).toBe(input.replace('echo    foo', 'echo foo'));
+		await expect(format(output, options)).resolves.toBe(output);
+	}
+);
+
 test('preserves escaped trailing whitespace from `fish_indent`', async () => {
 	const input = "printf '<%s>\\n' foo\\ \n";
 

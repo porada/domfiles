@@ -1,4 +1,5 @@
 import type { Parser, Printer, SupportLanguage } from 'prettier';
+import { builders } from 'prettier/doc';
 import { exec, NonZeroExitError } from 'tinyexec';
 import separateShebang from './separate-shebang/index.ts';
 import wrapComments from './wrap-comments/index.ts';
@@ -39,7 +40,13 @@ const parser: Parser<FishAST> = {
 
 const printer: Printer<FishAST> = {
 	massageAstNode: ({ formattedText }: FishAST) => ({ formattedText }),
-	print: (path) => path.node.formattedText,
+	// Let Markdown strip indentation on blank lines. Raw line breaks preserve
+	// significant trailing spaces on other lines.
+	print: (path) =>
+		builders.join(
+			builders.hardline,
+			path.node.formattedText.split(/(?<=\n)\n/v)
+		),
 };
 
 export const languages: SupportLanguage[] = [

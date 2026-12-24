@@ -39,6 +39,7 @@ Unqualified phrases such as “global agent instructions,” “global `AGENTS.m
 
 ## Review Fish Formatting Behavior
 
+- **Scope:** The plugin targets Fish files and embedded Fish code in domfiles. Weigh proposed extensions and additional regression coverage against the repository’s actual usage.
 - **Contract:** Use the [Fish Prettier plugin’s documented behavior](.agents/PROJECT.md#fish-prettier-plugin) to distinguish native formatting from changes the wrapper owns.
 - **Defects:** Report a defect when the wrapper breaks the contract, changes the meaning of a Fish program, fails on supported input that `fish_indent` formats, or produces different whole-file output on a second pass with the same options. Apply the [accepted limitations](.agents/PROJECT.md#accepted-limitations) to all criteria.
 - **Evidence:** Give the input and options, the `fish_indent` output or diagnostic, and the result with Prettier’s `fish` parser. If another plugin participates, repeat with only the Fish plugin enabled. For instability, show both plugin passes with identical settings and check whether `fish_indent` makes the same change to the affected text on its second pass.
