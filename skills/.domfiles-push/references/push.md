@@ -1,4 +1,4 @@
-# Sequential Push
+# Push
 
 ## Plan Push Batches
 
@@ -29,7 +29,7 @@ If this would save pushes, name each proposed batch tip and explain which change
 
 ## Resume Unfinished Runs
 
-If planning stopped, finish it. Keep agreed batches by default. SHAs supplied with `sequential-push` on resume replace the remaining plan unless the user limits the revision to specific batches. For a replacement plan or a change to the publication limit, [replan the unpublished commits](#select-batches) through the current local tip unless an explicit limit applies. New batch boundaries alone don’t change an explicit limit.
+If planning stopped, finish it. Keep agreed batches by default. SHAs supplied with `push` on resume replace the remaining plan unless the user limits the revision to specific batches. For a replacement plan or a change to the publication limit, [replan the unpublished commits](#select-batches) through the current local tip unless an explicit limit applies. New batch boundaries alone don’t change an explicit limit.
 
 [Reconcile changes](#handle-branch-and-remote-changes). If nothing remains to push, finish without checking CI. Otherwise, check CI in order for every push in this run, including any that was final under an earlier plan. Reuse verified results.
 
@@ -49,7 +49,7 @@ If you plan multiple pushes and already expect CI, verify read access to CI resu
 
 Announce the destination and planned range once before pushing. Give one short update per completed batch with its tip and any CI outcome. Keep routine polling, individual job transitions, and intermediate verification silent. Immediately flag failures, unexpected changes, and decisions the user needs to make.
 
-Retain each update’s previous and resulting tips, available run IDs, and results in the conversation. In the final update, report the last published commit, any known failures, and what remains. Say if you didn’t check CI for that commit.
+Retain each update’s previous and resulting tips, available run IDs, and results in the conversation. In the final update, report the last published commit, any known failures, and what remains. If the final batch includes a fix, report the earlier failure as outstanding until [CI clears it](#check-ci). If you didn’t check CI for the last push, mention that only when the run stopped before the agreed final commit.
 
 ## Check CI
 

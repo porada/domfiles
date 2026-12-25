@@ -68,7 +68,7 @@ managed_links() {
     .domfiles-parallel-execution \
     .domfiles-prepush \
     .domfiles-prettier-plugins \
-    .domfiles-sequential-push \
+    .domfiles-push \
     .domfiles-skill-development \
     .domfiles-super-flow \
     .domfiles-super-push \

@@ -39,6 +39,7 @@ retire_agent_skills() (
       prose \
       release-notes \
       repository-harmonization \
+      sequential-push \
       subagent-delegation \
       subagent-review \
       technical-copy \

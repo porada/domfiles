@@ -19,11 +19,11 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `posix-shell-scripting`
 - `prepush`: Prepare commits for publication.
 - `prettier-plugins`
+- `push`: Push commits individually or in batches, waiting for CI between pushes.
 - `refine-agent-workflow`: Recommend improvements to agent instructions and workflows.
 - `release-notes-for-humans`: Write or review package release notes and changelog entries.
 - `sensible-commit-flow`
 - `sensible-contribution-flow`
-- `sequential-push`: Push commits individually or in batches, waiting for CI between pushes.
 - `simple-github-cli`
 - `skill-development`
 - `subagent-review-flow`
