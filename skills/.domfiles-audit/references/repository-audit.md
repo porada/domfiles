@@ -85,7 +85,7 @@ Keep tracked artifacts unchanged in the audited and shared tool checkouts, inclu
 
 ### Establish Findings
 
-Apply **Validation evidence** to the revision, inputs, settings, dependencies, and execution conditions actually checked. Verify that tools examined the intended inputs, accounting for ignored files, partial runs, and empty input sets. Validate diagnostics individually. A clean result establishes only what that check covered.
+Apply **Validation evidence** to the revision, inputs, settings, dependencies, and execution conditions actually checked. Verify that tools examined the intended inputs, accounting for ignored files, partial runs, and empty input sets. Before citing the number of generated cases as evidence of coverage, check how much the inputs varied along each dimension tested. Validate diagnostics individually. A clean result establishes only what that check covered.
 
 Check findings and proposed edits against the effective linter and formatter rules for each affected file, including those required by agent instructions. Propose an edit only if you can verify that the tools would accept it and leave it intact. Passing checks on the original file alone can’t establish that. If inspection leaves doubt, test a representative edit in isolation when permitted. Report any independently established problem even when you can’t recommend an edit.
 
@@ -104,7 +104,7 @@ Classify each item by what the evidence establishes. For a finding, identify a c
 
 ## Report Results
 
-Follow the global **Findings** and reporting policies. Give one consolidated report with findings first. If there are none, say so and qualify the conclusion by actual coverage.
+Follow the global **Findings** and reporting policies. Give one consolidated report with findings first. If there are none, say so and qualify the conclusion by actual coverage. Don’t offer to fix the issues you report.
 
 1. Report every supported finding in scope. Cite the affected location and any applicable guarantee or rule. Include the versions tested, grouping shared environment details where useful. Distinguish inspection from executed checks. For dependency findings, cite the owning manifest or workspace configuration and concrete usage or resolution evidence.
 2. State the resolved scope and any fallback sources used to establish guarantees. In a guarantees audit, report scope concerns separately if the project leaves its supported scope undefined or excludes behavior users could reasonably expect. Explain the expectation without treating an excluded case as a defect.
