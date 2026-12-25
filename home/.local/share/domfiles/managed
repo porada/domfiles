@@ -69,6 +69,7 @@ managed_links() {
     .domfiles-prepush \
     .domfiles-prettier-plugins \
     .domfiles-push \
+    .domfiles-retouch \
     .domfiles-skill-development \
     .domfiles-super-flow \
     .domfiles-super-push \

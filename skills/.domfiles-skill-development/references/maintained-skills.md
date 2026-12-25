@@ -22,6 +22,7 @@ Domfiles maintains these [public and global skills](domfiles-skill-policy.md#cla
 - `push`: Push commits individually or in batches, waiting for CI between pushes.
 - `refine-agent-workflow`: Recommend improvements to agent instructions and workflows.
 - `release-notes-for-humans`: Write or review package release notes and changelog entries.
+- `retouch`: Start or resume an image editing session with the OpenAI Image API.
 - `sensible-commit-flow`
 - `sensible-contribution-flow`
 - `simple-github-cli`
