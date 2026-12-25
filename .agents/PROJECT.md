@@ -184,7 +184,7 @@ Before rollback, recovery identifies any check it cannot finish and stops with t
 
 ### Synchronization Tests
 
-The `domfiles sync` integration tests in `packages/tests/src/domfiles-sync/` are split by area so Vitest can run the files in parallel. Each area exercises the same sync workflow. Copying its Git checkout setup and subprocess controls into the area files would leave several versions of that environment to keep in sync. The sibling [`fixtures.ts`](../packages/tests/src/domfiles-sync/fixtures.ts) holds the shared fixture builders, command runners, command stubs, and output normalization. File-specific helpers stay with their tests. This exception to the **Local helpers** convention in the [`vitest` skill](../skills/.domfiles-vitest/SKILL.md#test-structure) applies only to these integration tests.
+The `domfiles sync` integration tests in `packages/tests/src/domfiles-sync/` are split by area so Vitest can run the files in parallel. Each area exercises the same sync workflow. Copying its Git checkout setup and subprocess controls into the area files would leave several versions of that environment to keep in sync. The sibling [`fixtures.ts`](../packages/tests/src/domfiles-sync/fixtures.ts) holds the shared fixture builders, command runners, command stubs, and output normalization. File-specific helpers stay with their tests. Only this suite extends the **Local helpers** exception in the [`vitest` skill](../skills/.domfiles-vitest/SKILL.md#test-structure) beyond setup for external tools.
 
 ### Synchronization Workflow
 
