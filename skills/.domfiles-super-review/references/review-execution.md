@@ -12,7 +12,7 @@ Record each unit’s environment, project, and checkout. Verify that the environ
 
 ### Delegated Reviewers
 
-Call `delegate_task` with `isolation: "shared"` and the prescribed title and profile. Leave `role`, `target.projectId`, and `target.environmentId` unset. Record the task ID and child thread ID. T3 Code delivers the report to the parent thread on completion, replacing the shared workflow’s one-line notice. Append the following paragraph to each delegated review request, including rechecks.
+Call `delegate_task` with `isolation: "shared"` and the prescribed title and profile. Leave `role`, `target.projectId`, and `target.environmentId` unset. Record the task ID and child thread ID. T3 Code notifies the parent thread when the task finishes. Append the following paragraph to each delegated review request, including rechecks.
 
 ```text
 Start subagents where global **Subagent delegation** calls for them.
@@ -28,11 +28,21 @@ Resolve the project from its registered workspace and repository identity rather
 
 Select the environment and project explicitly when creating each reviewer and use that environment for subsequent thread operations. For an existing worktree, use the corresponding project’s host-supported worktree binding rather than its root checkout. A directory instruction in the review prompt does not establish the thread’s environment, project, or checkout.
 
+When coordinating from a T3 Code thread, set `notifyOnCompletion: true` on `t3_thread_launch` if supported. This notification covers only the first run. For rechecks and other runs without host notifications, follow the notice rule under **Prepare for Review** in `subagent-review-flow`.
+
 ### Reviewer Follow-Ups
 
 I want to keep working with each reviewer. Send every follow-up and recheck to the reviewer’s existing session, whether it is a delegate or a top-level thread. Start a fresh reviewer only when the workflow requires one or the reviewer can’t continue.
 
-Use `t3_thread_send` with the reviewer’s thread ID, even after settlement. For a finished delegate, record the new task ID against the same child thread. If you’re coordinating from a different thread, retrieve the report from the reviewer’s thread. If the reviewer can’t continue, follow the shared continuity rules.
+Use `t3_thread_send` with the reviewer’s thread ID, even after settlement. For a finished delegate, record the new task ID against the same child thread. If the reviewer can’t continue, follow the shared continuity rules.
+
+### Collect Reviewer Reports
+
+For your own delegates, follow T3 Code’s completion instructions. For top-level reviewers and delegates you resume outside their parent thread, record each assignment’s run ID and apply these rules.
+
+- End your turn to wait only if a scheduled check-in or host continuation covers every run that can unblock work. Best-effort launch notifications and expected reviewer messages don’t count.
+- If you stay in the current turn, check all pending runs at bounded intervals. For a single run, call `t3_thread_wait` with its ID and `untilDelegatedWorkSettled: true`. On timeout, follow `next` if present or wait again.
+- Check for completed reports whenever you resume or a wait ends, even without a signal. Use `t3_thread_read` to collect each final report once the reviewer has processed any delegated results. The report can appear in a later run, identified by `resultRun` when using `t3_thread_wait`.
 
 ## Settle Reviewer Sessions
 

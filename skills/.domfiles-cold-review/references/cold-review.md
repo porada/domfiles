@@ -44,9 +44,9 @@ For several entries, name each range as “the commits in `<range>`” and each 
 Review the commits in `8a31d7c2^..b74e290f` and the single commit `d0526ac1`. Consider each commit and how the changes work together.
 ```
 
-For a delegated reviewer in T3 Code, append only the paragraph under **Delegated Reviewers** in `super-review`’s `references/review-execution.md`.
+Only two additions are permitted. For a delegated reviewer in T3 Code, append the paragraph under **Delegated Reviewers** in `super-review`’s `references/review-execution.md`.
 
-For all other reviewers, including those in top-level threads, check whether they can message the coordinator. If so, append the following paragraph with the coordinator’s thread ID. Otherwise, send the request alone and collect the report through the interface.
+For any reviewer, append the following paragraph with the coordinator’s thread ID only when **Prepare for Review** in `subagent-review-flow` calls for a one-line notice for this run.
 
 ```text
 When your report is ready, send “Report ready” to thread `<coordinator-thread-id>` without reading that thread. Leave the full report here.

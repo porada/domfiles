@@ -44,15 +44,19 @@ Keep one conversation-local record with the target, baseline, scope and exclusio
 
 For ordinary initial assignments, supply the minimum neutral context needed to evaluate the target: baseline, scope and exclusions, intended behavior, applicable instructions, execution boundaries, and material evidence limitations. Keep coordinator conclusions, anticipated findings, implementation defenses, and decision history with the coordinator unless needed to establish a governing requirement or the expressly requested review subject. Don’t withhold safety or authority requirements, the actual requested subject, or evidence needed to evaluate it.
 
-For ordinary initial assignments and follow-ups, direct the reviewer to the [Reviewer Contract](references/reviewer-contract.md) when it can read the reference. Otherwise, include in the assignment any contract requirements the reviewer hasn’t retained. Carry applicable grants with their actual source, scope, and lifetime. If the interface supports direct messages, tell the reviewer where to send you a one-line notice when the report is ready.
+For ordinary initial assignments and follow-ups, direct the reviewer to the [Reviewer Contract](references/reviewer-contract.md) when it can read the reference. Otherwise, include in the assignment any contract requirements the reviewer hasn’t retained. Carry applicable grants with their actual source, scope, and lifetime.
 
 A calling workflow may select an assessment based only on a named artifact and specify the exact prompt. Send exactly that prompt, without adding a reporting template or context handoff. Reconcile the returned report against the reviewer contract. Necessary authority and access boundaries must remain established through the receiving environment and governing instructions. If the interface can’t preserve them, report the limitation rather than treating minimal wording as a waiver.
+
+For each reviewer run, including follow-ups, use the host’s completion notification alone if it can reach you. Otherwise, if the reviewer can message you, tell them where to send a one-line notice when the report is ready. Add this instruction to an exact prompt only when the calling workflow explicitly allows it.
 
 Before dispatching a follow-up, verify the target against the recorded reviewed state and account for intervening edits or history changes. Supply the selected scope, changed constraints, and necessary evidence or objections through channels the caller permits. With retained context, omit unchanged details. The caller may require the complete current target to be assessed again instead of a delta.
 
 ## Consolidate Each Round
 
-Include every selected reviewer in the stage’s initial round. Collect every participating role’s report, using the readiness notice or a host wait when available. Record the state each report covers, even if the target changed before the report arrived. Validate findings as they arrive, including findings reported before an assessment finishes. Reconcile later reports with earlier findings and corrections, merging duplicates without losing their originating roles or distinct issues. An early finding or correction does not replace the reviewer’s completed assessment.
+Include every selected reviewer in the stage’s initial round. Collect each reviewer’s completed report for the current run. If the host notification or reviewer’s notice arrives early or never arrives, use the host’s wait or status controls to check for the report. Record the state each report covers, even if the target changed before the report arrived.
+
+Validate findings as they arrive, including findings reported before an assessment finishes. Reconcile later reports with earlier findings and corrections, merging duplicates without losing their originating roles or distinct issues. An early finding or correction does not replace the reviewer’s completed assessment.
 
 When a report and the available evidence leave any material disposition uncertain, seek clarification through a channel the caller permits. If no permitted channel can provide the clarification, leave the disposition unsettled and use the [limited-review endpoint](#confirm-review-completion). Keep affected findings standing and any unconfirmed clearance outstanding.
 
