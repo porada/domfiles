@@ -18,6 +18,12 @@ For distributed packages, verify that consumers receive every required file. Acc
 
 For public packages, check that the description and keywords accurately represent the package and that the declared license matches the license file. Keywords help users discover the package. A relevant search term can serve that purpose even when it doesn’t appear in the README.
 
+## Types
+
+Check both outcomes of each explicit type predicate against the inputs callers can pass. A `true` result must establish the claimed type. A `false` result must rule it out.
+
+For project-authored declaration files, verify which compilation or other check catches type errors inside them. With `skipLibCheck`, TypeScript can include a declaration file without type-checking it. Neither the flag nor the file extension alone establishes a defect or dictates a fix.
+
 ## Dependencies
 
 Inspect every in-scope package manifest and workspace declaration. Check corresponding source, scripts, tests, configuration, and consumers when establishing ownership. Account for dynamic use and resolve the actual package supplying an import, including re-exports from tool suites. Report a private workspace package’s type-only dependency in `devDependencies` as misplaced only when an install, build, or publication flow omits a required dependency or a consumer can’t resolve it.
