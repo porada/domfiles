@@ -12,6 +12,12 @@ When a directive applies to a specific line, choose input where reflow could mov
 
 If the plugin considers moving a comment or converting a directive from a line comment to a block comment, test layouts that would change the indentation of nearby prose. Where possible, include one layout the plugin accepts and one it rejects. Check that prose wraps at the final indentation, even if it matches the input, and that any directive still governs the intended text or code.
 
-Check the exact first-pass output, including paragraph breaks and directive placement. On the next pass, accept changes to the wrapped text only if the project’s documented exceptions cover them. If two parsers must wrap comments identically, compare their output pass by pass.
+Check the exact first-pass output, including line wrapping, paragraph breaks, and directive placement.
+
+For generated cases without a fixed expected output, check those layout details directly. After every pass, compare each original prose group’s full text with its output. Read all its fragments in output order, including repeated words. Normalize only differences the project’s formatting rules allow.
+
+Check for changes in order both within and between groups. Account for moves the project permits. Before attributing any other reordering to wrapping, check whether an independent baseline run from the original input reproduces it, even on a different pass.
+
+After the first pass, accept further changes to the wrapped text only if the project’s documented exceptions cover them. If two parsers must wrap comments identically, compare their output pass by pass.
 
 If the plugin maps cursor positions when joining comments or removing a delimiter, place the cursor inside a word after the edited boundary. Use `formatWithCursor` to verify that it stays after the same character in that word. Repeat the check where the delimiter’s characters appear as literal text before the cursor.
