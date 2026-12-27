@@ -12,9 +12,10 @@ These decisions cover findings, opportunities, and scope concerns. They leave ex
 
 ### All Projects
 
-Don’t recommend changing how often Dependabot checks for updates. Still report configuration errors that prevent the chosen schedule from taking effect.
-
-Treat pinning GitHub Actions to full commit SHAs as a policy decision across projects. Don’t recommend replacing version tags with SHAs in individual audits.
+- Don’t raise a scope concern just because an explicitly excluded execution environment is common or the project maintains code and regression tests for it. Still report contradictory public claims and failures in supported environments. If maintaining that compatibility causes a concrete problem, report it unless the project has already accepted it.
+- Don’t recommend changing how often Dependabot checks for updates. Still report configuration errors that prevent the chosen schedule from taking effect.
+- Don’t recommend removing coverage exclusions for generated files just because the current tests don’t exercise those files. Still report exclusions that hide authored code from coverage reports or undermine the project’s coverage requirements.
+- Treat pinning GitHub Actions to full commit SHAs as a policy decision across projects. Don’t recommend replacing version tags with SHAs in individual audits.
 
 ### Prettier Plugins
 
