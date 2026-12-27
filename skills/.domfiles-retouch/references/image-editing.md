@@ -27,6 +27,18 @@ Start **every iteration from the designated originals** with the cumulative brie
 
 Preserve unspecified features. For photos, protect identity, proportions, skin texture, color, sharpness, and natural imperfections. Account for perspective, depth of field, reflections, lighting, and shadows when changing objects. Avoid invented detail and unsolicited enhancements. Let explicit creative direction determine any departures.
 
+## Refine Prompts
+
+When revising a prompt, name the property to change and the related details to keep. Replace conflicting wording and retain instructions that worked. Base comparisons on images included in the request. Distinguish a shape from its position. For example, “Let the shoulder slope extend slightly farther outward than in the original before it curves down into the sleeve. Keep the curve just as gentle.”
+
+Describe how the underlying structure affects what’s visible. A sleeve follows the volume of the upper arm, with a gradual change from light to shade. If naming the whole object would suggest unwanted details, describe only the part in view, such as a single wooden support visible below a draped cover.
+
+Limit each reference to the features it should guide. Where images disagree, specify which one to follow for each feature. For example, “Use image 2 only for the outline of the sleeve. Keep the fabric color and texture from the original.”
+
+Pair numerical targets with a description of the intended appearance. If rephrasing alone hasn’t worked, consider an approved visual guide, such as a crop of the original for texture or a diagram for spacing. Explain how to interpret the guide. For example, “Use the lines in the diagram only to position the joints. Show each joint as a faint shadow in the wood.”
+
+When repeated prompt revisions still miss a position or contour, consider an approved [markup overlay](image-api-requests.md#prepare-markup) on the canvas. Explain what each mark means, what to preserve, and how the finished image should look without the marks. For example, “The red arc shows where the shoulder should turn into the sleeve. Keep the original shoulder’s gentle curve and the fabric texture. Leave no red line in the photo.”
+
 ## Confirm Editing Instructions
 
 Accumulate instructions without generating during discussion. A direct instruction to make an edit authorizes one result. A question, feedback on a result, or a request to wait doesn’t. Honor any hold until the user gives the go-ahead. For a batch, establish the requested count and which changes vary. Ask only about material gaps.
@@ -38,6 +50,8 @@ If the exact dimensions are unsupported, flag this before submitting. Recommend 
 ## Compare Results
 
 Keep every API output exactly as returned. Make all visual changes during generation. Never resize, stitch, retouch, or convert the result afterward. Decode each output before presenting it. Check the actual dimensions and compare it with the original and the brief. For extensions, check the retained region’s position and scale against the prepared canvas. Examine important details at native scale where possible. Flag regressions and distinguish what you verified from what you can only estimate. A mask guides the model and can’t guarantee identical pixels outside the edit.
+
+For edits with markup, check the intended placement and look for stray guide marks. Flag any differences. The overlay guides placement without guaranteeing exact alignment.
 
 Deliver the numbered outputs with their paths and a concise assessment. Recommend stopping when further attempts are unlikely to help. An unsatisfactory result alone never authorizes another attempt.
 
