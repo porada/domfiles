@@ -65,6 +65,7 @@ managed_links() {
     .domfiles-agent-documentation \
     .domfiles-audit \
     .domfiles-cold-review \
+    .domfiles-daybreak \
     .domfiles-parallel-execution \
     .domfiles-prepush \
     .domfiles-prettier-plugins \
