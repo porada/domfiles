@@ -2,7 +2,9 @@
 
 ## Select Validation Scope
 
-For changes, reviews, and audits, select checks by the contract being changed or evaluated before loading detailed validation procedures. Use these cumulative categories, ordered by the behavior affected:
+For every change, review, or audit, ask whether a contributor with a fresh clone and only the project’s documented prerequisites could follow each passage in scope. Even for incidental edits, look for unstated assumptions and references to skills, policies, commands, or paths that depend on a personal setup.
+
+Select checks by the contract being changed or evaluated before loading detailed validation procedures. Use these cumulative categories, ordered by the behavior affected:
 
 | Change or Evaluation | Required Coverage |
 | --- | --- |
