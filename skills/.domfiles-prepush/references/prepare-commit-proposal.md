@@ -4,6 +4,8 @@ Use `sensible-commit-flow`’s **Inspect Changes**, **Group Hunks**, **Compose M
 
 ## Recommend Commit Grouping and Order
 
+When applying **Group Hunks** to the finished changes, favor consolidating work that serves one purpose, even across implementation stages, sessions, and reviews. Don’t split related changes just because each works on its own. To identify distinct decisions, look for a concrete benefit to reviewing, reverting, or adopting one change separately.
+
 Inspect the diff of every commit eligible for regrouping in the selected range, even when the working tree is clean. Look for whole commits or individual hunks that serve the same logical change and recommend grouping them, even across intervening commits or when the commit count stays the same. A mixed commit may contribute to several proposed commits. Pending changes may join an eligible commit or form a new one.
 
 Place commits titled `Update dependencies` last, keeping existing ones in order ahead of any new ones. Preserve each existing commit’s patch and full message, even if it includes a peer dependency bump.
