@@ -47,6 +47,8 @@ When the repository has no template, use these defaults:
 
 Don’t present a fallback as a repository requirement. Ask for missing context only when it materially prevents a useful draft.
 
+When you first show the user a new pull request’s full draft, whether provisional or final, include a brief source note outside the title and body. Give the repository-relative path of the template you followed. If you found no template, say so and identify the fallback you used. If you couldn’t verify template availability, report that limitation. Cite any pull request you used as a structural model and distinguish examples from repository requirements. Attribute only sources you inspected.
+
 For vulnerability reports and CVE preparation, use the writing peer’s security report guidance when selected. Otherwise follow [Prepare Security Reports](prepare-security-reports.md) before drafting. Provide a title and body by default. Supply additional fields only when the user requests them, and flag any required form fields that still need their input.
 
 ## Describe Testing

@@ -6,4 +6,4 @@ Publish local Git commits, tags, or refs only under direct, scoped user authoriz
 
 Inspect existing state first when a read-only operation can establish what already exists or prevent a duplicate change.
 
-Use non-interactive flags. Pass substantial bodies through a task-local temporary file rather than a command literal.
+Preserve the approved text exactly. A client can accept the body directly as structured input. For CLI operations, use non-interactive flags and pass substantial bodies through a task-local temporary file. Keep them out of command literals.

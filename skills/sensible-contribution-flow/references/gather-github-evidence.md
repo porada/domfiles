@@ -15,10 +15,11 @@ For each remaining question, bound retrieval to the repository, specific objects
 Honor applicable host requirements and explicit user interface selections, including browser selection and fallback conditions. Without an applicable selection, choose the first suitable available interface in this order:
 
 1. Local Git or source search for checked-out source and local repository state.
-2. Direct non-browser retrieval for a directly addressable public resource.
-3. A dedicated indexed code search interface for remote source discovery, scoped to the relevant repository and source identifiers.
-4. A focused repository or API interface, such as an already available `gh`, for remote metadata or authenticated evidence that the preceding interfaces can’t supply.
-5. An available browser or browser-backed tool for a required capability that the preceding interfaces can’t supply.
+2. The client’s dedicated tools for issues, pull requests, reviews, and checks.
+3. Direct non-browser retrieval for a directly addressable public resource.
+4. A dedicated indexed code search interface for remote source discovery, scoped to the relevant repository and source identifiers.
+5. A focused repository or API interface for remote metadata or authenticated evidence that the preceding interfaces can’t supply.
+6. An available browser or browser-backed tool for a required capability that the preceding interfaces can’t supply.
 
 Use documented operations supported by the available interface. Verify unfamiliar arguments or request behavior before invocation rather than guessing an API or selecting a new tool version. Keep metadata requests read-only. Field parameters must not silently select a mutating operation, and GraphQL access is limited to bounded queries, not mutations. Neither authentication nor a request’s transport method establishes mutation authority.
 
@@ -28,7 +29,7 @@ Don’t create aliases or install extensions or tools to obtain evidence. Don’
 
 ## Inspect Decisive Context
 
-Read the strongest relevant candidates within the recorded bounds. Search snippets, state labels, and titles identify candidates but don’t establish their outcome. Inspect decisive comments and the relevant current source or integration evidence. Retain a specific comment reference when it carries the decisive reasoning.
+Verify that the results cover the intended repository and object, especially when the client infers them from a checkout or branch. Read the strongest relevant candidates within the recorded bounds. Search snippets, state labels, and titles identify candidates but don’t establish their outcome. Inspect decisive comments and the relevant current source or integration evidence. Retain a specific comment reference when it carries the decisive reasoning.
 
 For [writing context](prepare-post-content.md#gather-writing-context), follow that workflow’s context requirements. Confirm that the template or form is current.
 
