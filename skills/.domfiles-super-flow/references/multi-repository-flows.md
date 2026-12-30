@@ -21,7 +21,7 @@ Launch one idle coordinator with `scratch: true`, omitting `projectId` and `work
 As coordinator, select the T3 project rooted at each assigned repository. Before creating a worktree for a new or reused engineer, resolve the binding, additional checkout effects, and any setup script under [Request Approval](flow-planning.md#request-approval). Use the agreed branch and local base with `startFromOrigin: false` for both launch and handoff.
 
 - For a new engineer, launch the thread idle. Bind it to the director’s participating worktree with `existing_worktree` when reusing that checkout. For a new `worktree`, exclude additional tracked Git folders with `workspaceStrategy.repositories: []`. If launch would run a setup script, obtain approval for it before launch.
-- For a reused engineer, verify its agreed binding. If it must create the flow worktree from the project root, give it the branch, base, `startFromOrigin: false`, and continuation brief for its own worktree handoff. Set `runSetupScript: false` unless the user approved the script.
+- For a reused engineer, verify its agreed binding. If it must create the flow worktree from the project root, send it the branch, base, `startFromOrigin: false`, and setup decision before the move. Specify `runSetupScript: false` unless the user approved the script. In the same message, tell it what to do after it resumes in the new worktree.
 
 As each worktree becomes ready, record its actual path and verify the binding, baseline, setup, and your coordinator thread’s access to edit there and update its Git refs. Reconcile any approved separate base before dispatching dependent work.
 

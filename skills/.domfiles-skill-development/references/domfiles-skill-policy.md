@@ -30,7 +30,9 @@ Preserve the caller’s scope and approvals. If a model-invocable workflow alrea
 
 ## Move Tasks Into Worktrees
 
-For the worktree move required by domfiles’ `AGENTS.md`, call `t3_worktree_handoff` last in the turn. Use a short branch name derived from the task and the local primary branch as `baseRef`. Set `startFromOrigin: false` to include unpublished local commits and `runSetupScript: false` to keep `domfiles sync` from repointing global links at the task worktree. Carry the task, its limits, and decisions so far in `continuationPrompt`. Follow [Synchronize Skill Links](#synchronize-skill-links) for activation on integration.
+For the worktree move required by domfiles’ `AGENTS.md`, call `t3_worktree_handoff` last in the turn. Use a short branch name derived from the task and the local primary branch as `baseRef`. Set `startFromOrigin: false` to include unpublished local commits and `runSetupScript: false` to keep `domfiles sync` from repointing global links at the task worktree.
+
+Preserve the task, its limits, and settled decisions across the handoff. After resuming, verify the new worktree and continue the task. Follow [Synchronize Skill Links](#synchronize-skill-links) for activation on integration.
 
 ## Synchronize Skill Links
 
