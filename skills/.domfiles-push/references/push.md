@@ -47,7 +47,11 @@ If you plan multiple pushes and already expect CI, verify read access to CI resu
 
 ### Report Progress
 
-Announce the destination and planned range once before pushing. Give one short update per completed batch with its tip and any CI outcome. Keep routine polling, individual job transitions, and intermediate verification silent. Immediately flag failures, unexpected changes, and decisions the user needs to make.
+Announce the destination and planned range once before pushing. Keep routine polling, individual job transitions, and intermediate verification silent. Immediately flag failures, unexpected changes, and decisions the user needs to make. Outside T3 Code, give one short update per completed batch with its tip and any CI outcome.
+
+In T3 Code, report each verified push. Use `send_to_user` for interim updates when available, or post the same text in chat. If you’re waiting for CI, say so. Report cancellations immediately. Include successful CI results in the next update, naming the push that passed.
+
+Use the same format for every T3 Code batch update, including CI failures, cancellations, and the final report. Start with the batch number, total, and status in bold, as in “**Push 3/5 · Waiting for CI**”. Count batches across the run, adjusting the total if the plan changes. Insert a Markdown hard line break (two spaces before the newline), then show the tip’s short SHA in code followed by its subject. Put any explanation below those two lines. Omit emoji.
 
 Retain each update’s previous and resulting tips, available run IDs, and results in the conversation. In the final update, report the last published commit, any known failures, and what remains. If the final batch includes a fix, report the earlier failure as outstanding until [CI clears it](#check-ci). If you didn’t check CI for the last push, mention that only when the run stopped before the agreed final commit.
 
