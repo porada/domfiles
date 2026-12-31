@@ -10,4 +10,4 @@ metadata:
 
 # Repository Harmonization
 
-Follow [Repository Harmonization](references/repository-harmonization.md). For a change-oriented pass, also follow [Apply Harmonization](references/apply-harmonization.md) before planning changes.
+Follow [Repository Harmonization](references/repository-harmonization.md).

@@ -70,7 +70,7 @@ The GitHub workflow’s [opt-in operations](../../skills/simple-github-cli/SKILL
 
 ### Harmonization Scope
 
-The harmonization workflow owns [project selection, repository roles, and branch update approval](../skills/harmonize/references/repository-harmonization.md#resolve-repositories). This initial checkpoint preserves the user’s control over the participating checkouts, their source-only or destination roles, and the upstream updates performed before harmonization, rather than treating discovery as permission to change a checkout.
+[Project selection](../skills/harmonize/references/repository-harmonization.md#resolve-repositories) lets the user choose which repositories to compare alongside domfiles, where shared policies can be consolidated. [Proposal approval](../skills/harmonize/references/repository-harmonization.md#discuss-proposed-changes) lets the user weigh the effects of the proposed edits and branch updates across projects before they happen.
 
 ### Human Review Markers
 
