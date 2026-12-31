@@ -44,6 +44,6 @@ For your own delegates, follow T3 Code’s completion instructions. For top-leve
 - If you stay in the current turn, check all pending runs at bounded intervals. For a single run, call `t3_thread_wait` with its ID and `untilDelegatedWorkSettled: true`. On timeout, follow `next` if present or wait again.
 - Check for completed reports whenever you resume or a wait ends, even without a signal. Use `t3_thread_read` to collect each final report once the reviewer has processed any delegated results. The report can appear in a later run, identified by `resultRun` when using `t3_thread_wait`.
 
-## Settle Reviewer Sessions
+## Settle Top-Level Reviewers
 
-T3 Code can settle completed delegates automatically. Once you no longer need a reviewer, use the host’s permitted action to settle the session if it’s still open. Follow global **Thread cleanup** for top-level threads. If you can’t confirm settlement, continue the review and identify the affected session and the limitation at handoff.
+Apply global **Thread cleanup** to top-level reviewer threads. If you can’t confirm settlement, continue the review and report the affected thread and limitation at handoff.

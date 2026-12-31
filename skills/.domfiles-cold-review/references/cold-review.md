@@ -92,4 +92,4 @@ Continuing a reviewer role through the shared continuity process does not create
 
 Account for every selected change in the cleared committed targets and their integration boundaries, every required repeat, and validation across groups and repositories. Report the resulting commits, any deferrals the caller permits, and material limitations. Claim clearance only for the work it covers.
 
-Use the shared lifecycle in `super-review`’s `references/review-execution.md` to settle each reviewer. Return the result in the invoking thread and leave it open for the user or calling workflow.
+For top-level reviewer threads, follow **Settle Top-Level Reviewers** in `super-review`’s `references/review-execution.md`. Return the result in the invoking thread and leave it open for the user or calling workflow.

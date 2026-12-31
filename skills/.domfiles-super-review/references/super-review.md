@@ -38,7 +38,7 @@ Start the selected peer reviewers for each group independently against that grou
 
 Use the shared review process to collect their reports, resolve disputes, apply authorized corrections, and obtain the required clearance.
 
-Before starting or continuing a cold review, complete the peer reviews and validation its group depends on. Each selected peer reviewer role must clear its complete assigned target. Apply [Settle Reviewer Sessions](review-execution.md#settle-reviewer-sessions) to those peer reviewers. A limited review or partial clearance does not satisfy this prerequisite. Independent groups’ outstanding reports or session settlement do not delay this transition. If the invocation omits peer reviews, complete the required validation before cold review.
+Before starting or continuing a cold review, complete the peer reviews and validation its group depends on. Each selected peer reviewer role must clear its complete assigned target. A limited review or partial clearance does not satisfy this prerequisite. [Settle eligible top-level peer reviewer threads](review-execution.md#settle-top-level-reviewers). Independent groups’ outstanding reports or thread cleanup do not delay this transition. If the invocation omits peer reviews, complete the required validation before cold review.
 
 For later follow-ups, return to the group’s reviewers under [Review Execution](review-execution.md). Ordinary cold review corrections do not automatically reopen peer reviews.
 
@@ -66,7 +66,7 @@ Reassess every group whose reviewed result or integration boundaries changed, ev
 
 Complete the run only when every group in every participating unit has its selected stage’s required clearance, no repeat is pending, and no accepted work or required verification remains, including checks spanning groups and repositories. For each unit that includes cold review, verify that every task-owned change in its review target has been committed and that the cleared cold review groups cover those commits and their integration boundaries. Account explicitly for any deferrals the calling workflow permits.
 
-Apply [Settle Reviewer Sessions](review-execution.md#settle-reviewer-sessions) to every reviewer session created for the run, including peer reviewers, cold reviewers, their replacements, and any repeated cold reviews. Distinguish review clearance from any remaining settlement limitation.
+[Settle remaining eligible top-level reviewer threads](review-execution.md#settle-top-level-reviewers), including those for replacements and repeated cold reviews. Distinguish review clearance from any remaining settlement limitation.
 
 When this is the outermost command, [land each unit’s reviewed commit](worktree-integration.md#land-reviewed-commits) on its approved separate base before handoff. Report the resulting commits, destination, permitted deferrals, and material remaining limitations under the governing reporting policy. Do not claim clearance for deferred scope.
 
