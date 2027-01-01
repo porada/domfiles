@@ -57,13 +57,24 @@ Retain each update’s previous and resulting tips, available run IDs, and resul
 
 ## Check CI
 
-Immediately after the push, identify all expected checks, even if some have passed. Check workflow triggers and filters at the pushed commit and any applicable skip instructions such as `[skip ci]`. Look for relevant external CI results on the previous remote tip or agreed base.
+Immediately after the push, identify all expected checks, even if some have passed. Inspect workflow triggers, filters, and skip instructions such as `[skip ci]` locally at the pushed commit. Identify external CI from results on the previous remote tip or agreed base, reusing evidence already gathered for that commit.
 
-Count only checks triggered by this push on this branch and commit. Include code scanning even when the event is `dynamic`. Ignore suites with no runs, intentionally skipped checks, and unrelated automation such as Dependabot.
+Count only checks triggered by this push on this branch and commit. Include code scanning even when the event is `dynamic`. Ignore intentionally skipped checks and unrelated automation such as Dependabot. An empty check suite alone doesn’t count as a check.
 
 If no CI applies, proceed immediately unless [recovering from a failure](#resume-unfinished-runs). In that case, ask how to verify the fix before pushing again.
 
 Track each check by run ID as soon as one is available. Keep looking for expected checks that haven’t appeared.
+
+On GitHub, check immediately, then poll every 15 seconds. In each poll, fetch each required list once per commit, including any additional pages. Avoid separate watchers for individual runs.
+
+1. List workflow runs by the pushed SHA without branch or event filters. Verify which runs belong to this push, including runs under a pull request ref for the branch. Record each applicable run’s attempt and check suite ID, even if it has no jobs.
+2. While CI is pending, poll the commit’s check runs. Match jobs to workflow runs by check suite ID. Check external CI separately when the list doesn’t cover it.
+3. Refresh the workflow list while an expected run is missing or an unfinished run has no visible jobs left to complete. Also refresh when a job fails or is cancelled, results conflict, or a rerun starts.
+4. Before treating a job failure or cancellation as a reason to stop, verify that it applies to the latest attempt and blocks CI under the project’s rules. Confirm the latest workflow conclusions before proceeding. Fetch individual job details or logs only to resolve uncertainty.
+
+If GitHub limits requests, honor `Retry-After` and wait for the quota to reset if exhausted. If neither applies, wait at least a minute and double the delay on repeated throttling. These waits don’t extend the CI deadlines below.
+
+Conditional requests are optional. For HTTP `304`, reuse the matching cached response even if `gh api` exits with an error.
 
 Wait for all applicable checks to pass under the project’s CI rules. Passing CI for a fix clears the earlier failure. If results disagree, hold the next push and use each run’s latest attempt for this commit to resolve the discrepancy. Stop on failure or cancellation. A timeout reported by CI counts as a failure. Ask if applicability or results remain uncertain.
 
@@ -71,7 +82,7 @@ Allow 2 minutes after the push for each expected check to appear. If a check dep
 
 ## Handle Branch and Remote Changes
 
-With or without SHAs, keep the destination and batch tips fixed. Recheck the branch, history, and destination before each push, during CI waits, and before finishing. Uncommitted edits don’t change which commits to push.
+With or without SHAs, keep the destination and batch tips fixed. Use Git to recheck the branch, history, and destination before each push, during CI waits, and before finishing. Uncommitted edits don’t change which commits to push.
 
 If someone else fast-forwards the destination, skip batch tips already published. If the verified new tip matches the agreed final commit, end any CI wait and finish. Otherwise, adopt the new tip without asking if the next batch can still land by fast-forward, even through a merge’s second parent.
 
