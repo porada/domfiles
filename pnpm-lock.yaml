@@ -215,11 +215,11 @@ importers:
         version: link:packages/doclint
     devDependencies:
       '@standard-config/oxlint':
-        specifier: ^2.18.0
-        version: 2.18.0(@standard-config/oxlint-stylistic@2.18.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))
+        specifier: ^2.19.0
+        version: 2.19.0(@standard-config/oxlint-stylistic@2.18.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))
       '@standard-config/oxlint-stylistic':
         specifier: ^2.18.0
-        version: 2.18.0(@standard-config/oxlint@2.18.0)(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)
+        version: 2.18.0(@standard-config/oxlint@2.19.0)(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)
       '@standard-config/prettier':
         specifier: ^1.23.1
         version: 1.23.1(prettier@3.10.3)
@@ -718,8 +718,8 @@ packages:
       '@standard-config/oxlint':
         optional: true
 
-  '@standard-config/oxlint@2.18.0':
-    resolution: {integrity: sha512-JzlmmDhTMQj6VjWpa0XkTKIVI9861n621RnL4h3a6xRdoRx6XQ6XYWcMsiENtH4PBikTXBai6JToZ4U5ZTINJA==}
+  '@standard-config/oxlint@2.19.0':
+    resolution: {integrity: sha512-gEQjcS9WwikQzYJ6T8TpA8fNpMnFWVnQMtKlo4lbxuN479rSBOMesXrJ/axT9fX79RFUAlmk9Yge7QbfW1CZMA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@standard-config/oxlint-react': ^2.0.1
@@ -2256,13 +2256,13 @@ snapshots:
       '@reteps/dockerfmt-linux-arm64': 0.5.4
       '@reteps/dockerfmt-linux-x64': 0.5.4
 
-  '@standard-config/oxlint-stylistic@2.18.0(@standard-config/oxlint@2.18.0)(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)':
+  '@standard-config/oxlint-stylistic@2.18.0(@standard-config/oxlint@2.19.0)(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)':
     dependencies:
       '@stylistic/eslint-plugin': 6.1.1(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))
       eslint-plugin-perfectionist: 5.14.0(eslint@10.17.0)(tsrs@7.1.0)(typescript@6.0.3)
       oxlint: 1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1))
     optionalDependencies:
-      '@standard-config/oxlint': 2.18.0(@standard-config/oxlint-stylistic@2.18.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))
+      '@standard-config/oxlint': 2.19.0(@standard-config/oxlint-stylistic@2.18.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))
     transitivePeerDependencies:
       - '@typescript/native'
       - eslint
@@ -2270,11 +2270,11 @@ snapshots:
       - tsrs
       - typescript
 
-  '@standard-config/oxlint@2.18.0(@standard-config/oxlint-stylistic@2.18.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))':
+  '@standard-config/oxlint@2.19.0(@standard-config/oxlint-stylistic@2.18.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))':
     dependencies:
       oxlint: 1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1))
     optionalDependencies:
-      '@standard-config/oxlint-stylistic': 2.18.0(@standard-config/oxlint@2.18.0)(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)
+      '@standard-config/oxlint-stylistic': 2.18.0(@standard-config/oxlint@2.19.0)(eslint@10.17.0)(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(typescript@6.0.3)(yaml@2.9.1)))(tsrs@7.1.0)(typescript@6.0.3)
 
   '@standard-config/prettier@1.23.1(prettier@3.10.3)':
     dependencies:
