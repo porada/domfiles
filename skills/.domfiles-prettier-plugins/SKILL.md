@@ -64,6 +64,8 @@ When two plugins define the same option, check its effective default and accepte
 
 Keep guaranteed parser, printer, and option keys directly accessible to TypeScript consumers. Check standalone behavior where supported. Follow the `vitest` skill for assertions and fixtures.
 
+Check published declarations from a minimal consumer isolated from the workspace’s development dependencies. Import the built package through its public entrypoint and verify that TypeScript resolves the shipped declarations. Run the typechecker with `skipLibCheck: false` and only the ambient types consumers need. Use `types: []` when they need none. Workspace types such as `@types/node` can otherwise hide an undeclared dependency.
+
 When a plugin declares an option as a literal union of its own fixed choices, preserve that union in the exported choice values. Checking against `SupportOption` alone can miss widening to `string`. The public API test can check that the inferred choice value type matches the option’s declared type after excluding `undefined`.
 
 Keep documentation comments in public type declarations and omit them from published JavaScript. Preserve legal notices and required annotations.

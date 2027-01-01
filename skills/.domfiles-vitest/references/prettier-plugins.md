@@ -1,6 +1,8 @@
 # Prettier Plugins
 
-Put the public API test first, followed by the main formatting behavior. Next come the `respects` tests for upstream options, then the `supports` tests for package options. Sort each set alphabetically by option name. Finish with integration and edge cases. Keep this order within each parser group and place the group where its first test belongs in the file.
+Put the public API test first, followed by the main formatting behavior. Next come the `respects` tests for upstream options, then the `supports` tests for package options. Finish with integration and edge cases. Keep this order within each parser group and place the group where its first test belongs in the file.
+
+Sort each set of option tests alphabetically by option name, regardless of the test title or whether the test is parameterized. If a test or table covers several options, place it by the option that comes first alphabetically.
 
 ## Public API
 

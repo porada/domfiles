@@ -107,7 +107,11 @@ After editing, rerun the formatter if configured. Whenever edits or formatting c
 
 On the first pass after formatting, read each new or revised comment on its own. A function’s declaration summary should answer the caller’s question “What can I expect when I call this function?” If the summary tells the implementer to perform a step, replace that instruction with the outcome and any explanation callers need. If only maintainers need to know why the step matters, explain it beside the step.
 
-For a new comment or an edit that could change a technical claim, verify what it says against the relevant code and its callers. When revising, compare what each version says happens by default, when an exception applies, and what each operation affects.
+For a new comment or an edit that could change a technical claim, verify what it says against the relevant code and its callers.
+
+When drafting or rewriting a comment that says a branch can lead to a retry, fallback, or error, trace the guards and early returns along that path, including those in callers. Verify that the same input can take that branch and reach that outcome, even if you keep the original claim.
+
+When revising, compare what each version says happens by default, when an exception applies, and what each operation affects.
 
 ```sh
 # Creates `$1` and any missing parents, setting standard permissions on `$1`.
