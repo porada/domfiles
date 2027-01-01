@@ -36,4 +36,4 @@ Minimal runtime-specific code is allowed when an operation inherently concerns a
 
 ## Validate `domlib`
 
-When `domlib` is in scope, verify that every function has an adjacent contract comment and that the comment prose stays within 80 columns.
+When `domlib` is in scope, verify that every function has an adjacent contract comment.

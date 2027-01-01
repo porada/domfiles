@@ -8,8 +8,6 @@ For model-invocable skills, keep routing and rules needed by every invocation in
 
 During `agent-documentation`’s **Check Workflow Compatibility** pass, trace each affected skill route from its actual invocation and supported installation state. Use only instructions and prerequisites guaranteed on that route, not context acquired while maintaining other routes. Include relevant optional peer availability cases. For command-only routes, include first use, repeated use with complete retained guidance, and use after that guidance changes or becomes incomplete.
 
-When maintaining `posix-shell-scripting`, keep code block examples out of its `SKILL.md` because the skill’s two-space Prettier indentation override applies only to its references and would reindent the YAML frontmatter if extended to the entrypoint. Structure the surrounding guidance as a coherent routed reference instead of moving examples alone, and retain the governing rule and the reference’s activation condition in the entrypoint.
-
 ### Command-Only Entrypoints
 
 By default, limit `SKILL.md` to frontmatter, a title, and route selection. Public skills also retain their introduction and required [inline policies](public-skill-portability.md#include-shared-public-policies). Put the full workflow in bundled references, including requirements shared by every invocation. This avoids repeating the full workflow when a client inserts the entrypoint again.

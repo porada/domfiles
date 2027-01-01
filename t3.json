@@ -3,10 +3,10 @@
 	"defaultThreadEnvMode": "worktree",
 	"scripts": [
 		{
-			"async": false,
+			"name": "Sync",
 			"command": "domfiles sync --core",
 			"icon": "build",
-			"name": "Sync",
+			"async": false,
 			"runOnWorktreeCreate": true
 		}
 	]

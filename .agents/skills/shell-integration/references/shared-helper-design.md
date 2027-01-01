@@ -29,8 +29,8 @@
 - Give every `domlib` function one adjacent natural language contract comment. Do not use `@param` or `@returns` tags.
 - Let command-shaped wrappers rely on ordinary command semantics implied by their names rather than restating them.
 - Name `$1`, `$@`, and other positional parameters only when their positions clarify the contract.
+- Preserve ordinary sentence flow across continuation lines in contract comments.
 - Treat domfiles as an unformatted plural noun, parallel to “dotfiles,” when it denotes the repository or managed configuration. Code-format `domfiles` only when it denotes the CLI command.
-- Wrap comment prose at 80 columns while preserving ordinary sentence flow across continuation lines.
 
 ## Review Difficult Contracts
 

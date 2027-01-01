@@ -195,10 +195,10 @@
 	],
 	"agent": {
 		"default_model": {
-			"model": "gpt-6.2-sol",
-			"provider": "openai-subscribed",
 			"effort": "xhigh",
-			"enable_thinking": true
+			"enable_thinking": true,
+			"model": "gpt-6.2-sol",
+			"provider": "openai-subscribed"
 		},
 		"default_width": 480,
 		"dock": "right",
@@ -206,16 +206,16 @@
 		"expand_terminal_card": false,
 		"favorite_models": [
 			{
-				"model": "gpt-6.3-astra",
-				"provider": "openai-subscribed",
 				"effort": "xhigh",
-				"enable_thinking": true
+				"enable_thinking": true,
+				"model": "gpt-6.3-astra",
+				"provider": "openai-subscribed"
 			},
 			{
-				"model": "gpt-6.2-sol",
-				"provider": "openai-subscribed",
 				"effort": "xhigh",
-				"enable_thinking": true
+				"enable_thinking": true,
+				"model": "gpt-6.2-sol",
+				"provider": "openai-subscribed"
 			}
 		],
 		"flexible": false,
