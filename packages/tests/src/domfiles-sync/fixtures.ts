@@ -454,36 +454,28 @@ async function stopProcessGroup(pid: number, deadline: number) {
 // A lock owner watcher can outlive its command and keep writing to the test
 // directory. Stop the remaining groups before removing it.
 async function stopProcessGroups(directory: string) {
-	let shutdown = shutdowns.get(directory);
-
-	if (!shutdown) {
+	await shutdowns.getOrInsertComputed(directory, async () => {
 		const pids = processGroups.get(directory) ?? new Set<number>();
 		const deadline = performance.now() + GROUP_STOP_TIMEOUT;
+		const results = await Promise.allSettled(
+			[...pids].map(async (pid) => {
+				await stopProcessGroup(pid, deadline);
 
-		shutdown = (async () => {
-			const results = await Promise.allSettled(
-				[...pids].map(async (pid) => {
-					await stopProcessGroup(pid, deadline);
+				// Forget exited groups so later cleanups skip them.
+				pids.delete(pid);
+			})
+		);
+		const errors = results
+			.filter((result) => result.status === 'rejected')
+			.map((result) => result.reason as unknown);
 
-					// Forget exited groups so later cleanups skip them.
-					pids.delete(pid);
-				})
+		if (errors.length > 0) {
+			throw new AggregateError(
+				errors,
+				'Failed to stop the test processes'
 			);
-			const errors = results
-				.filter((result) => result.status === 'rejected')
-				.map((result) => result.reason as unknown);
-
-			if (errors.length > 0) {
-				throw new AggregateError(
-					errors,
-					'Failed to stop the test processes'
-				);
-			}
-		})();
-		shutdowns.set(directory, shutdown);
-	}
-
-	await shutdown;
+		}
+	});
 }
 
 export async function createTestDirectory(): Promise<
@@ -516,6 +508,15 @@ export function startCommand(
 	env: Record<string, string> = {},
 	checkout = 'domfiles'
 ): RunningCommand {
+	const pids = processGroups.getOrInsertComputed(directory, () => {
+		// Register cleanup before spawning. Vitest can reject the hook if the
+		// test has already timed out.
+		onTestFinished(async () => {
+			await stopProcessGroups(directory);
+		});
+
+		return new Set<number>();
+	});
 	const child = spawn(
 		join(directory, checkout, 'home/.local/bin', command),
 		params,
@@ -536,22 +537,9 @@ export function startCommand(
 	const { pid } = child;
 
 	if (pid !== undefined) {
-		const pids = processGroups.get(directory);
-
 		// The next shutdown must include the new process group.
 		shutdowns.delete(directory);
-
-		if (pids) {
-			pids.add(pid);
-		} else {
-			processGroups.set(directory, new Set([pid]));
-
-			// Register the directory’s shared cleanup hook before the first
-			// `await` so it runs even if the test times out.
-			onTestFinished(async () => {
-				await stopProcessGroups(directory);
-			});
-		}
+		pids.add(pid);
 	}
 
 	let stderr = '';

@@ -25,7 +25,7 @@ export default function includeRootIgnores(directory: string): Linter.Config[] {
 			? [includeIgnoreFile(path, { gitignoreResolution: true })]
 			: [];
 	} catch (error) {
-		const { message } = error as Error;
+		const message = Error.isError(error) ? error.message : String(error);
 
 		throw new Error(`Failed to read \`${path}\`:\n\n${message}`, {
 			cause: error,

@@ -71,7 +71,7 @@ export const printers = {
  */
 function reportFormattingError(error: unknown): never {
 	let message = '[prettier-plugin-fish] Failed to format Fish code';
-	let details = error instanceof Error && error.message ? error.message : '';
+	let details = Error.isError(error) ? error.message : '';
 
 	if (error instanceof NonZeroExitError && error.output?.stderr) {
 		details += `\n\n${error.output.stderr}`;
