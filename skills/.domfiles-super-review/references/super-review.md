@@ -8,7 +8,7 @@ Apply explicit selections directly. Do not require a particular phrase or fixed 
 
 For direct invocations and tasks covered by global **Standing review request**, show the user the complete commit messages as soon as you identify the review target, before starting the selected stages. The global **Reviews** rule governs the subsequent assessments and findings reports.
 
-In the preview, quote existing messages verbatim and label drafts for uncommitted changes as proposed. Reuse unchanged messages already shown for this task. Show any additional or revised messages as soon as you identify them.
+In the preview, quote existing messages verbatim and label drafts for uncommitted changes as proposed. When drafting or revising a message, use the **Read-only preparation** route in `sensible-commit-flow` with `dom-sensible-commit-flow`. Reuse unchanged messages already shown for this task. Show any additional or revised messages as soon as you identify them.
 
 Use the global **Review workflow requests** policy for direct invocation. When another workflow invokes this skill, retain its established authority. Preserve read-only and no-commit limits rather than silently dropping uncommitted work from the target. If those limits prevent a selected stage’s prerequisite, report the incompatibility and continue only independent covered work.
 

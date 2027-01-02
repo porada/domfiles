@@ -11,6 +11,8 @@ metadata:
 
 Load `sensible-commit-flow` and apply these personal defaults under the global **Commit gate** and **Explicit user direction** policies. The public skill owns inspection, grouping, message safeguards, execution, and verification. These preferences take precedence over optional conventions inferred from history, not repository requirements or explicit exact-message constraints.
 
+If Git commit signing fails and your installed skills include `domfleet`, consult it before asking me to intervene.
+
 ## Record Task Work
 
 At delivery, apply global **Task authorization** before preparing commits. Identify the changes covered by **Commit gate**, including those eligible for **Automatic commits**. Pass the actual governing grant, task scope, applicable review evidence or reviewed findings and their bounded corrections, and current target into the base’s **Alternative Approval Modes** route. Include any separate **Checkpoint quality** permission and its remaining hard gates. This overlay supplies neither authorization nor a review result.

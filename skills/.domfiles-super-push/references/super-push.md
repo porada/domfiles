@@ -4,7 +4,7 @@
 
 Start with the invoking agent’s task, including its uncommitted work. If the task spans repositories, establish which one the user intends to publish. Preserve review dependencies across repositories.
 
-Show the user the complete commit messages for the selected work immediately, before committing, rewriting, or checking review coverage. Follow the preview rules under **Interpret Review Requests** in `super-review`’s `references/super-review.md` to format the messages, reuse unchanged ones, and show updates as they arise.
+Show the user the complete commit messages for the selected work immediately, before committing, rewriting, or checking review coverage. Follow the preview rules under **Interpret Review Requests** in `super-review`’s `references/super-review.md`.
 
 At startup, use the installed `super-review` skill’s `references/worktree-integration.md` to identify the primary branch, check for a pull request, and record the local destination under global **Push preparation grant**. Default to publishing the primary branch, including from a linked task worktree. Locate its local checkout, if any, and resolve the remote destination from its push configuration.
 
